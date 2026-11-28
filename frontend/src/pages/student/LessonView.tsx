@@ -1,0 +1,256 @@
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import api from "../../lib/api";
+import { ArrowLeft, CheckCircle, FileText, PlayCircle, Terminal, Download, ShieldCheck, Target } from "lucide-react";
+import { marked } from "marked";
+import LessonResourceList from "../../components/LessonResourceList";
+
+const getYouTubeEmbedUrl = (url: string) => {
+  if (!url) return "";
+  let videoId = "";
+  
+  if (url.includes("youtu.be/")) {
+    videoId = url.split("youtu.be/")[1].split(/[?&]/)[0];
+  } else if (url.includes("youtube.com/watch")) {
+    try {
+      const urlObj = new URL(url);
+      videoId = urlObj.searchParams.get("v") || "";
+    } catch (e) {
+      videoId = url.split("watch?v=")[1]?.split("&")[0] || "";
+    }
+  } else if (url.includes("youtube.com/embed/")) {
+    videoId = url.split("youtube.com/embed/")[1].split(/[?&]/)[0];
+  }
+
+  if (!videoId) return url;
+
+  // Privacy-enhanced domain + parameters to hide as much as possible
+  return `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=0&controls=1&modestbranding=1&rel=0&showinfo=0&fs=1&iv_load_policy=3`;
+};
+
+export default function LessonView() {
+  const { lessonId } = useParams();
+  const navigate = useNavigate();
+  const [lesson, setLesson] = useState<any>(null);
+  const [resources, setResources] = useState<any[]>([]);
+  const [completed, setCompleted] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    api.get(`/lessons/${lessonId}/progress/`)
+      .then(res => {
+        setLesson(res.data);
+        setCompleted(res.data.is_completed);
+      })
+      .catch((err) => {
+        console.error("Fetch error:", err);
+        alert("Error loading lesson. Check console.");
+      });
+
+    api.get(`/lesson-resources/?lesson=${lessonId}`)
+      .then(res => {
+        const data = res.data.results ? res.data.results : res.data;
+        setResources(data);
+      })
+      .catch(err => console.error("Failed to load resources", err));
+  }, [lessonId]);
+
+  const handleComplete = async () => {
+    setSaving(true);
+    try {
+      await api.post(`/complete-lesson/${lessonId}/`);
+      setCompleted(true);
+    } catch (err) {
+      alert("Failed to complete lesson.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // --- SKELETON LOADING STATE ---
+  if (!lesson) {
+    return (
+      <div className="max-w-4xl mx-auto pb-12 px-4 md:px-0">
+        {/* HEADER SKELETON */}
+        <div className="mb-6 md:mb-8 border-b border-gray-200 pb-4 md:pb-6 mt-4 md:mt-0 animate-pulse">
+          <div className="h-8 bg-gray-200 rounded w-2/3 mb-2"></div>
+          <div className="h-4 bg-gray-200 rounded w-1/4"></div>
+        </div>
+
+        {/* CONTENT SKELETON */}
+        <div className="space-y-8 md:space-y-10 mb-10 md:mb-12 animate-pulse">
+          {/* Paragraph Skeleton */}
+          <div className="space-y-3">
+            <div className="h-4 bg-gray-200 rounded w-full"></div>
+            <div className="h-4 bg-gray-200 rounded w-11/12"></div>
+            <div className="h-4 bg-gray-200 rounded w-4/5"></div>
+          </div>
+
+          {/* Video Skeleton */}
+          <div>
+            <div className="h-5 bg-gray-200 rounded w-32 mb-3"></div>
+            <div className="aspect-video bg-gray-200 rounded-xl border-4 border-gray-100 shadow-sm"></div>
+          </div>
+
+          {/* Paragraph Skeleton 2 */}
+          <div className="space-y-3">
+            <div className="h-4 bg-gray-200 rounded w-full"></div>
+            <div className="h-4 bg-gray-200 rounded w-5/6"></div>
+          </div>
+        </div>
+
+        {/* BOTTOM ACTION SKELETON */}
+        <div className="border-t border-gray-200 pt-6 flex justify-between items-center gap-4 mt-6 md:mt-8 animate-pulse">
+          <div className="h-10 bg-gray-200 rounded-lg w-32"></div>
+          <div className="h-10 bg-gray-200 rounded-lg w-40"></div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto pb-12 px-4 md:px-0">
+      
+      {/* Page Header */}
+      <div className="mb-6 md:mb-8 border-b border-brand-border pb-4 md:pb-6 mt-4 md:mt-0">
+        <h1 className="text-2xl md:text-3xl font-bold text-brand-navy mb-1 md:mb-2">{lesson.title}</h1>
+      </div>
+
+      {/* DYNAMIC BLOCK RENDERER */}
+      <div className="space-y-8 md:space-y-10 mb-10 md:mb-12">
+        {lesson.content_blocks?.length > 0 ? (
+          lesson.content_blocks.map((block: any, index: number) => (
+            <div key={index}>
+              
+              {/* 1. TEXT BLOCK */}
+              {block.type === 'text' && (
+                <div className="prose prose-sm md:prose-base max-w-none text-brand-text leading-relaxed overflow-hidden break-words">
+                  <div dangerouslySetInnerHTML={{ __html: marked.parse(block.content || "") }} />
+                </div>
+              )}
+
+              {/* 2. VIDEO BLOCK */}
+              {block.type === 'video' && block.url && (
+                <div>
+                  <div className="flex items-center gap-2 mb-2 md:mb-3 text-brand-blue font-bold">
+                    <PlayCircle size={18} className="md:w-5 md:h-5" /> Video Session
+                  </div>
+                  
+                  <div className="aspect-video bg-black rounded-lg md:rounded-xl overflow-hidden shadow-xl border-2 md:border-4 border-brand-navy relative">
+                    {/* Inner ring to frame the video nicely */}
+                    <div className="absolute inset-0 pointer-events-none ring-1 ring-inset ring-white/10 z-10"></div>
+                    
+                    <iframe 
+                      width="100%" 
+                      height="100%" 
+                      src={getYouTubeEmbedUrl(block.url)} 
+                      title="Video Lesson" 
+                      frameBorder="0" 
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                      allowFullScreen
+                      className="absolute inset-0 w-full h-full"
+                    ></iframe>
+
+                    {/* INVISIBLE OVERLAYS 
+                        These transparent divs sit on top of the iframe and block the user 
+                        from clicking the YouTube title (top left) or "Watch on YouTube" (bottom right). 
+                    */}
+                    {/* Top overlay */}
+                    <div className="absolute top-0 left-0 w-full h-16 bg-transparent z-20"></div>
+                    {/* Bottom right overlay */}
+                    <div className="absolute bottom-0 right-0 w-64 h-16 bg-transparent z-20"></div>
+                  </div>
+                </div>
+              )}
+
+              {/* 3. FILE DOWNLOAD BLOCK (Legacy) */}
+              {block.type === 'file' && block.url && (
+                <div className="card border border-brand-border p-3 md:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 md:gap-0 bg-white hover:border-brand-blue transition-colors shadow-sm rounded-xl">
+                  <div className="flex items-center gap-3 md:gap-4 w-full">
+                    <div className="p-2 md:p-3 bg-brand-pale rounded-lg text-brand-blue flex-shrink-0">
+                      <FileText size={20} className="md:w-6 md:h-6" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-bold text-brand-navy text-sm truncate">{block.title || "Download Resource"}</p>
+                      <p className="text-[10px] md:text-xs text-brand-muted mt-0.5">Click to download supporting material</p>
+                    </div>
+                  </div>
+                  <a 
+                    href={block.url} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="w-full sm:w-auto btn-secondary py-2 px-4 flex items-center justify-center gap-2 text-xs mt-2 sm:mt-0 shadow-sm"
+                  >
+                    <Download size={14} /> Download
+                  </a>
+                </div>
+              )}
+
+              {/* 4. SQL LAB BLOCK */}
+              {block.type === 'sql_lab' && (
+                <div className="shadow-lg rounded-xl overflow-hidden border border-gray-800">
+                  <div className="bg-brand-deepNavy text-white p-3 md:p-4 flex justify-between items-center">
+                    <span className="font-mono text-[10px] md:text-xs flex items-center gap-2"><Terminal size={14}/> Practice Environment</span>
+                    <button className="btn-primary py-1 px-3 md:py-1.5 md:px-4 text-[10px] md:text-xs shadow-md">Run Query</button>
+                  </div>
+                  <textarea 
+                    className="w-full h-40 md:h-48 bg-[#1e1e1e] text-green-400 font-mono text-xs md:text-sm p-4 md:p-5 focus:outline-none resize-none"
+                    defaultValue="SELECT * FROM transactions WHERE status = 'failed';"
+                    spellCheck={false}
+                  />
+                </div>
+              )}
+
+            </div>
+          ))
+        ) : (
+          <div className="text-center p-8 border-dashed border-2 rounded-lg">
+            <FileText size={32} className="mx-auto text-brand-muted mb-2" />
+            <p className="text-brand-muted">No content has been added to this lesson yet.</p>
+          </div>
+        )}
+      </div>
+
+      {/* --- SMART RESOURCE RENDERER --- */}
+      <LessonResourceList resources={resources} />
+
+      {/* END-OF-PAGE WRITE-UP */}
+      <div className="bg-gradient-to-br from-brand-navy to-[#1a2e5e] rounded-xl md:rounded-2xl p-5 md:p-8 shadow-lg relative overflow-hidden mb-6 md:mb-8">
+        <div className="absolute top-0 right-0 -mr-8 -mt-8 opacity-10">
+          <Target size={100} className="md:w-[150px] md:h-[150px]" />
+        </div>
+        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-6">
+          <div className="hidden md:flex p-4 bg-white/10 rounded-full border border-white/20 backdrop-blur-sm flex-shrink-0">
+             <ShieldCheck size={32} className="text-cyan-400" />
+          </div>
+          <div>
+            <h3 className="text-white font-bold text-base md:text-lg mb-1 flex items-center gap-2">
+              <ShieldCheck size={18} className="text-cyan-400 md:hidden" />
+              Lesson Takeaway
+            </h3>
+            <p className="text-brand-pale text-xs md:text-sm leading-relaxed">
+              You've successfully reviewed the core concepts of <strong className="text-white">{lesson.title}</strong>. Ensure you understand the practical applications demonstrated above before proceeding. Mastery of these fundamentals is critical for the upcoming assessments and real-world projects.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* COMPLETE BUTTON */}
+      <div className="border-t border-brand-border pt-6 flex flex-col-reverse sm:flex-row justify-between items-center gap-4 mt-6 md:mt-8">
+        <button onClick={() => navigate(-1)} className="w-full sm:w-auto btn-secondary text-sm py-2.5">
+          Previous Lesson
+        </button>
+        
+        {completed ? (
+           <span className="w-full sm:w-auto flex justify-center items-center gap-2 text-green-600 font-bold bg-green-50 px-5 py-2.5 rounded-lg border border-green-200 shadow-sm">
+             <CheckCircle size={18}/> Lesson Completed
+           </span>
+        ) : (
+           <button onClick={handleComplete} disabled={saving} className="w-full sm:w-auto btn-primary flex justify-center items-center gap-2 shadow-lg shadow-brand-blue/30 px-6 py-2.5">
+             <CheckCircle size={18} /> {saving ? "Saving..." : "Mark as Complete"}
+           </button>
+        )}
+      </div>
+    </div>
+  );
+}

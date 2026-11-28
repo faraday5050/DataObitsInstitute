@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+db.sqlite3
+media/
+staticfiles/
+echo # Node
+node_modules/
+dist/
+.env.local
+echo # IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+echo # Build
+*.log

@@ -1,0 +1,110 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-brand-bg text-brand-text font-sans antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-brand-navy font-semibold;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-lg bg-brand-blue px-4 py-2 text-sm font-medium text-white 
+           shadow-md transition-all duration-300 ease-spring
+           hover:bg-blue-700 hover:shadow-glow-blue hover:-translate-y-0.5
+           active:scale-[0.97] active:translate-y-0
+           focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-lg border border-brand-border bg-white px-4 py-2 text-sm font-medium text-brand-navy 
+           transition-all duration-300 ease-spring
+           hover:bg-gray-50 hover:border-brand-blue/40 hover:-translate-y-0.5 hover:shadow-soft
+           active:scale-[0.97] active:translate-y-0
+           focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2;
+  }
+  .card {
+    @apply rounded-xl border border-brand-border bg-white p-6 shadow-card 
+           transition-all duration-300 ease-spring;
+  }
+  .card-hover {
+    @apply hover:-translate-y-1 hover:shadow-premium hover:border-brand-blue/30;
+  }
+  .input-field {
+    @apply block w-full rounded-lg border-brand-border bg-white px-3 py-2 text-sm text-brand-navy shadow-sm 
+           placeholder:text-brand-muted 
+           transition-all duration-200
+           focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30;
+  }
+  .sidebar-link {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-brand-text 
+           transition-all duration-200 ease-spring
+           hover:bg-brand-pale hover:text-brand-blue hover:translate-x-1;
+  }
+  .sidebar-link-active {
+    @apply bg-brand-pale text-brand-blue;
+  }
+  .stagger-item {
+    @apply opacity-0 animate-slide-up;
+  }
+  .text-gradient-animate {
+    @apply text-transparent bg-clip-text bg-gradient-to-r from-brand-blue via-cyan-400 to-brand-blue bg-[length:200%_auto] animate-gradient-flow;
+  }
+}
+
+@keyframes float-up {
+  0% { transform: translateY(0) scale(1); opacity: 0.3; }
+  50% { transform: translateY(-40px) scale(1.2); opacity: 0.7; }
+  100% { transform: translateY(-80px) scale(1); opacity: 0; }
+}
+
+.glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(20px);
+  z-index: 0;
+  pointer-events: none;
+}
+.glow-orb-1 {
+  background: #4055F5;
+  width: 60px;
+  height: 60px;
+  bottom: 10%;
+  left: 15%;
+  animation: float-up 8s infinite ease-in-out;
+}
+.glow-orb-2 {
+  background: #7C5CFC;
+  width: 80px;
+  height: 80px;
+  bottom: 20%;
+  right: 20%;
+  animation: float-up 10s infinite ease-in-out 2s;
+}
+.glow-orb-3 {
+  background: #3048F5;
+  width: 40px;
+  height: 40px;
+  top: 30%;
+  left: 30%;
+  animation: float-up 12s infinite ease-in-out 4s;
+}
+.glow-orb-4 {
+  background: #9B82FD;
+  width: 50px;
+  height: 50px;
+  top: 60%;
+  right: 40%;
+  animation: float-up 9s infinite ease-in-out 1s;
+}
+
+::selection {
+  background-color: #3048F5;
+  color: #ffffff;
+}

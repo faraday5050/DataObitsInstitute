@@ -1,0 +1,660 @@
+from rest_framework import serializers
+from .models import (
+    User, Course, Module, Lesson, Enrollment, LessonProgress, 
+    ModuleAssessment, Question, StudentAnswer, Message, ActivityEvent,
+    Notification, Certificate, AssessmentAttempt, CapstoneSubmission, Project, 
+    LessonResource, AssignmentSubmission, LearningSession, SessionMessage
+)
+
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+
+class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+        
+        # Add custom claims to the token payload
+        token['role'] = user.role
+        token['is_staff'] = user.is_staff
+        token['username'] = user.username
+        token['full_name'] = user.full_name
+        
+        return token
+# ========================================================
+# 1. ASSESSMENT SERIALIZERS (Secure Split)
+# ========================================================
+
+class StudentQuestionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Question
+        fields = ['id', 'question_type', 'prompt', 'options', 'points']
+
+class StudentAssessmentSerializer(serializers.ModelSerializer):
+    questions = StudentQuestionSerializer(many=True, read_only=True)
+    class Meta:
+        model = ModuleAssessment
+        fields = ['id', 'title', 'passing_score', 'time_limit_minutes', 'questions', 'assessment_type', 'instructions', 'attachment']
+    
+    def validate_attachment(self, value):
+        if value:
+            import os
+            allowed_extensions = ['.pdf', '.csv', '.xlsx', '.xls', '.pbix', '.py', '.ipynb', '.sql', '.txt']
+            ext = os.path.splitext(value.name)[1].lower()
+            if ext not in allowed_extensions:
+                raise serializers.ValidationError(
+                    f"File type '{ext}' is not allowed for attachments. Please upload: {', '.join(allowed_extensions)}"
+                )
+        return value
+
+
+class AdminQuestionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Question
+        fields = ['id', 'assessment', 'question_type', 'prompt', 'options', 'correct_answer', 'points']
+
+class AdminAssessmentSerializer(serializers.ModelSerializer):
+    questions = AdminQuestionSerializer(many=True, read_only=True)
+    module_id = serializers.IntegerField(write_only=True, required=False)
+    
+    class Meta:
+        model = ModuleAssessment
+        fields = ['id', 'module', 'module_id', 'title', 'passing_score', 'time_limit_minutes', 'questions', 'assessment_type', 'instructions', 'attachment']
+
+    def create(self, validated_data):
+        module_id = validated_data.pop('module_id', None)
+        if module_id:
+            try:
+                validated_data['module'] = Module.objects.get(id=module_id)
+            except Module.DoesNotExist:
+                raise serializers.ValidationError({"module_id": "Module not found."})
+        
+        return super().create(validated_data)
+
+    def validate_attachment(self, value):
+        if value:
+            import os
+            allowed_extensions = ['.pdf', '.csv', '.xlsx', '.xls', '.pbix', '.py', '.ipynb', '.sql', '.txt']
+            ext = os.path.splitext(value.name)[1].lower()
+            if ext not in allowed_extensions:
+                raise serializers.ValidationError(
+                    f"File type '{ext}' is not allowed for attachments. Please upload: {', '.join(allowed_extensions)}"
+                )
+        return value
+    
+# ========================================================
+# 2. CORE COURSE & CURRICULUM
+# ========================================================
+class LessonSerializer(serializers.ModelSerializer):
+    is_unlocked = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Lesson
+        fields = ['id', 'module', 'title', 'content_blocks', 'order', 'is_published', 'is_unlocked']
+
+    def get_is_unlocked(self, obj):
+        user = self.context.get('request').user
+        if not user.is_authenticated: return False
+        
+        # OWNERS HAVE FULL ACCESS. INSTRUCTORS DO NOT UNLESS THEY HAVE THE PERMISSION
+        is_owner = user.role == 'owner'
+        if is_owner: return True
+        
+        # If they are a delegated admin, they need permission to bypass
+        if user.role == 'instructor':
+            if 'courses.manage' in (user.permissions or []):
+                return True
+        
+        # ... rest of your logic ...
+
+        # 1. Check if previous modules are COMPLETED (Sequential Lock)
+        previous_modules = Module.objects.filter(course=obj.module.course, order__lt=obj.module.order)
+        for pm in previous_modules:
+            # Check if all lessons in the previous module are completed
+            total_lessons = Lesson.objects.filter(module=pm).count()
+            completed_lessons = LessonProgress.objects.filter(student=user, lesson__module=pm, status='completed').count()
+            
+            if total_lessons > 0 and completed_lessons < total_lessons:
+                return False
+                
+            # Check if ALL assessments in the previous module are passed
+            prev_assessments = ModuleAssessment.objects.filter(module=pm)
+            for pa in prev_assessments:
+                passed = False
+                if pa.assessment_type == 'quiz':
+                    passed = AssessmentAttempt.objects.filter(student=user, assessment=pa, passed=True).exists()
+                else:
+                    sub = AssignmentSubmission.objects.filter(student=user, assessment=pa, status='graded').first()
+                    if sub and sub.score is not None and sub.score >= pa.passing_score:
+                        passed = True
+                
+                if not passed:
+                    return False
+
+        # 2. Check if paid OR if it's a free lesson in the first module
+        enrollment = Enrollment.objects.filter(student=user, course=obj.module.course).first()
+        is_paid = enrollment.is_paid if enrollment else False
+        
+        if is_paid: return True
+        
+        # 3. If NOT paid, only the first 3 lessons of Module 1 are unlocked
+        if obj.module.order == 1:
+            module_lessons = list(Lesson.objects.filter(module=obj.module).order_by('order', 'id').values_list('id', flat=True))
+            try:
+                if module_lessons.index(obj.id) < 3:
+                    return True
+            except ValueError:
+                pass
+                
+        return False
+
+
+class ModuleSerializer(serializers.ModelSerializer):
+    lessons = LessonSerializer(many=True, read_only=True)
+    assessments = serializers.SerializerMethodField() 
+
+    class Meta:
+        model = Module
+        fields = ['id', 'course', 'title', 'description', 'order', 'is_published', 'lessons', 'assessments']
+
+    def get_assessments(self, obj):
+        user = self.context.get('request').user
+        assessments = ModuleAssessment.objects.filter(module=obj)
+        
+        if not assessments.exists(): return []
+
+        # 1. CHECK ADMIN BYPASS
+        is_owner = user.role == 'owner'
+        is_content_admin = user.role == 'instructor' and 'courses.manage' in (user.permissions or [])
+        
+        # If they are an admin with course permissions, everything is unlocked
+        if is_owner or is_content_admin:
+            result = []
+            for assessment in assessments:
+                result.append({
+                    "id": assessment.id,
+                    "title": assessment.title,
+                    "passing_score": assessment.passing_score,
+                    "assessment_type": assessment.assessment_type,
+                    "instructions": assessment.instructions,
+                    "attachment": assessment.attachment.url if assessment.attachment else None,
+                    "questions": StudentQuestionSerializer(assessment.questions, many=True).data,
+                    "is_unlocked": True
+                })
+            return result
+
+        # 2. CHECK PAYMENT STATUS (For students and support admins)
+        enrollment = Enrollment.objects.filter(student=user, course=obj.course).first()
+        is_paid = enrollment.is_paid if enrollment else False
+
+        # If not paid, NOTHING is unlocked in this module
+        if not is_paid:
+            result = []
+            for assessment in assessments:
+                result.append({
+                    "id": assessment.id,
+                    "title": assessment.title,
+                    "passing_score": assessment.passing_score,
+                    "assessment_type": assessment.assessment_type,
+                    "instructions": assessment.instructions,
+                    "attachment": assessment.attachment.url if assessment.attachment else None,
+                    "questions": StudentQuestionSerializer(assessment.questions, many=True).data,
+                    "is_unlocked": False
+                })
+            return result
+
+        # 3. Check if previous modules are COMPLETED
+        previous_modules = Module.objects.filter(course=obj.course, order__lt=obj.order)
+        previous_complete = True
+        for pm in previous_modules:
+            total_l = Lesson.objects.filter(module=pm).count()
+            comp_l = LessonProgress.objects.filter(student=user, lesson__module=pm, status='completed').count()
+            if total_l > 0 and comp_l < total_l:
+                previous_complete = False
+                break
+                
+            prev_assessments = ModuleAssessment.objects.filter(module=pm)
+            for pa in prev_assessments:
+                passed = False
+                if pa.assessment_type == 'quiz':
+                    passed = AssessmentAttempt.objects.filter(student=user, assessment=pa, passed=True).exists()
+                else:
+                    sub = AssignmentSubmission.objects.filter(student=user, assessment=pa, status='graded').first()
+                    if sub and sub.score is not None and sub.score >= pa.passing_score:
+                        passed = True
+
+                if not passed:
+                    previous_complete = False
+                    break
+
+        # 4. Check if ALL lessons in THIS module are completed
+        total_lessons = Lesson.objects.filter(module=obj).count()
+        completed_lessons = LessonProgress.objects.filter(student=user, lesson__module=obj, status='completed').count()
+        lessons_done = (total_lessons > 0 and completed_lessons == total_lessons)
+
+        is_unlocked = previous_complete and lessons_done
+
+        result = []
+        for assessment in assessments:
+            result.append({
+                "id": assessment.id,
+                "title": assessment.title,
+                "passing_score": assessment.passing_score,
+                "assessment_type": assessment.assessment_type,
+                "instructions": assessment.instructions,
+                "attachment": assessment.attachment.url if assessment.attachment else None,
+                "questions": StudentQuestionSerializer(assessment.questions, many=True).data,
+                "is_unlocked": is_unlocked
+            })
+            
+        return result
+    
+class CourseSerializer(serializers.ModelSerializer):
+    modules = ModuleSerializer(many=True, read_only=True)
+    class Meta:
+        model = Course
+        fields = ['id', 'title', 'slug', 'description', 'image', 'price', 'is_published', 'order', 'modules']
+
+# ========================================================
+# 3. USERS & ENROLLMENTS
+# ========================================================
+class UserAdminSerializer(serializers.ModelSerializer):
+    enrolled_count = serializers.IntegerField(read_only=True)
+    completed_lessons = serializers.IntegerField(read_only=True)
+    
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email', 'date_joined', 'is_active', 'role', 'enrolled_count', 'completed_lessons']
+
+class EnrollmentSerializer(serializers.ModelSerializer):
+    course_title = serializers.ReadOnlyField(source='course.title')
+    course_id = serializers.PrimaryKeyRelatedField(queryset=Course.objects.all(), source='course') # <-- REMOVED write_only=True
+
+    class Meta:
+        model = Enrollment
+        fields = ['id', 'course_id', 'course_title', 'enrolled_at', 'is_approved', 'is_paid', 'payment_status']
+        read_only_fields = ['payment_reference', 'payment_status']
+
+    class Meta:
+        model = Enrollment
+        fields = ['id', 'course_id', 'course_title', 'enrolled_at', 'is_approved', 'is_paid', 'payment_status']
+        read_only_fields = ['payment_reference', 'payment_status']
+
+# ========================================================
+# 4. ACTIVITY & MESSAGING
+# ========================================================
+class ActivityEventSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ActivityEvent
+        fields = ['id', 'event_type', 'created_at', 'target_type', 'target_id']
+
+class MessageSerializer(serializers.ModelSerializer):
+    sender_name = serializers.ReadOnlyField(source='sender.username')
+    receiver_name = serializers.ReadOnlyField(source='receiver.username')
+    
+    class Meta:
+        model = Message
+        fields = ['id', 'sender', 'sender_name', 'receiver', 'receiver_name', 'content', 'is_read', 'created_at']
+        read_only_fields = ['sender', 'receiver']
+
+# ========================================================
+# 5. DASHBOARD & CERTIFICATES
+# ========================================================
+class NotificationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Notification
+        fields = ['id', 'notification_type', 'title', 'message', 'target_url', 'is_read', 'created_at']
+
+class CertificateSerializer(serializers.ModelSerializer):
+    course_name = serializers.ReadOnlyField(source='course.title')
+    class Meta:
+        model = Certificate
+        fields = '__all__'
+
+class StudentDashboardSerializer(serializers.ModelSerializer):
+    enrolled_courses = serializers.SerializerMethodField()
+    recent_activity = serializers.SerializerMethodField()
+    completed_lessons_count = serializers.SerializerMethodField()
+    overall_progress = serializers.SerializerMethodField()
+    pending_assessments = serializers.SerializerMethodField()
+    completed_assessments = serializers.SerializerMethodField()
+    capstone_count = serializers.SerializerMethodField()     # <-- ADD
+    assessment_count = serializers.SerializerMethodField()   # <-- ADD
+    certificate_count = serializers.SerializerMethodField() # <-- ADD THIS
+
+
+
+    class Meta:
+        model = User
+        fields = [
+            'username', 'full_name', 'email', 'is_verified',
+            'enrolled_courses', 'recent_activity',
+            'completed_lessons_count', 'overall_progress',
+            'pending_assessments', 'completed_assessments',
+            'capstone_count', 'assessment_count',
+            'certificate_count'
+        ]
+
+    def get_enrolled_courses(self, obj):
+        enrollments = Enrollment.objects.filter(student=obj)
+        course_data = []
+        for e in enrollments:
+            course = e.course
+            total_lessons = Lesson.objects.filter(module__course=course).count()
+            completed_lessons = LessonProgress.objects.filter(student=obj, lesson__module__course=course, status='completed').count()
+            progress_pct = round((completed_lessons / total_lessons) * 100) if total_lessons > 0 else 0
+            
+            course_data.append({
+                "id": course.id, "title": course.title, "slug": course.slug, "progress": progress_pct
+            })
+        return course_data
+
+    def get_recent_activity(self, obj):
+        events = ActivityEvent.objects.filter(user=obj).order_by('-created_at')[:5]
+        return [{"action": e.event_type, "date": e.created_at} for e in events]
+
+    def get_completed_lessons_count(self, obj):
+        return LessonProgress.objects.filter(student=obj, status='completed').count()
+
+    def get_overall_progress(self, obj):
+        enrolled_courses = Enrollment.objects.filter(student=obj).values_list('course', flat=True)
+        
+        total_lessons = Lesson.objects.filter(module__course__in=enrolled_courses).count()
+        total_assessments = ModuleAssessment.objects.filter(module__course__in=enrolled_courses).count()
+        
+        completed_lessons = LessonProgress.objects.filter(student=obj, status='completed', lesson__module__course__in=enrolled_courses).count()
+        
+        # Count passed quizzes
+        passed_quizzes = AssessmentAttempt.objects.filter(student=obj, passed=True, assessment__module__course__in=enrolled_courses).values('assessment').distinct().count()
+        
+        # Count passed practicals
+        passed_practicals = 0
+        practicals = AssignmentSubmission.objects.filter(student=obj, assessment__module__course__in=enrolled_courses, status='graded').select_related('assessment')
+        for sub in practicals:
+            if sub.score is not None and sub.score >= sub.assessment.passing_score:
+                passed_practicals += 1
+
+        total_items = total_lessons + total_assessments
+        completed_items = completed_lessons + passed_quizzes + passed_practicals
+        
+        if total_items == 0: return 0
+        return round((completed_items / total_items) * 100)
+
+    def get_pending_assessments(self, obj):
+        enrolled_courses = Enrollment.objects.filter(student=obj).values_list('course', flat=True)
+        assessments = ModuleAssessment.objects.filter(module__course__in=enrolled_courses)
+        
+        pending = []
+        for a in assessments:
+            attempted = False
+            if a.assessment_type == 'quiz':
+                attempted = AssessmentAttempt.objects.filter(student=obj, assessment=a).exists()
+            else:
+                attempted = AssignmentSubmission.objects.filter(student=obj, assessment=a).exists()
+                
+            if not attempted:
+                pending.append({"id": a.id, "title": a.title, "module_id": a.module.id})
+        return pending
+
+    def get_completed_assessments(self, obj):
+        enrolled_courses = Enrollment.objects.filter(student=obj).values_list('course', flat=True)
+        assessments = ModuleAssessment.objects.filter(module__course__in=enrolled_courses)
+        
+        completed = []
+        for a in assessments:
+            if a.assessment_type == 'practical':
+                # Check AssignmentSubmission
+                sub = AssignmentSubmission.objects.filter(student=obj, assessment=a, status='graded').first()
+                if sub:
+                    completed.append({
+                        "id": a.id, 
+                        "title": a.title, 
+                        "module_id": a.module.id,
+                        "score": sub.score, 
+                        "passed": sub.score >= a.passing_score if sub.score is not None else False
+                    })
+            else:
+                # Check AssessmentAttempt (Quiz)
+                attempts = AssessmentAttempt.objects.filter(student=obj, assessment=a).order_by('-score')
+                if attempts.exists():
+                    best_attempt = attempts.first()
+                    completed.append({
+                        "id": a.id, 
+                        "title": a.title, 
+                        "module_id": a.module.id,
+                        "score": best_attempt.score,
+                        "passed": best_attempt.passed
+                    })
+        return completed
+
+
+    def get_certificate_count(self, obj):
+        from .models import Certificate
+        return Certificate.objects.filter(student=obj).count()
+    
+    def get_capstone_count(self, obj):
+        from .models import CapstoneSubmission
+        return CapstoneSubmission.objects.filter(student=obj).count()
+
+    def get_assessment_count(self, obj):
+        # Counts Practical Submissions + Quiz Attempts
+        from .models import AssignmentSubmission, AssessmentAttempt
+        practicals = AssignmentSubmission.objects.filter(student=obj).values('assessment').distinct().count()
+        quizzes = AssessmentAttempt.objects.filter(student=obj).values('assessment').distinct().count()
+        return practicals + quizzes
+
+class CourseProgressSerializer(serializers.ModelSerializer):
+    total_lessons = serializers.SerializerMethodField()
+    completed_lessons = serializers.SerializerMethodField()
+    total_assessments = serializers.SerializerMethodField()
+    passed_assessments = serializers.SerializerMethodField()
+    is_capstone_unlocked = serializers.SerializerMethodField()
+    progress_percentage = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Course
+        fields = ['id', 'title', 'slug', 'total_lessons', 'completed_lessons', 'total_assessments', 'passed_assessments', 'is_capstone_unlocked', 'progress_percentage']
+
+    def get_total_lessons(self, obj):
+        return Lesson.objects.filter(module__course=obj).count()
+
+    def get_completed_lessons(self, obj):
+        return LessonProgress.objects.filter(student=self.context['request'].user, lesson__module__course=obj, status='completed').count()
+
+    def get_total_assessments(self, obj):
+        return ModuleAssessment.objects.filter(module__course=obj).count()
+
+    def get_passed_assessments(self, obj):
+        user = self.context['request'].user
+        
+        passed_quizzes = AssessmentAttempt.objects.filter(
+            student=user, assessment__module__course=obj, passed=True
+        ).values('assessment').distinct().count()
+
+        passed_practicals = 0
+        practicals = AssignmentSubmission.objects.filter(
+            student=user, 
+            assessment__module__course=obj, 
+            status='graded'
+        ).select_related('assessment')
+
+        for sub in practicals:
+            if sub.score is not None and sub.score >= sub.assessment.passing_score:
+                passed_practicals += 1
+
+        return passed_quizzes + passed_practicals
+
+    def get_is_capstone_unlocked(self, obj):
+        user = self.context['request'].user
+        
+        # 1. Check if all lessons are complete
+        total_l = self.get_total_lessons(obj)
+        comp_l = self.get_completed_lessons(obj)
+        lessons_done = (total_l > 0 and comp_l == total_l)
+
+        # 2. Check if all assessments (quizzes + practicals) are passed
+        total_a = self.get_total_assessments(obj)
+        pass_a = self.get_passed_assessments(obj)
+        assessments_done = (total_a > 0 and pass_a == total_a)
+
+        # If there are no assessments, passing an empty list should not lock the capstone
+        if total_a == 0:
+            assessments_done = True
+
+        return lessons_done and assessments_done
+
+    def get_progress_percentage(self, obj):
+        total = self.get_total_lessons(obj) + self.get_total_assessments(obj)
+        done = self.get_completed_lessons(obj) + self.get_passed_assessments(obj)
+        if total == 0: return 0
+        return round((done / total) * 100)
+
+class ProjectSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Project
+        fields = ['id', 'course', 'title', 'description', 'starter_file', 'due_date', 'created_at']
+
+from .models import SubmissionFile
+
+class SubmissionFileSerializer(serializers.ModelSerializer):
+    file_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SubmissionFile
+        fields = ['id', 'file', 'file_url', 'uploaded_at']
+
+    def get_file_url(self, obj):
+        request = self.context.get('request')
+        if request:
+            return request.build_absolute_uri(obj.file.url)
+        return obj.file.url
+
+class CapstoneSubmissionSerializer(serializers.ModelSerializer):
+    student_name = serializers.ReadOnlyField(source='student.username')
+    project_title = serializers.ReadOnlyField(source='project.title')
+    course_title = serializers.ReadOnlyField(source='project.course.title')
+    files = SubmissionFileSerializer(many=True, read_only=True) # Include files
+
+    class Meta:
+        model = CapstoneSubmission
+        fields = [
+            'id', 'student', 'student_name', 'project', 'project_title', 'course_title', 
+            'status', 'score', 'feedback', 'files', 'submitted_at'
+        ]
+        read_only_fields = ['student', 'status', 'score', 'feedback']
+
+class PublicCourseSerializer(serializers.ModelSerializer):
+    module_count = serializers.SerializerMethodField()
+    lesson_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Course
+        fields = ['id', 'title', 'slug', 'description', 'image', 'price', 'module_count', 'lesson_count']
+
+    def get_module_count(self, obj):
+        return obj.modules.count()
+
+    def get_lesson_count(self, obj):
+        return Lesson.objects.filter(module__course=obj).count()
+
+# ========================================================
+# 6. LESSON RESOURCES
+# ========================================================
+class LessonResourceSerializer(serializers.ModelSerializer):
+    file_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = LessonResource
+        fields = [
+            'id', 'lesson', 'title', 'description', 'category', 
+            'file', 'file_url', 'url', 'display_order', 'uploaded_at'
+        ]
+        read_only_fields = ['lesson']
+
+    def get_file_url(self, obj):
+        if obj.file:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.file.url)
+            return obj.file.url
+        return None
+
+# ========================================================
+# 7. PRACTICAL ASSESSMENT SUBMISSIONS
+# ========================================================
+class AssignmentSubmissionSerializer(serializers.ModelSerializer):
+    student_name = serializers.ReadOnlyField(source='student.username')
+    assessment_title = serializers.ReadOnlyField(source='assessment.title')
+    file_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = AssignmentSubmission
+        fields = [
+            'id', 'student', 'student_name', 'assessment', 'assessment_title', 
+            'file', 'file_url', 'status', 'score', 'feedback', 'submitted_at', 'graded_at'
+        ]
+        read_only_fields = ['student', 'status', 'score', 'feedback', 'graded_at']
+
+    def get_file_url(self, obj):
+        if obj.file:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.file.url)
+            return obj.file.url
+        return None
+
+    def validate_file(self, value):
+        allowed_extensions = ['.pdf', '.csv', '.xlsx', '.xls', '.pbix', '.py', '.ipynb', '.sql', '.txt']
+        import os
+        ext = os.path.splitext(value.name)[1].lower()
+        
+        if ext not in allowed_extensions:
+            raise serializers.ValidationError(
+                f"File type '{ext}' is not allowed. Please upload: {', '.join(allowed_extensions)}"
+            )
+        return value
+
+class SessionMessageSerializer(serializers.ModelSerializer):
+    sender_name = serializers.ReadOnlyField(source='sender.username')
+    sender_role = serializers.ReadOnlyField(source='sender.role')
+    file_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SessionMessage
+        fields = ['id', 'session', 'sender', 'sender_name', 'sender_role', 'content', 'file', 'file_url', 'created_at']
+        read_only_fields = ['sender']
+
+    def get_file_url(self, obj):
+        if obj.file:
+            request = self.context.get('request')
+            return request.build_absolute_uri(obj.file.url) if request else obj.file.url
+        return None
+
+
+class LearningSessionSerializer(serializers.ModelSerializer):
+    student_name = serializers.ReadOnlyField(source='student.username')
+    course_title = serializers.ReadOnlyField(source='course.title')
+    module_title = serializers.ReadOnlyField(source='module.title')
+    lesson_titles = serializers.SerializerMethodField()
+    attachment_url = serializers.SerializerMethodField()
+    messages = SessionMessageSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = LearningSession
+        fields = [
+            'id', 'student', 'student_name', 'course', 'course_title', 
+            'module', 'module_title', 'lessons', 'lesson_titles', 
+            'title', 'reason', 'session_type', 'preferred_datetime', 
+            'alternative_datetime', 'status', 'proposed_datetime', 
+            'admin_notes', 'meeting_link', 'attachment', 'attachment_url', 
+            'messages', 'created_at', 'updated_at'
+        ]
+        read_only_fields = ['student', 'status', 'proposed_datetime', 'admin_notes', 'meeting_link']
+
+    def get_lesson_titles(self, obj):
+        return [{"id": l.id, "title": l.title} for l in obj.lessons.all()]
+
+    def get_attachment_url(self, obj):
+        if obj.attachment:
+            request = self.context.get('request')
+            return request.build_absolute_uri(obj.attachment.url) if request else obj.attachment.url
+        return None

@@ -1,0 +1,16 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    host: true,
+    allowedHosts: [
+      '.ngrok-free.dev',
+      '.ngrok-free.app',
+      'localhost',
+      '192.168.50.104:5173'
+    ],
+  },
+})

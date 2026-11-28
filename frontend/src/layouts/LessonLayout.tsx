@@ -1,0 +1,251 @@
+import { useEffect, useState } from "react";
+import { Outlet, Link, useParams, useNavigate } from "react-router-dom";
+import api from "../lib/api";
+import { ArrowLeft, FileText, PlayCircle, ChevronRight, CheckCircle, Menu, BookOpen, Lock, X, ClipboardList, Trophy } from "lucide-react";
+
+export default function LessonLayout() {
+  const { lessonId } = useParams();
+  const navigate = useNavigate();
+  const [course, setCourse] = useState<any>(null);
+  const [completedLessons, setCompletedLessons] = useState<number[]>([]);
+  const [completedAssessments, setCompletedAssessments] = useState<number[]>([]);
+  const [isPaid, setIsPaid] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth >= 768);
+
+  // CAPSTONE STATE
+  const [capstoneProject, setCapstoneProject] = useState<any>(null);
+  const [isCapstoneUnlocked, setIsCapstoneUnlocked] = useState(false);
+
+  useEffect(() => {
+    Promise.all([
+      api.get('/courses/'),
+      api.get('/completed-lessons/'),
+      api.get('/enrollments/'),
+      api.get('/dashboard/'),
+      api.get('/projects/'),          // <-- Added
+      api.get('/student-progress/')   // <-- Added
+    ]).then(([coursesRes, progressRes, enrollRes, dashRes, projRes, progRes]) => {
+      const data = coursesRes.data.results ? coursesRes.data.results : coursesRes.data;
+      let foundCourse = null;
+      
+      for (const c of data) {
+        for (const m of c.modules || []) {
+          if (m.lessons?.find((l: any) => l.id.toString() === lessonId)) {
+            foundCourse = c;
+            break;
+          }
+        }
+      }
+      
+      setCourse(foundCourse);
+      setCompletedLessons(progressRes.data);
+
+      const passedAssessments = (dashRes.data.completed_assessments || [])
+        .filter((a: any) => a.passed)
+        .map((a: any) => a.id);
+      setCompletedAssessments(passedAssessments);
+
+      if (foundCourse) {
+        const enrollments = enrollRes.data.results ? enrollRes.data.results : enrollRes.data;
+        const currentEnrollment = enrollments.find((e: any) => e.course_title === foundCourse.title);
+        if (currentEnrollment) {
+          setIsPaid(currentEnrollment.is_paid);
+        }
+        
+        // --- CAPSTONE LOGIC ---
+        const projects = projRes.data.results ? projRes.data.results : projRes.data;
+        const myProject = projects.find((p: any) => p.course === foundCourse.id);
+        if (myProject) setCapstoneProject(myProject);
+
+        const progressList = progRes.data.results ? progRes.data.results : progRes.data;
+        const courseProgress = progressList.find((p: any) => p.id === foundCourse.id);
+        if (courseProgress) {
+          setIsCapstoneUnlocked(courseProgress.is_capstone_unlocked);
+        }
+      }
+      
+      setLoading(false);
+    });
+  }, [lessonId]);
+
+  useEffect(() => {
+    if (window.innerWidth < 768) {
+      setIsSidebarOpen(false);
+    }
+  }, [lessonId]);
+
+  if (loading) return <div className="p-8 text-center text-brand-muted animate-pulse">Loading syllabus...</div>;
+  if (!course) return <div className="p-8 text-center text-red-500">Course not found.</div>;
+
+  return (
+    <div className="flex h-screen bg-white overflow-hidden relative">
+      
+      {isSidebarOpen && (
+        <div className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm transition-opacity" onClick={() => setIsSidebarOpen(false)} />
+      )}
+
+      <aside className={`
+        fixed inset-y-0 left-0 z-50 w-80 bg-brand-navy border-r border-brand-navy flex flex-col h-full shadow-2xl transition-all duration-300 ease-in-out
+        md:relative md:translate-x-0
+        ${isSidebarOpen ? 'translate-x-0 md:w-80 md:opacity-100' : '-translate-x-full md:w-0 md:opacity-0 md:overflow-hidden md:border-none'}
+      `}>
+        
+        <div className="p-5 border-b border-white/10 bg-brand-deepNavy sticky top-0 z-10 flex-shrink-0 w-80">
+          <div className="flex justify-between items-start mb-3">
+            <Link to={`/app/courses/${course.slug}`} className="text-brand-pale text-[11px] font-bold uppercase tracking-wider hover:text-white flex items-center gap-2 transition-colors">
+              <ArrowLeft size={14} /> Back to Course
+            </Link>
+            <button className="md:hidden text-brand-pale hover:text-white p-1" onClick={() => setIsSidebarOpen(false)}>
+              <X size={20} />
+            </button>
+          </div>
+          <h2 className="font-bold text-white text-lg leading-tight flex items-center gap-2 pr-4">
+            <BookOpen size={18} className="text-brand-blue flex-shrink-0"/> {course.title}
+          </h2>
+        </div>
+
+        <div className="p-4 space-y-6 overflow-y-auto custom-scrollbar flex-1 w-80">
+          {course.modules?.map((module: any, moduleIndex: number) => (
+            <div key={module.id}>
+              <h3 className="text-[10px] font-bold text-brand-pale/60 uppercase tracking-widest mb-3 pl-2">
+                Module {moduleIndex + 1}: {module.title}
+              </h3>
+              <div className="space-y-1">
+                
+                {module.lessons?.map((lesson: any) => {
+                  const isActive = lesson.id.toString() === lessonId;
+                  const isCompleted = completedLessons.includes(lesson.id);
+                  const isLessonUnlocked = lesson.is_unlocked;
+                  
+                  return (
+                    <Link
+                      key={lesson.id}
+                      to={isLessonUnlocked ? `/app/lessons/${lesson.id}` : "#"}
+                      onClick={(e) => {
+                        if (!isLessonUnlocked) {
+                          e.preventDefault();
+                          if (!isPaid) alert("Payment required to access this lesson.");
+                          else alert("Complete the previous module to unlock this lesson.");
+                        }
+                      }}
+                      className={`flex items-center gap-3 py-2.5 px-3 rounded-lg text-xs font-medium transition-all ${
+                        isActive 
+                          ? 'bg-brand-blue text-white shadow-md' 
+                          : isLessonUnlocked 
+                            ? 'text-brand-pale hover:bg-white/10 hover:text-white cursor-pointer'
+                            : 'text-gray-500 cursor-not-allowed opacity-60'
+                      }`}
+                    >
+                      <div className="flex-shrink-0">
+                        {isCompleted ? (
+                          <CheckCircle size={16} className={isActive ? "text-white" : "text-green-400"} />
+                        ) : isLessonUnlocked ? (
+                          isActive ? <PlayCircle size={16} className="text-white" /> : <FileText size={16} className="text-brand-pale/50" />
+                        ) : (
+                          <Lock size={16} className="text-gray-500" />
+                        )}
+                      </div>
+                      <span className={`flex-1 truncate ${!isLessonUnlocked && 'line-through decoration-gray-500'}`}>
+                        {lesson.title}
+                      </span>
+                      {isActive && <ChevronRight size={14} className="text-white/70" />}
+                    </Link>
+                  );
+                })}
+
+                {/* Map through multiple assessments */}
+                {module.assessments && module.assessments.length > 0 && (
+                  <div className="mt-2 pt-2 border-t border-white/10 space-y-1">
+                    {module.assessments.map((assessment: any) => (
+                      <Link
+                        key={assessment.id}
+                        to={assessment.is_unlocked ? `/app/assessments/${assessment.id}` : "#"}
+                        onClick={(e) => {
+                          if (!assessment.is_unlocked) {
+                            e.preventDefault();
+                            if (!isPaid) alert("Payment required to access this assessment.");
+                            else alert("Complete all lessons in this module to unlock the assessment.");
+                          }
+                        }}
+                        className={`flex items-center gap-3 py-2.5 px-3 rounded-lg text-xs font-medium transition-all ${
+                          !assessment.is_unlocked
+                            ? 'text-gray-500 cursor-not-allowed opacity-60'
+                            : completedAssessments.includes(assessment.id)
+                              ? 'bg-green-500/10 text-green-300 hover:bg-green-500/20 cursor-pointer'
+                              : 'text-brand-pale hover:bg-white/10 hover:text-white cursor-pointer'
+                        }`}
+                      >
+                        <div className="flex-shrink-0">
+                          {completedAssessments.includes(assessment.id) ? (
+                            <CheckCircle size={16} className="text-green-400" />
+                          ) : assessment.is_unlocked ? (
+                            <ClipboardList size={16} className="text-brand-blue" />
+                          ) : (
+                            <Lock size={16} className="text-gray-500" />
+                          )}
+                        </div>
+                        <span className="flex-1 truncate">{assessment.title}</span>
+                        {completedAssessments.includes(assessment.id) && (
+                          <span className="text-[9px] font-bold uppercase text-green-400">Passed</span>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+
+          {/* CAPSTONE SECTION IN SIDEBAR */}
+          {capstoneProject && isPaid && (
+            <div className="mt-6 border-t border-white/10 pt-6">
+              <h3 className="text-[10px] font-bold text-brand-pale/60 uppercase tracking-widest mb-3 pl-2">
+                Final Milestone
+              </h3>
+              <Link
+                to={isCapstoneUnlocked ? `/app/capstone/${capstoneProject.id}` : "#"}
+                onClick={(e) => {
+                  if (!isCapstoneUnlocked) {
+                    e.preventDefault();
+                    alert("Complete all lessons and assessments to unlock your Capstone Project.");
+                  }
+                }}
+                className={`flex items-center gap-3 py-3 px-3 rounded-lg text-xs font-bold transition-all ${
+                  isCapstoneUnlocked 
+                    ? 'bg-gradient-to-r from-brand-blue to-purple-600 text-white shadow-lg hover:shadow-xl hover:scale-[1.02]' 
+                    : 'bg-white/5 text-gray-400 cursor-not-allowed'
+                }`}
+              >
+                {isCapstoneUnlocked ? <Trophy size={18} className="text-yellow-300" /> : <Lock size={16} />}
+                <span className="flex-1 truncate">{capstoneProject.title}</span>
+                {isCapstoneUnlocked && <ChevronRight size={14} className="text-white/70" />}
+              </Link>
+            </div>
+          )}
+        </div>
+      </aside>
+
+      <main className="flex-1 flex flex-col h-full overflow-hidden bg-gray-50 w-full transition-all duration-300">
+        <header className="h-16 bg-white/80 backdrop-blur-md border-b border-gray-200 flex items-center justify-between px-4 md:px-6 z-30 sticky top-0 flex-shrink-0">
+          <div className="flex items-center gap-3 md:gap-4">
+            <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 -ml-2 rounded-lg hover:bg-gray-100 text-brand-navy transition-colors">
+              <Menu size={24} />
+            </button>
+            <div className="h-4 w-px bg-gray-300"></div>
+            <h1 className="text-sm md:text-base font-bold text-brand-navy tracking-wide uppercase truncate max-w-[150px] md:max-w-none">
+              Learning Workspace
+            </h1>
+          </div>
+          <Link to="/app/dashboard" className="text-[10px] md:text-xs font-bold text-gray-500 hover:text-brand-navy transition-colors bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-md whitespace-nowrap">
+            Exit Lesson
+          </Link>
+        </header>
+
+        <div className="flex-1 overflow-y-auto">
+          <Outlet /> 
+        </div>
+      </main>
+    </div>
+  );
+}
