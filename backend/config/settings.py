@@ -40,21 +40,22 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
-    "cloudinary_storage",
-    "django.contrib.staticfiles",
+    
+    # Cloudinary apps (order matters)
     "cloudinary",
-
+    "django.contrib.staticfiles",  # Must be here
+    "cloudinary_storage",
+    
     # Third-party
     "rest_framework",
     "rest_framework_simplejwt",
     "corsheaders",
     "drf_spectacular",
-
+    
     # Local
     "core",
     "accounts",
 ]
-
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
