@@ -22,14 +22,7 @@ SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me")
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
 # Allow localhost, ngrok, and the Northflank domain
-ALLOWED_HOSTS = [
-    "127.0.0.1", 
-    "localhost", 
-    ".ngrok-free.app", 
-    ".ngrok.io", 
-    ".ngrok-free.dev",
-    ".northflank.app", # Northflank auto-generated domains
-]
+ALLOWED_HOSTS = [os.environ.get('RENDER_EXTERNAL_HOSTNAME', 'localhost'), '127.0.0.1']
 
 # Add domains from environment variables (for production)
 if os.getenv("BACKEND_DOMAIN"):
