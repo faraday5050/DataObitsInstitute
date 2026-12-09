@@ -89,10 +89,6 @@ WSGI_APPLICATION = "config.wsgi.application"
 # ==========================================
 # 3. DATABASE
 # ==========================================
-# Use DATABASE_URL environment variable if available (Northflank/Production).
-# Otherwise, fallback to SQLite for local development.
-
-
 DATABASES = {
     'default': dj_database_url.config(
         default=os.environ.get('DATABASE_URL', 'sqlite:///db.sqlite3'),
@@ -230,12 +226,22 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 DATA_UPLOAD_MAX_MEMORY_SIZE = 52428800  # 50 MB
 FILE_UPLOAD_MAX_MEMORY_SIZE = 52428800  # 50 MB
 
-# Add this near the bottom
+# ==========================================
+# 13. CLOUDINARY STORAGE (Media Files)
+# ==========================================
 CLOUDINARY_STORAGE = {
     "CLOUD_NAME": os.getenv("CLOUDINARY_CLOUD_NAME"),
     "API_KEY": os.getenv("CLOUDINARY_API_KEY"),
     "API_SECRET": os.getenv("CLOUDINARY_API_SECRET"),
 }
+
+# EXPLICIT CONFIGURATION (This is what was missing)
+cloudinary.config(
+    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.getenv("CLOUDINARY_API_KEY"),
+    api_secret=os.getenv("CLOUDINARY_API_SECRET"),
+    secure=True
+)
 
 # This tells Django to save uploaded files to Cloudinary
 DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
