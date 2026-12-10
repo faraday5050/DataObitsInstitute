@@ -18,7 +18,7 @@
     "react": "^19.3.1",
     "react-apexcharts": "^2.1.1",
     "react-dom": "^19.3.1",
-    "react-paystack": "^6.0.0",
+    "@paystack/inline-js": "^2.26.0",
     "react-router-dom": "^7.18.4",
     "react-syntax-highlighter": "^16.1.2"
   },
