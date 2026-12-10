@@ -36,15 +36,4 @@ export default defineConfig({
       }
     })
   ],
-  server: {
-    host: true,
-    allowedHosts: [
-      '.ngrok-free.dev',
-      '.ngrok-free.app',
-      'localhost',
-      '192.168.50.104:5173'
-    ],  
-  },
 })
-
-why are this allowed host looks like for locak developement
