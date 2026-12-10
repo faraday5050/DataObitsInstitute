@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import api from "../../lib/api";
-import { usePaystackPayment } from "react-paystack";
+import PaystackPop from "@paystack/inline-js";
 import { ChevronRight, PlayCircle, BookOpen, AlertCircle, Lock, CheckCircle, Award, ClipboardList, Flame, ShieldCheck, X, CreditCard, Trophy } from "lucide-react";
 
 // --- SKELETON COMPONENTS ---
@@ -92,14 +92,7 @@ export default function CourseView() {
     fetchCourseData();
   }, [slug]);
 
-  const paystackConfig = {
-    reference: paystackRef,
-    email: "student@dataobits.com",
-    amount: course ? course.price * 100 : 0,
-    publicKey: paystackPublicKey,
-  };
-
-  const initializePayment = usePaystackPayment(paystackConfig);
+  
 
   const handlePayClick = async () => {
     if (!paystackPublicKey) {
@@ -119,28 +112,33 @@ export default function CourseView() {
       if (res.data.access_code) {
         setPaystackRef(res.data.reference);
         
-        initializePayment({
-          onSuccess: async (reference: any) => {
-            try {
-              await api.post('/payments/verify/', { 
-                reference: reference.reference,
-                course_id: course.id
-              });
-            } catch (err: any) {
-              console.error("Verify error:", err);
-            }
-            
-            alert("Payment Successful! Access granted.");
-            setIsPaid(true);
-            setShowPayModal(false);
-            setPaying(false);
-            fetchCourseData();
-          },
-          onClose: () => {
-            setPaying(false);
-            alert("Payment cancelled.");
-          }
-        });
+        const paystack = new PaystackPop();
+        paystack.newTransaction({
+         key: paystackPublicKey,
+         email: "student@dataobits.com",
+         amount: course.price * 100,
+         reference: res.data.reference,
+         onSuccess: async (transaction: any) => {
+           try {
+             await api.post('/payments/verify/', { 
+               reference: transaction.reference,
+               course_id: course.id
+             });
+           } catch (err: any) {
+             console.error("Verify error:", err);
+           }
+           
+           alert("Payment Successful! Access granted.");
+           setIsPaid(true);
+           setShowPayModal(false);
+           setPaying(false);
+           fetchCourseData();
+         },
+         onCancel: () => {
+           setPaying(false);
+           alert("Payment cancelled.");
+         }
+       });
       }
     } catch (err: any) {
       alert(err.response?.data?.error || "Failed to initialize payment.");
