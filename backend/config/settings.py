@@ -210,7 +210,7 @@ PAYSTACK_PUBLIC_KEY = os.getenv("PAYSTACK_PUBLIC_KEY", "")
 BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
 EMAIL_BACKEND = "core.email_backend.BrevoBackend"
 # Must be the exact email you verified in Brevo
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "dataobitsinstitute@gmail.com")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "dataobitsinstititute260@gmail.com")
 
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 
