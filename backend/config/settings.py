@@ -205,21 +205,12 @@ PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY", "")
 PAYSTACK_PUBLIC_KEY = os.getenv("PAYSTACK_PUBLIC_KEY", "")
 
 # ==========================================
-# 11. EMAIL
+# 11. EMAIL (Brevo)
 # ==========================================
-EMAIL_BACKEND_MODE = os.getenv("EMAIL_BACKEND_MODE", "console")
-
-if EMAIL_BACKEND_MODE == "smtp":
-    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-    EMAIL_HOST = "smtp.gmail.com"
-    EMAIL_PORT = 587
-    EMAIL_USE_TLS = True
-    EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
-    EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-    DEFAULT_FROM_EMAIL = f"Data Obits Institute <{EMAIL_HOST_USER}>"
-else:
-    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-    DEFAULT_FROM_EMAIL = "noreply@dataobits.com"
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
+EMAIL_BACKEND = "core.email_backend.BrevoBackend"
+# Must be the exact email you verified in Brevo
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "dataobitsinstitute@gmail.com")
 
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 
