@@ -13,3 +13,4 @@ whitenoise
 dj-database-url
 cloudinary
 django-cloudinary-storage
+sib-api-v3-sdk
