@@ -2,6 +2,7 @@ import axios from 'axios';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://192.168.202.104:8000/api',
+  withCredentials: true, // <--- ADD THIS LINE
 });
 
 // Endpoints that should NEVER have a token attached
