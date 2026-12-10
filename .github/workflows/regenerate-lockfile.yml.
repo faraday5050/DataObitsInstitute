@@ -1,0 +1,20 @@
+name: Regenerate Lockfile
+on: workflow_dispatch
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Update lockfile
+        run: |
+          cd frontend
+          npm install
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add package-lock.json
+          git commit -m "Auto-regenerate package-lock.json" || exit 0
+          git push
