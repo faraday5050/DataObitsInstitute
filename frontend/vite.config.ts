@@ -46,3 +46,5 @@ export default defineConfig({
     ],  
   },
 })
+
+why are this allowed host looks like for locak developement
