@@ -163,6 +163,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://192.168.202.104:5173",
+    "https://dataobitsinstitute.doi-app.workers.dev", # <-- Your live frontend
 ]
 
 if os.getenv("FRONTEND_URL"):
@@ -180,6 +181,7 @@ CSRF_TRUSTED_ORIGINS = [
     "https://*.ngrok-free.app", 
     "https://*.ngrok.io",
     "http://192.168.202.104:5173"
+    "https://dataobitsinstitute.doi-app.workers.dev", # <-- Your live frontend
 ]
 
 if os.getenv("FRONTEND_URL"):
