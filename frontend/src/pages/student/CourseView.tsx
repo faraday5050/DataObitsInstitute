@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import api from "../../lib/api";
-import { usePaystackPayment } from "react-paystack";
+import PaystackPop from "@paystack/inline-js";
 import { ChevronRight, PlayCircle, BookOpen, AlertCircle, Lock, CheckCircle, Award, ClipboardList, Flame, ShieldCheck, X, CreditCard, Trophy } from "lucide-react";
 
 // --- SKELETON COMPONENTS ---
@@ -41,19 +41,14 @@ export default function CourseView() {
   const [capstoneProject, setCapstoneProject] = useState<any>(null);
   const [isCapstoneUnlocked, setIsCapstoneUnlocked] = useState(false);
 
-  const generateReference = () => 
-    `WEB-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
-
-  const [paystackRef, setPaystackRef] = useState(generateReference());
-
   const fetchCourseData = () => {
     Promise.all([
       api.get('/courses/'),
       api.get('/completed-lessons/'),
       api.get('/enrollments/'),
       api.get('/payments/config/'),
-      api.get('/projects/'),          // <-- Added
-      api.get('/student-progress/')   // <-- Added
+      api.get('/projects/'),
+      api.get('/student-progress/')
     ]).then(async ([coursesRes, progressRes, enrollRes, configRes, projectsRes, progRes]) => {
       const data = coursesRes.data.results ? coursesRes.data.results : coursesRes.data;
       const found = data.find((c: any) => c.slug === slug);
@@ -92,15 +87,6 @@ export default function CourseView() {
     fetchCourseData();
   }, [slug]);
 
-  const paystackConfig = {
-    reference: paystackRef,
-    email: "student@dataobits.com",
-    amount: course ? course.price * 100 : 0,
-    publicKey: paystackPublicKey,
-  };
-
-  const initializePayment = usePaystackPayment(paystackConfig);
-
   const handlePayClick = async () => {
     if (!paystackPublicKey) {
       return alert("Payment system is not ready. Please refresh the page.");
@@ -108,22 +94,27 @@ export default function CourseView() {
     
     setPaying(true);
     try {
-      const freshRef = generateReference();
-      setPaystackRef(freshRef);
+      // 1. Generate a BRAND NEW reference on every click
+      const freshRef = `WEB-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
       
+      // 2. Send to backend to initialize
       const res = await api.post('/payments/initialize/', { 
         course_id: course.id,
         reference: freshRef
       });
       
       if (res.data.access_code) {
-        setPaystackRef(res.data.reference);
-        
-        initializePayment({
-          onSuccess: async (reference: any) => {
+        // 3. Use the official Paystack Inline JS to open the popup
+        const paystack = new PaystackPop();
+        paystack.newTransaction({
+          key: paystackPublicKey,
+          email: "student@dataobits.com",
+          amount: course.price * 100,
+          reference: res.data.reference, // Use the reference from backend
+          onSuccess: async (transaction: any) => {
             try {
               await api.post('/payments/verify/', { 
-                reference: reference.reference,
+                reference: transaction.reference,
                 course_id: course.id
               });
             } catch (err: any) {
@@ -136,7 +127,7 @@ export default function CourseView() {
             setPaying(false);
             fetchCourseData();
           },
-          onClose: () => {
+          onCancel: () => {
             setPaying(false);
             alert("Payment cancelled.");
           }
@@ -152,7 +143,6 @@ export default function CourseView() {
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto pb-12 relative">
-        {/* HERO SKELETON */}
         <div className="mb-10 bg-gray-200 rounded-3xl relative overflow-hidden shadow-xl min-h-[300px] flex items-center animate-pulse">
           <div className="relative z-10 p-8 md:p-12 w-full md:w-2/3">
             <div className="w-32 h-8 bg-gray-300 rounded-full mb-6"></div>
@@ -163,7 +153,6 @@ export default function CourseView() {
           </div>
         </div>
 
-        {/* CURRICULUM SKELETON */}
         <div className="mb-12">
           <div className="flex justify-between items-end mb-6 animate-pulse">
             <div className="flex items-center gap-3">
