@@ -3,6 +3,12 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./index.css";
 
+// 1. Import the registerSW function from the virtual PWA module
+import { registerSW } from 'virtual:pwa-register';
+
+// 2. Register the Service Worker
+registerSW({ immediate: true });
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />
