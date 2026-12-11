@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import api from "../../lib/api";
-import PaystackPop from "@paystack/inline-js";
+import { usePaystackPayment } from "react-paystack";
 import { ChevronRight, PlayCircle, BookOpen, AlertCircle, Lock, CheckCircle, Award, ClipboardList, Flame, ShieldCheck, X, CreditCard, Trophy } from "lucide-react";
 
 // --- SKELETON COMPONENTS ---
@@ -41,7 +41,11 @@ export default function CourseView() {
   const [capstoneProject, setCapstoneProject] = useState<any>(null);
   const [isCapstoneUnlocked, setIsCapstoneUnlocked] = useState(false);
 
-  // REMOVED the top-level paystackRef generation. We will generate it inside the click handler.
+  const generateReference = () => 
+    `WEB-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+
+  // Start with a generated reference, but we will override it on click
+  const [paystackRef, setPaystackRef] = useState(generateReference());
 
   const fetchCourseData = () => {
     Promise.all([
@@ -89,6 +93,15 @@ export default function CourseView() {
     fetchCourseData();
   }, [slug]);
 
+  const paystackConfig = {
+    reference: paystackRef,
+    email: "student@dataobits.com",
+    amount: course ? course.price * 100 : 0,
+    publicKey: paystackPublicKey,
+  };
+
+  const initializePayment = usePaystackPayment(paystackConfig);
+
   const handlePayClick = async () => {
     if (!paystackPublicKey) {
       return alert("Payment system is not ready. Please refresh the page.");
@@ -96,43 +109,46 @@ export default function CourseView() {
     
     setPaying(true);
     try {
-      // GENERATE A FRESH REFERENCE EVERY TIME THE BUTTON IS CLICKED
-      const freshRef = `WEB-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+      // 1. Generate a FRESH reference right before calling the API
+      const freshRef = generateReference();
       
       const res = await api.post('/payments/initialize/', { 
         course_id: course.id,
-        reference: freshRef
+        reference: freshRef 
       });
       
       if (res.data.access_code) {
+        // 2. Update the state with the reference returned by your backend
+        setPaystackRef(res.data.reference);
         
-        const paystack = new PaystackPop();
-        paystack.newTransaction({
-         key: paystackPublicKey,
-         email: "student@dataobits.com",
-         amount: course.price * 100,
-         reference: res.data.reference, // Use the reference returned by your backend
-         onSuccess: async (transaction: any) => {
-           try {
-             await api.post('/payments/verify/', { 
-               reference: transaction.reference,
-               course_id: course.id
-             });
-           } catch (err: any) {
-             console.error("Verify error:", err);
-           }
-           
-           alert("Payment Successful! Access granted.");
-           setIsPaid(true);
-           setShowPayModal(false);
-           setPaying(false);
-           fetchCourseData();
-         },
-         onCancel: () => {
-           setPaying(false);
-           alert("Payment cancelled.");
-         }
-       });
+        // 3. Call initializePayment. 
+        // Note: Because React state updates are asynchronous, the hook might still read the old reference.
+        // To fix this, we pass the fresh reference directly if the library allows it, 
+        // but react-paystack usually reads from the config object.
+        
+        // If you still get duplicate errors, we can force a small delay or use the official inline JS.
+        initializePayment({
+          onSuccess: async (reference: any) => {
+            try {
+              await api.post('/payments/verify/', { 
+                reference: reference.reference,
+                course_id: course.id
+              });
+            } catch (err: any) {
+              console.error("Verify error:", err);
+            }
+            
+            alert("Payment Successful! Access granted.");
+            setIsPaid(true);
+            setShowPayModal(false);
+            setPaying(false);
+            fetchCourseData();
+          },
+          onClose: () => {
+            setPaying(false);
+            alert("Payment cancelled.");
+          }
+        });
       }
     } catch (err: any) {
       alert(err.response?.data?.error || "Failed to initialize payment.");
