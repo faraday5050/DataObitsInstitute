@@ -7,6 +7,7 @@ import {
   CheckCheck, FileUp, CreditCard, Calendar 
 } from "lucide-react";
 import api from "../lib/api";
+import InstallPWA from "../components/InstallPWA"; // <-- Added Import
 
 export default function AppLayout() {
   const location = useLocation();
@@ -301,6 +302,9 @@ export default function AppLayout() {
           <Outlet />
         </div>
       </main>
+
+      {/* PWA Install Component */}
+      <InstallPWA />
     </div>
   );
 }
