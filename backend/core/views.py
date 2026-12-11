@@ -2,21 +2,16 @@ from .utils import create_notification
 from rest_framework import viewsets, permissions, status, parsers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-from rest_framework import serializers # Ensure this is imported at the top
+from rest_framework import serializers
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 import requests
 from django.conf import settings
-from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
-from django.shortcuts import get_object_or_404
 from .models import Course, Enrollment, Lesson
 
 import sqlite3
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
+import os
 
 # --- MODELS ---
 from .models import (
@@ -25,7 +20,7 @@ from .models import (
     AssessmentAttempt, Question ,  Project, CapstoneSubmission, SubmissionFile  
 )
 
-# --- SERIALIZERS (Only import once) ---
+# --- SERIALIZERS ---
 from .serializers import (
     CourseSerializer, ModuleSerializer, LessonSerializer, 
     MessageSerializer, ActivityEventSerializer, EnrollmentSerializer, 
@@ -33,11 +28,8 @@ from .serializers import (
     AdminQuestionSerializer, StudentQuestionSerializer, 
     AdminAssessmentSerializer, StudentAssessmentSerializer,
     CourseProgressSerializer,
-    ProjectSerializer, CapstoneSubmissionSerializer, PublicCourseSerializer  # <-- ADD THESE TWO
+    ProjectSerializer, CapstoneSubmissionSerializer, PublicCourseSerializer
 )
-
-
-
 
 # Custom Permission: Only Owner/Instructors
 class IsAdminOrReadOnly(permissions.BasePermission):
@@ -55,8 +47,6 @@ def health(request):
 class CourseViewSet(viewsets.ModelViewSet):
     queryset = Course.objects.all()
     serializer_class = CourseSerializer
-    
-    # SECURITY FIX: No anonymous access. Guests cannot hit this endpoint.
     permission_classes = [permissions.IsAuthenticated] 
 
 class ModuleViewSet(viewsets.ModelViewSet):
@@ -75,17 +65,13 @@ class EnrollmentViewSet(viewsets.ModelViewSet):
     
     def get_queryset(self):
         user = self.request.user
-        # Admins can see all enrollments (so they can delete/toggle them)
         if user.role in ['owner', 'instructor'] or user.is_staff:
             return Enrollment.objects.all()
-        # Students only see their own
         return Enrollment.objects.filter(student=user)
 
     def perform_create(self, serializer):
-        # Automatically approve enrollments
         serializer.save(student=self.request.user, is_approved=True)
         
-    # Ensure only admins can delete or update enrollments
     def destroy(self, request, *args, **kwargs):
         if request.user.role not in ['owner', 'instructor'] and not request.user.is_staff:
             return Response({"error": "Unauthorized"}, status=403)
@@ -125,24 +111,14 @@ def complete_lesson(request, lesson_id):
     return Response({"message": "Lesson completed and logged."})
 
 # --- Messaging ---
-from rest_framework import viewsets, permissions, status
-from rest_framework.response import Response
-from rest_framework.decorators import action
-from django.db.models import Q
-from .models import Message, User
-from .serializers import MessageSerializer
-
-# 1. STUDENT MESSAGING (Student <-> Owner)
 class MessageViewSet(viewsets.ModelViewSet):
     serializer_class = MessageSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
         user = self.request.user
-        # If admin, return ALL messages so they can see everything
         if user.role in ['owner', 'instructor'] or user.is_superuser or user.is_staff:
             return Message.objects.all().order_by('created_at')
-        # Student sees only their messages
         return Message.objects.filter(
             Q(sender=user) | Q(receiver=user)
         ).order_by('created_at')
@@ -157,10 +133,8 @@ class MessageViewSet(viewsets.ModelViewSet):
 
         receiver = None
         if user.role == 'student':
-            # Student always sends to the admin/owner
             receiver = User.objects.filter(role='owner').first() or User.objects.filter(is_superuser=True).first()
         else:
-            # Admin must specify the student
             if not receiver_id:
                 return Response({"error": "Admin must provide receiver_id"}, status=400)
             try:
@@ -184,16 +158,13 @@ def admin_analytics(request):
     if request.user.role not in ['owner', 'instructor'] and not request.user.is_superuser:
         return Response({"error": "Unauthorized"}, status=403)
     
-    # 1. Get Statistics
     total_students = User.objects.filter(role='student').count()
     total_courses = Course.objects.count()
     total_lessons = Lesson.objects.count()
     
-    # Get students active in the last 7 days (based on ActivityEvent)
     last_week = timezone.now() - timedelta(days=7)
     active_students = ActivityEvent.objects.filter(created_at__gte=last_week).values('user').distinct().count()
 
-    # 2. Get Recent Activity (Formatted correctly)
     activities = ActivityEvent.objects.all().order_by('-created_at')[:10]
     activity_data = []
     for act in activities:
@@ -223,7 +194,6 @@ def admin_messages(request):
     messages = Message.objects.filter(receiver=request.user).order_by('-created_at')
     return Response(MessageSerializer(messages, many=True).data)
 
-# --- Student Dashboard Data ---
 @api_view(["GET"])
 @permission_classes([permissions.IsAuthenticated])
 def student_dashboard_data(request):
@@ -233,34 +203,17 @@ def student_dashboard_data(request):
 @api_view(["GET"])
 @permission_classes([permissions.IsAuthenticated])
 def get_notifications(request):
+    from .models import Notification
     notifs = Notification.objects.filter(user=request.user)[:10]
     return Response(NotificationSerializer(notifs, many=True).data)
 
-
-
-
-
-import sqlite3
-import os
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
-
 # GLOBAL DICTIONARY TO STORE PRIVATE DATABASES
-# Format: { user_id: sqlite3.Connection }
-USER_DATABASES = {}
-
-import os
-from django.conf import settings
-
 USER_DATABASES = {}
 
 def get_user_db(user_id):
-    """Retrieves or creates a private database for the specific user."""
     if user_id not in USER_DATABASES:
-        # Create a 'sandboxes' folder inside your media directory
         sandbox_dir = os.path.join(settings.MEDIA_ROOT, 'sandboxes')
-        os.makedirs(sandbox_dir, exist_ok=True) # Creates the folder if it doesn't exist
+        os.makedirs(sandbox_dir, exist_ok=True)
         
         db_path = os.path.join(sandbox_dir, f'sandbox_{user_id}.db')
         
@@ -288,7 +241,6 @@ def run_sql_query(request):
         conn = get_user_db(request.user.id)
         cursor = conn.cursor()
         
-        # SPLIT the query into individual statements
         statements = [s.strip() for s in query.split(';') if s.strip()]
         
         final_columns = None
@@ -299,18 +251,15 @@ def run_sql_query(request):
             cursor.execute(statement)
             stmt_upper = statement.upper()
 
-            # If it modifies data, commit it
             if any(cmd in stmt_upper for cmd in ['INSERT', 'UPDATE', 'CREATE', 'DROP', 'DELETE', 'ALTER']):
                 conn.commit()
                 rows_affected += cursor.rowcount
             
-            # If it's a SELECT, store the results
             if stmt_upper.startswith("SELECT") or stmt_upper.startswith("WITH"):
                 final_rows = cursor.fetchall()
                 if cursor.description:
                     final_columns = [description[0] for description in cursor.description]
 
-        # If the last statement was a SELECT, return the table
         if final_columns:
             data = [list(row) for row in final_rows]
             return Response({
@@ -319,28 +268,23 @@ def run_sql_query(request):
                 "message": f"Returned {len(data)} rows."
             })
         
-        # If it was all INSERT/CREATE commands
         return Response({
             "message": f"Query executed successfully. {rows_affected} rows affected."
         })
 
     except sqlite3.Error as e:
-        print(f"SQL ERROR: {str(e)}")
         return Response({"error": f"SQL Error: {str(e)}"}, status=400)
     except Exception as e:
-        print(f"SYSTEM ERROR: {str(e)}")
         return Response({"error": f"An error occurred: {str(e)}"}, status=500)
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def reset_sql_sandbox(request):
-    """Allows a user to wipe their private database clean."""
     user_id = request.user.id
     if user_id in USER_DATABASES:
         conn = USER_DATABASES[user_id]
         cursor = conn.cursor()
         
-        # Drop all tables in their private DB
         cursor.execute("SELECT name FROM sqlite_master WHERE type='table';")
         tables = cursor.fetchall()
         for table in tables:
@@ -352,17 +296,6 @@ def reset_sql_sandbox(request):
 # ========================================================
 # ASSESSMENTS
 # ========================================================
-
-from .serializers import (
-    # ... other imports ...
-    AdminQuestionSerializer, StudentQuestionSerializer, 
-    AdminAssessmentSerializer, StudentAssessmentSerializer
-)
-
-# ========================================================
-# ASSESSMENTS (Secure Dynamic Logic)
-# ========================================================
-
 class AssessmentViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -383,18 +316,15 @@ class AssessmentViewSet(viewsets.ModelViewSet):
         module = instance.module
         user = request.user
         
-        # 1. CHECK PAYMENT STATUS FIRST
         enrollment = Enrollment.objects.filter(student=user, course=module.course).first()
         is_paid = enrollment.is_paid if enrollment else False
 
-        # If not paid, the assessment is LOCKED, no matter what.
         if not is_paid:
             serializer = self.get_serializer(instance)
             data = serializer.data
             data['is_unlocked'] = False
             return Response(data)
         
-        # 2. Check previous modules
         previous_modules = Module.objects.filter(course=module.course, order__lt=module.order)
         previous_complete = True
         for pm in previous_modules:
@@ -405,7 +335,6 @@ class AssessmentViewSet(viewsets.ModelViewSet):
                 break
             prev_assessments = ModuleAssessment.objects.filter(module=pm)
             for pa in prev_assessments:
-                # Check both quizzes and practicals
                 if pa.assessment_type == 'quiz':
                     if not AssessmentAttempt.objects.filter(student=user, assessment=pa, passed=True).exists():
                         previous_complete = False
@@ -416,7 +345,6 @@ class AssessmentViewSet(viewsets.ModelViewSet):
                         previous_complete = False
                         break
 
-        # 3. Check current module lessons
         total_lessons = Lesson.objects.filter(module=module).count()
         completed_lessons = LessonProgress.objects.filter(student=user, lesson__module=module, status='completed').count()
         lessons_done = (total_lessons > 0 and completed_lessons == total_lessons)
@@ -442,19 +370,16 @@ class QuestionViewSet(viewsets.ModelViewSet):
 @permission_classes([permissions.IsAuthenticated])
 def submit_assessment(request, assessment_id):
     assessment = get_object_or_404(ModuleAssessment, id=assessment_id)
-    
     answers = request.data.get("answers", {}) 
     
     score = 0
     total_points = 0
     
-    # Create the new attempt record
     attempt = AssessmentAttempt.objects.create(student=request.user, assessment=assessment, score=0, passed=False)
 
     for question in assessment.questions.all():
         total_points += question.points
         
-        # SAFE COMPARISON: Remove spaces and make lowercase
         student_answer = str(answers.get(str(question.id), "")).strip().lower()
         correct_answer = str(question.correct_answer).strip().lower()
         
@@ -513,30 +438,23 @@ def get_lesson_with_progress(request, lesson_id):
     try:
         lesson = Lesson.objects.get(id=lesson_id)
         
-        # 1. CHECK PAYMENT STATUS
         enrollment = Enrollment.objects.filter(
             student=request.user, 
             course=lesson.module.course
         ).first()
         is_paid = enrollment.is_paid if enrollment else False
 
-        # 2. FREE LESSON LOGIC (Strictly first 3 lessons in the first module)
         is_first_module = lesson.module.order == 1
         
-        # Only run this check if it's the first module
         is_free_lesson = False
         if is_first_module:
-            # Get all lessons in this module, sorted by 'order' then 'id'
             module_lessons = list(
                 Lesson.objects.filter(module=lesson.module)
                 .order_by('order', 'id')
                 .values_list('id', flat=True)
             )
-            
-            # Find the index of the current lesson
             try:
                 lesson_index = module_lessons.index(lesson.id)
-                # If it's the 1st, 2nd, or 3rd lesson (index 0, 1, or 2), it's free
                 is_free_lesson = lesson_index < 3
             except ValueError:
                 is_free_lesson = False
@@ -547,7 +465,6 @@ def get_lesson_with_progress(request, lesson_id):
                 status=403
             )
 
-        # 3. FETCH PROGRESS
         is_completed = LessonProgress.objects.filter(
             student=request.user, 
             lesson=lesson, 
@@ -574,12 +491,8 @@ def get_completed_lessons(request):
 # ========================================================
 # STUDENT MANAGEMENT (Admin Only)
 # ========================================================
-from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
-
 class IsOwnerOrInstructor(IsAuthenticated):
     def has_permission(self, request, view):
-        # Allow if role is owner/instructor OR if they are a staff/superuser
         return request.user.is_authenticated and (
             request.user.role in ['owner', 'instructor'] or 
             request.user.is_staff or 
@@ -590,7 +503,6 @@ class StudentManagementViewSet(viewsets.ViewSet):
     permission_classes = [IsOwnerOrInstructor]
 
     def list(self, request):
-        """Returns list of all students with their enrolment counts."""
         students = User.objects.filter(role='student').annotate(
             enrolled_count=Count('enrollments', distinct=True),
             completed_lessons=Count('progress', filter=Q(progress__status='completed'), distinct=True)
@@ -600,7 +512,6 @@ class StudentManagementViewSet(viewsets.ViewSet):
 
     @action(detail=False, methods=['get'])
     def dashboard_stats(self, request):
-        """Returns the top-level metrics for the Student Overview Dashboard."""
         total_students = User.objects.filter(role='student').count()
         active_students = User.objects.filter(role='student', is_active=True).count()
         total_enrollments = Enrollment.objects.count()
@@ -622,21 +533,18 @@ class StudentManagementViewSet(viewsets.ViewSet):
 
         enrollments = Enrollment.objects.filter(student=student)
         
-        # Fetch recent activity
         activity_events = ActivityEvent.objects.filter(user=student).order_by('-created_at')[:10]
         activity_data = []
         for event in activity_events:
             activity_data.append({
                 "id": event.id,
-                "action": event.event_type, # Mapping 'event_type' to 'action'
+                "action": event.event_type,
                 "created_at": event.created_at
             })
 
-        # Fetch assessments
         attempts = AssessmentAttempt.objects.filter(student=student)
         assessment_data = []
         for attempt in attempts:
-            # Safely get the title, in case the assessment was deleted
             title = attempt.assessment.title if attempt.assessment else "Unknown Assessment"
             assessment_data.append({
                 "assessment_title": title,
@@ -653,7 +561,6 @@ class StudentManagementViewSet(viewsets.ViewSet):
                 "date_joined": student.date_joined,
                 "is_active": student.is_active,
             },
-            # This now uses the updated Serializer to correctly pass the 'id' and 'is_paid' fields
             "enrollments": EnrollmentSerializer(enrollments, many=True).data, 
             "recent_activity": activity_data,
             "assessments": assessment_data
@@ -672,7 +579,6 @@ def get_or_create_assessment(request, module_id):
     if not assessment:
         return Response({"error": "No assessment created for this module yet."}, status=404)
 
-    # If the user is a student, send the safe version. If admin, send the full version.
     if request.user.role in ['owner', 'instructor'] or request.user.is_superuser:
         serializer = AdminAssessmentSerializer(assessment)
     else:
@@ -691,7 +597,6 @@ def create_assessment_for_module(request, module_id):
     except Module.DoesNotExist:
         return Response({"error": "Module not found"}, status=404)
 
-    # Since it's a OneToOneField, this will only ever return ONE or create ONE
     assessment, created = ModuleAssessment.objects.get_or_create(
         module=module,
         defaults={
@@ -753,13 +658,10 @@ class CapstoneSubmissionViewSet(viewsets.ModelViewSet):
 
         project = get_object_or_404(Project, id=project_id)
 
-        # Delete old submission to allow resubmission
         CapstoneSubmission.objects.filter(student=request.user, project=project).delete()
 
-        # Create the parent submission
         submission = CapstoneSubmission.objects.create(student=request.user, project=project)
 
-        # Attach all files
         for f in files:
             SubmissionFile.objects.create(submission=submission, file=f)
 
@@ -768,7 +670,7 @@ class CapstoneSubmissionViewSet(viewsets.ModelViewSet):
             notification_type="capstone_submitted",
             title="Capstone submitted",
             message=f"You submitted {len(files)} files for '{project.title}'.",
-            target_url=f"/app/capstone/{project.id}", # <-- CHANGED TO project.id
+            target_url=f"/app/capstone/{project.id}",
         )
 
         return Response(CapstoneSubmissionSerializer(submission, context={'request': request}).data, status=201)
@@ -794,7 +696,7 @@ class CapstoneSubmissionViewSet(viewsets.ModelViewSet):
             notification_type="capstone_graded",
             title="Capstone graded! 🏆",
             message=f"Your '{submission.project.title}' submission has been graded. Score: {submission.score}",
-            target_url=f"/app/capstone/{submission.project.id}", # <-- CHANGED TO project.id
+            target_url=f"/app/capstone/{submission.project.id}",
         )
 
         # --- INSTANT CERTIFICATE GENERATION ---
@@ -809,7 +711,6 @@ class CapstoneSubmissionViewSet(viewsets.ModelViewSet):
             serializer = CourseProgressSerializer(course, context={'request': request})
             progress_data = serializer.data
 
-            # Check if progress >= 85%
             if progress_data.get('progress_percentage', 0) >= 85:
                 existing_cert = Certificate.objects.filter(student=submission.student, course=course).first()
                 
@@ -828,16 +729,13 @@ class CapstoneSubmissionViewSet(viewsets.ModelViewSet):
                             certificate_id=cert_id
                         )
                         generate_certificate_pdf(new_cert)
-                        print(f"INSTANT CERT GENERATED FOR {submission.student.username}")
                     except Exception as e:
-                        print(f"INSTANT CERT FAILED: {e}")
                         Certificate.objects.filter(certificate_id=cert_id).delete()
 
         return Response(CapstoneSubmissionSerializer(submission, context={'request': request}).data)
 
     @action(detail=True, methods=['post'], url_path='force-issue-certificate')
     def force_issue_certificate(self, request, pk=None):
-        """Admin manual override to issue a certificate regardless of progress/score."""
         if request.user.role not in ['owner', 'instructor'] and not request.user.is_staff:
             return Response({"error": "Only instructors can issue certificates."}, status=403)
 
@@ -849,7 +747,6 @@ class CapstoneSubmissionViewSet(viewsets.ModelViewSet):
         from datetime import datetime
         import time
 
-        # Check if it already exists
         existing_cert = Certificate.objects.filter(student=submission.student, course=course).first()
         if existing_cert and existing_cert.file:
             return Response({"message": "Certificate already exists for this student.", "certificate_id": existing_cert.certificate_id})
@@ -869,7 +766,6 @@ class CapstoneSubmissionViewSet(viewsets.ModelViewSet):
             )
             generate_certificate_pdf(new_cert)
             
-            # Notify student
             create_notification(
                 user=submission.student,
                 notification_type="welcome",
@@ -883,14 +779,11 @@ class CapstoneSubmissionViewSet(viewsets.ModelViewSet):
             return Response({"error": str(e)}, status=500)
 
 from .models import Resource
-from rest_framework import parsers
 
 class ResourceViewSet(viewsets.ModelViewSet):
     queryset = Resource.objects.all().order_by('-uploaded_at')
     permission_classes = [permissions.IsAuthenticated]
     
-    # We need to serialize this manually or create a simple serializer.
-    # Let's add a quick inline serializer for speed.
     def get_serializer_class(self):
         from rest_framework import serializers
         
@@ -901,7 +794,6 @@ class ResourceViewSet(viewsets.ModelViewSet):
         
         return ResourceSerializer
 
-    # Allow multipart/form-data for file uploads
     parser_classes = (parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser)
 
 import time
@@ -912,15 +804,11 @@ import uuid
 def initialize_payment(request):
     course_id = request.data.get("course_id")
     frontend_ref = request.data.get("reference")  # <-- Accept frontend reference
+    
     if not course_id:
         return Response({"error": "Course ID is required"}, status=400)
 
     course = get_object_or_404(Course, id=course_id)
-    
-    print("=" * 60)
-    print(f"INIT: course_id={course_id}, course={course.title}, price={course.price}")
-    print(f"INIT: student_id={request.user.id}, email={request.user.email}")
-    print(f"INIT: frontend_ref={frontend_ref}")
     
     if course.price <= 0:
         return Response({"error": "This course is free."}, status=400)
@@ -937,40 +825,33 @@ def initialize_payment(request):
     
     email = request.user.email if request.user.email else f"user{request.user.id}@dataobits.com"
     
-    # Use frontend reference if provided, otherwise generate
-    unique_ref = frontend_ref or f"REF-{request.user.id}-{course.id}-{int(time.time())}-{uuid.uuid4().hex[:6]}"
-    
+    # --- FIXED: Let Paystack generate the reference unless the frontend explicitly sent one ---
     data = {
         "email": email,
         "amount": int(course.price * 100),
-        "reference": unique_ref,
         "metadata": {
             "course_id": int(course.id),
             "student_id": int(request.user.id)
         }
     }
 
-    print(f"INIT: Sending to Paystack: {data}")
+    # Only include the reference if the frontend sent one
+    if frontend_ref:
+        data["reference"] = frontend_ref
 
     try:
         response = requests.post(url, json=data, headers=headers)
         res_data = response.json()
-        
-        print(f"INIT: Paystack response status={res_data.get('status')}")
-        print(f"INIT: Paystack reference={res_data.get('data', {}).get('reference')}")
-        print(f"INIT: Paystack full response={res_data}")
-        print("=" * 60)
 
         if res_data.get("status"):
             return Response({
                 "access_code": res_data["data"]["access_code"],
-                "reference": res_data["data"]["reference"]
+                "reference": res_data["data"]["reference"] # Return Paystack's generated reference
             })
         
         return Response({"error": res_data.get("message", "Failed")}, status=400)
         
     except Exception as e:
-        print("INIT ERROR:", str(e))
         return Response({"error": str(e)}, status=500)
 
 @api_view(["POST"])
@@ -980,10 +861,6 @@ def verify_payment(request):
     if not reference:
         return Response({"error": "Reference is required"}, status=400)
 
-    print("=" * 60)
-    print(f"VERIFY: reference={reference}")
-    print(f"VERIFY: student_id={request.user.id}")
-
     url = f"https://api.paystack.co/transaction/verify/{reference}"
     headers = {"Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}"}
 
@@ -991,28 +868,19 @@ def verify_payment(request):
         response = requests.get(url, headers=headers)
         res_data = response.json()
     except Exception as e:
-        print(f"VERIFY: Network error: {e}")
         return Response({"error": "Network error"}, status=500)
 
-    print(f"VERIFY: Paystack status={res_data.get('status')}")
-    
     if not res_data.get("status") or res_data["data"]["status"] != "success":
         return Response({"error": "Payment not successful"}, status=400)
 
-    # Extract metadata
     data = res_data["data"]
     metadata = data.get("metadata") or {}
     course_id = metadata.get("course_id")
     student_id = metadata.get("student_id")
 
-    print(f"VERIFY: course_id={course_id}, student_id={student_id}, amount={data.get('amount')}")
-
-    # FALLBACK: If metadata missing, try to figure out the course from the frontend
     if not course_id:
-        # The frontend should also send the course_id
         course_id = request.data.get("course_id")
         student_id = request.user.id
-        print(f"VERIFY: Using fallback - course_id={course_id}, student_id={student_id}")
 
     if not course_id:
         return Response({"error": "Could not determine course"}, status=400)
@@ -1041,9 +909,6 @@ def verify_payment(request):
     except Exception as e:
         print(f"PAYMENT NOTIFICATION ERROR: {e}")
 
-    print(f"VERIFY: ✅ {'Created' if created else 'Updated'} enrollment for {request.user.username} -> {course.title}")
-    print("=" * 60)
-
     return Response({"message": "Payment verified. Access granted."})
 
     return Response({"error": "Payment verification failed."}, status=400)
@@ -1056,12 +921,9 @@ def get_lesson_with_progress(request, lesson_id):
     try:
         lesson = Lesson.objects.get(id=lesson_id)
         
-        # 1. CHECK PAYMENT STATUS
         enrollment = Enrollment.objects.filter(student=request.user, course=lesson.module.course).first()
         is_paid = enrollment.is_paid if enrollment else False
 
-        # 2. FREE LESSON LOGIC
-        # Check if this is in the FIRST module, and is lesson 1, 2, or 3
         is_first_module = lesson.module.order == 1
         is_free_lesson = is_first_module and lesson.order <= 3
 
@@ -1071,7 +933,6 @@ def get_lesson_with_progress(request, lesson_id):
                 status=403
             )
 
-        # 3. FETCH PROGRESS
         is_completed = LessonProgress.objects.filter(
             student=request.user, 
             lesson=lesson, 
@@ -1085,7 +946,6 @@ def get_lesson_with_progress(request, lesson_id):
     except Lesson.DoesNotExist:
         return Response({"error": "Lesson not found"}, status=404)
 
-from django.conf import settings
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
@@ -1101,23 +961,14 @@ import json
 @csrf_exempt
 def paystack_webhook(request):
     if request.method == 'POST':
-        print("=" * 60)
-        print("🔔 WEBHOOK RECEIVED")
-        
-        # 1. Signature check
         paystack_signature = request.headers.get('x-paystack-signature')
         secret = settings.PAYSTACK_SECRET_KEY.encode('utf-8')
         hash = hmac.new(secret, request.body, hashlib.sha512).hexdigest()
         
-        print(f"🔔 Signature match: {hash == paystack_signature}")
-        
         if hash != paystack_signature:
-            print("🔔 ❌ INVALID SIGNATURE")
             return HttpResponse(status=401)
 
-        # 2. Parse event
         event = json.loads(request.body)
-        print(f"🔔 Event type: {event.get('event')}")
         
         if event.get('event') == 'charge.success':
             data = event['data']
@@ -1125,9 +976,6 @@ def paystack_webhook(request):
             
             course_id = metadata.get('course_id')
             student_id = metadata.get('student_id')
-            
-            print(f"🔔 Metadata: course_id={course_id}, student_id={student_id}")
-            print(f"🔔 Reference: {data.get('reference')}")
 
             if course_id and student_id:
                 try:
@@ -1140,7 +988,6 @@ def paystack_webhook(request):
                     enrollment.payment_status = "success"
                     enrollment.save()
 
-                    # Notify the student
                     try:
                         student_user = User.objects.get(id=student_id)
                         target_course = Course.objects.get(id=course_id)
@@ -1154,13 +1001,9 @@ def paystack_webhook(request):
                     except Exception as e:
                         print(f"WEBHOOK NOTIFICATION ERROR: {e}")
                     
-                    print(f"🔔 ✅ SUCCESS: {'Created' if created else 'Updated'} enrollment for student {student_id}, course {course_id}")
                 except Exception as e:
                     print(f"🔔 ❌ DB ERROR: {str(e)}")
-            else:
-                print(f"🔔 ❌ MISSING METADATA")
 
-        print("=" * 60)
         return HttpResponse(status=200)
     return HttpResponse(status=405)
 
@@ -1176,8 +1019,6 @@ def public_courses(request):
 # LESSON RESOURCE MANAGEMENT
 # ========================================================
 from .models import LessonResource
-from .serializers import LessonResourceSerializer
-from rest_framework import parsers
 
 class LessonResourceViewSet(viewsets.ModelViewSet):
     serializer_class = LessonResourceSerializer
@@ -1185,14 +1026,12 @@ class LessonResourceViewSet(viewsets.ModelViewSet):
     parser_classes = (parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser)
 
     def get_queryset(self):
-        # Filter by lesson if a lesson query param is provided
         lesson_id = self.request.query_params.get('lesson')
         if lesson_id:
             return LessonResource.objects.filter(lesson_id=lesson_id)
         return LessonResource.objects.all()
 
     def perform_create(self, serializer):
-        # When creating, the instructor must send the lesson ID in the request body
         lesson_id = self.request.data.get('lesson')
         if not lesson_id:
             raise serializers.ValidationError({"lesson": "Lesson ID is required."})
@@ -1204,9 +1043,6 @@ class LessonResourceViewSet(viewsets.ModelViewSet):
 # ASSIGNMENT SUBMISSIONS (Practical Uploads)
 # ========================================================
 from .models import AssignmentSubmission
-from .serializers import AssignmentSubmissionSerializer
-from rest_framework import parsers
-from django.utils import timezone
 
 class AssignmentSubmissionViewSet(viewsets.ModelViewSet):
     serializer_class = AssignmentSubmissionSerializer
@@ -1217,7 +1053,6 @@ class AssignmentSubmissionViewSet(viewsets.ModelViewSet):
         user = self.request.user
         queryset = AssignmentSubmission.objects.all()
         
-        # Filter strictly by assessment
         assessment_id = self.request.query_params.get('assessment')
         if assessment_id:
             queryset = queryset.filter(assessment_id=assessment_id)
@@ -1235,7 +1070,6 @@ class AssignmentSubmissionViewSet(viewsets.ModelViewSet):
 
         assessment = get_object_or_404(ModuleAssessment, id=assessment_id)
 
-        # CRITICAL FIX: Only delete submissions for THIS specific assessment, not all
         AssignmentSubmission.objects.filter(student=request.user, assessment=assessment).delete()
 
         submission = AssignmentSubmission.objects.create(
@@ -1258,7 +1092,6 @@ class AssignmentSubmissionViewSet(viewsets.ModelViewSet):
         return Response(AssignmentSubmissionSerializer(submission, context={'request': request}).data, status=201)
 
     def partial_update(self, request, *args, **kwargs):
-        # Only instructors can grade
         if request.user.role not in ['owner', 'instructor'] and not request.user.is_staff:
             return Response({"error": "Only instructors can grade."}, status=403)
 
@@ -1290,7 +1123,6 @@ class AssignmentSubmissionViewSet(viewsets.ModelViewSet):
 @api_view(["GET"])
 @permission_classes([permissions.IsAuthenticated])
 def payment_history(request):
-    # Fetch enrollments where the student has actually paid
     paid_enrollments = Enrollment.objects.filter(
         student=request.user, 
         is_paid=True
@@ -1302,7 +1134,7 @@ def payment_history(request):
             "id": enrollment.id,
             "course_title": enrollment.course.title,
             "course_slug": enrollment.course.slug,
-            "amount": enrollment.course.price, # Assuming price is the amount paid
+            "amount": enrollment.course.price,
             "reference": enrollment.payment_reference,
             "status": enrollment.payment_status,
             "date": enrollment.enrolled_at,
@@ -1314,8 +1146,6 @@ def payment_history(request):
 # LEARNING SESSIONS (1-on-1 Mentorship)
 # ========================================================
 from .models import LearningSession, SessionMessage
-from .serializers import LearningSessionSerializer, SessionMessageSerializer
-from rest_framework import parsers
 
 class LearningSessionViewSet(viewsets.ModelViewSet):
     serializer_class = LearningSessionSerializer
@@ -1332,15 +1162,12 @@ class LearningSessionViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         
-        # Save the session
         session = serializer.save(student=request.user, status=LearningSession.Status.PENDING)
         
-        # Handle many-to-many lessons
         lessons = request.data.getlist('lessons') if hasattr(request.data, 'getlist') else request.data.get('lessons', [])
         if lessons:
             session.lessons.set(lessons)
 
-        # Notify Admin
         admins = User.objects.filter(role__in=['owner', 'instructor'])
         for admin in admins:
             create_notification(
@@ -1364,7 +1191,6 @@ class LearningSessionViewSet(viewsets.ModelViewSet):
         if action_type == 'approve':
             session.status = LearningSession.Status.APPROVED
             session.proposed_datetime = None
-            # Save the link if provided
             if 'meeting_link' in request.data:
                 session.meeting_link = request.data.get('meeting_link')
         
@@ -1376,7 +1202,6 @@ class LearningSessionViewSet(viewsets.ModelViewSet):
             session.proposed_datetime = request.data.get('proposed_datetime')
         
         elif action_type == 'link':
-            # Handle the case where the admin only sends the link
             if 'meeting_link' in request.data:
                 session.meeting_link = request.data.get('meeting_link')
         
@@ -1385,17 +1210,6 @@ class LearningSessionViewSet(viewsets.ModelViewSet):
 
         session.save()
 
-        create_notification(
-            user=session.student,
-            notification_type="welcome",
-            title=f"Session Update: {session.title}",
-            message=f"Your session status is now: {session.get_status_display()}",
-            target_url="/app/learning-sessions"
-        )
-
-        return Response(LearningSessionSerializer(session, context={'request': request}).data)
-    
-        # Notify Student
         create_notification(
             user=session.student,
             notification_type="welcome",
@@ -1424,7 +1238,6 @@ def respond_to_reschedule(request, session_id):
     
     session.save()
 
-    # Notify Admin
     admins = User.objects.filter(role__in=['owner', 'instructor'])
     for admin in admins:
         create_notification(
@@ -1451,7 +1264,6 @@ class SessionMessageViewSet(viewsets.ModelViewSet):
         user = self.request.user
         session = get_object_or_404(LearningSession, id=session_id)
         
-        # Security: Only allow the student or admin to see messages
         if user.role == 'student' and session.student != user:
             return SessionMessage.objects.none()
             
@@ -1461,7 +1273,6 @@ class SessionMessageViewSet(viewsets.ModelViewSet):
         session_id = self.request.data.get('session')
         session = get_object_or_404(LearningSession, id=session_id)
         
-        # Prevent writing if declined
         if session.status == LearningSession.Status.DECLINED:
             raise serializers.ValidationError("Cannot send messages on a declined session.")
 
@@ -1480,29 +1291,25 @@ def get_my_certificates(request):
     serializer = CourseProgressSerializer(enrolled_courses, many=True, context={'request': request})
 
     for course_data in serializer.data:
-        # 1. CHECK PROGRESS >= 85%
         if course_data.get('progress_percentage', 0) >= 85:
             course = Course.objects.get(id=course_data['id'])
             
-            # 2. CHECK CAPSTONE (If course has a capstone, they MUST pass it)
             project = Project.objects.filter(course=course).first()
             if project:
                 capstone_passed = CapstoneSubmission.objects.filter(
                     student=request.user, 
                     project=project, 
                     status='graded',
-                    score__gte=70 # Must score 70 or above
+                    score__gte=70
                 ).exists()
                 
                 if not capstone_passed:
-                    continue # Skip generation if capstone isn't passed
+                    continue
             
-            # Check if the certificate already exists AND has a valid file
             existing = Certificate.objects.filter(student=request.user, course=course).first()
             if existing and existing.file:
-                continue # Already done, skip
+                continue
 
-            # If it exists but has no file, delete it so we can regenerate
             if existing:
                 existing.delete()
 
@@ -1544,24 +1351,15 @@ def get_my_certificates(request):
     return Response(data)
 
 
-from rest_framework.decorators import action
-from rest_framework.response import Response
-from django.shortcuts import get_object_or_404
-from .models import User, Course, Module, Lesson, LessonProgress, ModuleAssessment, AssessmentAttempt, AssignmentSubmission, Project, CapstoneSubmission, Certificate
-
 class StudentManagementViewSet(viewsets.ViewSet):
-    # ... (keep your existing list and dashboard_stats methods) ...
-
     @action(detail=True, methods=['get'], url_path='course/(?P<course_id>[^/.]+)/progress')
     def course_progress(self, request, pk=None, course_id=None):
-        """Returns the detailed live progress of a student in a specific course."""
         try:
             student = User.objects.get(id=pk, role='student')
             course = Course.objects.get(id=course_id)
         except (User.DoesNotExist, Course.DoesNotExist):
             return Response({"error": "Student or Course not found"}, status=404)
 
-        # 1. Overall Course Progress
         modules = Module.objects.filter(course=course).order_by('order')
         
         course_data = {
@@ -1572,7 +1370,6 @@ class StudentManagementViewSet(viewsets.ViewSet):
             "certificate": None
         }
 
-        # 2. Module & Lesson Breakdown
         for module in modules:
             lessons = Lesson.objects.filter(module=module).order_by('order')
             lesson_data = []
@@ -1588,7 +1385,6 @@ class StudentManagementViewSet(viewsets.ViewSet):
                     "is_completed": is_completed
                 })
             
-            # Module Assessments
             assessments = ModuleAssessment.objects.filter(module=module)
             assessment_data = []
             for assessment in assessments:
@@ -1622,7 +1418,6 @@ class StudentManagementViewSet(viewsets.ViewSet):
                 "assessments": assessment_data
             })
 
-        # 3. Capstone Progress
         project = Project.objects.filter(course=course).first()
         if project:
             submission = CapstoneSubmission.objects.filter(student=student, project=project).first()
@@ -1641,7 +1436,6 @@ class StudentManagementViewSet(viewsets.ViewSet):
                     "submitted_at": None
                 }
 
-        # 4. Certificate Status
         cert = Certificate.objects.filter(student=student, course=course).first()
         if cert:
             course_data["certificate"] = {
