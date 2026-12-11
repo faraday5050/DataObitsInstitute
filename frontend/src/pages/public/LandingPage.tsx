@@ -7,7 +7,6 @@ import {
 import { useEffect, useState, useRef } from "react";
 import api from "../../lib/api";
 
-// --- REVEAL ANIMATION COMPONENT (For Scroll effects) ---
 const Reveal = ({ children, delay = 0, className = "" }: { children: React.ReactNode, delay?: number, className?: string }) => {
   const [isVisible, setIsVisible] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -83,7 +82,6 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-brand-bg font-sans overflow-x-hidden">
       
-      {/* LOGIN PROMPT MODAL */}
       {selectedCourse && (
         <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative animate-in zoom-in-95 duration-200">
@@ -99,10 +97,9 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* NAVBAR */}
       <nav className="flex h-16 md:h-20 items-center justify-between border-b border-brand-border bg-white/90 backdrop-blur-md px-4 md:px-8 sticky top-0 z-50">
         <div className="flex items-center gap-2 text-lg md:text-xl font-bold text-brand-navy">
-          <div className="flex h-7 w-7 md:h-8 md:w-8 items-center justify-center rounded bg-brand-blue text-white text-sm md:text-base">D</div>
+          <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
           Data Obits <span className="font-normal text-brand-muted text-xs md:text-sm mt-1 md:mt-2">Institute</span>
         </div>
         
@@ -119,10 +116,7 @@ export default function LandingPage() {
         </div>
       </nav>
 
-      {/* FULL WIDTH HERO SECTION */}
       <section className="relative w-full min-h-[350px] md:min-h-[650px] flex items-center">
-        
-        {/* --- MP4 VIDEO BACKGROUND --- */}
         <div className="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#EDF3FF]">
           <video autoPlay muted loop playsInline className="w-full h-full object-cover object-center md:object-[center_30%] opacity-100">
             <source src="/hero-background.mp4" type="video/mp4" />
@@ -130,16 +124,12 @@ export default function LandingPage() {
           <div className="absolute inset-0 bg-gradient-to-r from-brand-bg via-brand-bg/80 via-20% to-transparent md:via-brand-bg/70 md:via-15% pointer-events-none z-10"></div>
         </div>
 
-        {/* Content Container */}
         <div className="mx-auto max-w-7xl w-full px-4 md:px-8 relative z-20 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 items-center py-6 md:py-16">
-          
-          {/* HERO TEXT REVEAL */}
           <div className="max-w-xl animate-[slideUp_1s_ease-out]">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/80 backdrop-blur border border-brand-border px-3 md:px-4 py-1 md:py-1.5 text-[10px] md:text-xs font-semibold text-brand-blue mb-2 md:mb-6 shadow-sm">
               <GraduationCap size={12} className="md:w-4 md:h-4" /> Learn • Practice • Build Your Future
             </div>
             
-            {/* Removed italic from the platform name here */}
             <h1 className="font-display text-3xl md:text-5xl lg:text-[3.5rem] font-bold leading-[1.1] text-brand-navy mb-2 md:mb-6">
               Welcome to <br />
               <span className="text-brand-blue">Data Obits Institute</span>
@@ -158,7 +148,6 @@ export default function LandingPage() {
               </Link>
             </div>
             
-            {/* STATS */}
             <div className="grid grid-cols-3 gap-2 md:flex md:items-center md:gap-8 border-t border-brand-border/60 pt-4 md:pt-6">
               <div className="flex flex-col md:flex-row items-center gap-1 md:gap-3 text-center md:text-left">
                 <div className="p-1.5 md:p-2 bg-white/60 backdrop-blur rounded-lg text-brand-blue shadow-sm"><Users size={16} className="md:w-5 md:h-5" /></div>
@@ -175,7 +164,6 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Access Account Card */}
           <div className="hidden lg:flex justify-end items-center h-full animate-[slideUp_1.2s_ease-out]">
             <div className="card p-6 w-full max-w-[320px] bg-white/95 backdrop-blur-xl shadow-2xl border border-white/50 relative hover:-translate-y-1 transition-transform duration-300">
               <h3 className="text-lg font-bold mb-1 text-brand-navy">Access Account</h3>
@@ -195,7 +183,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 1. THE TRANSFORMATION */}
       <section className="mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 bg-white relative z-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <Reveal delay={0}>
@@ -243,7 +230,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 2. HOW IT WORKS */}
       <section id="how-it-works" className="bg-brand-pale/50 py-16 md:py-24 relative z-20">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
           <Reveal>
@@ -292,7 +278,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 3. TOP COURSES (DYNAMIC) */}
       <section id="courses" className="mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 bg-white relative z-20">
         <Reveal>
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-12 gap-4">
@@ -352,7 +337,6 @@ export default function LandingPage() {
         )}
       </section>
 
-      {/* 4. WHY CHOOSE US */}
       <section id="about" className="bg-brand-navy py-16 md:py-24 relative z-20 overflow-hidden">
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-brand-blue/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
         
@@ -385,7 +369,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 5. TESTIMONIALS */}
       <section className="mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 bg-white relative z-20">
         <Reveal>
           <div className="text-center mb-12 md:mb-16">
@@ -420,7 +403,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* PROMOTIONAL BANNER */}
       <section className="bg-brand-deepNavy py-12 md:py-20 px-4 md:px-8 text-center relative z-20">
         <Reveal>
           <h2 className="font-display text-2xl md:text-4xl font-bold text-white mb-6 max-w-4xl mx-auto leading-tight">
@@ -439,14 +421,13 @@ export default function LandingPage() {
         </Reveal>
       </section>
 
-      {/* PROFESSIONAL FOOTER */}
       <footer className="bg-brand-deepNavy pt-16 pb-8 relative z-20 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 md:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
             
             <div className="lg:col-span-1">
               <div className="flex items-center gap-2 text-xl font-bold text-white mb-4">
-                <div className="flex h-8 w-8 items-center justify-center rounded bg-brand-blue text-white">D</div>
+                <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
                 Data Obits <span className="font-normal text-brand-pale text-sm mt-2">Institute</span>
               </div>
               <p className="text-brand-pale text-sm leading-relaxed mb-6">
