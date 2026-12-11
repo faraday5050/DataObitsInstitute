@@ -44,7 +44,6 @@ export default function CourseView() {
   const generateReference = () => 
     `WEB-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
 
-  // Start with a generated reference, but we will override it on click
   const [paystackRef, setPaystackRef] = useState(generateReference());
 
   const fetchCourseData = () => {
@@ -53,8 +52,8 @@ export default function CourseView() {
       api.get('/completed-lessons/'),
       api.get('/enrollments/'),
       api.get('/payments/config/'),
-      api.get('/projects/'),
-      api.get('/student-progress/')
+      api.get('/projects/'),          // <-- Added
+      api.get('/student-progress/')   // <-- Added
     ]).then(async ([coursesRes, progressRes, enrollRes, configRes, projectsRes, progRes]) => {
       const data = coursesRes.data.results ? coursesRes.data.results : coursesRes.data;
       const found = data.find((c: any) => c.slug === slug);
@@ -109,24 +108,17 @@ export default function CourseView() {
     
     setPaying(true);
     try {
-      // 1. Generate a FRESH reference right before calling the API
       const freshRef = generateReference();
+      setPaystackRef(freshRef);
       
       const res = await api.post('/payments/initialize/', { 
         course_id: course.id,
-        reference: freshRef 
+        reference: freshRef
       });
       
       if (res.data.access_code) {
-        // 2. Update the state with the reference returned by your backend
         setPaystackRef(res.data.reference);
         
-        // 3. Call initializePayment. 
-        // Note: Because React state updates are asynchronous, the hook might still read the old reference.
-        // To fix this, we pass the fresh reference directly if the library allows it, 
-        // but react-paystack usually reads from the config object.
-        
-        // If you still get duplicate errors, we can force a small delay or use the official inline JS.
         initializePayment({
           onSuccess: async (reference: any) => {
             try {
@@ -160,6 +152,7 @@ export default function CourseView() {
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto pb-12 relative">
+        {/* HERO SKELETON */}
         <div className="mb-10 bg-gray-200 rounded-3xl relative overflow-hidden shadow-xl min-h-[300px] flex items-center animate-pulse">
           <div className="relative z-10 p-8 md:p-12 w-full md:w-2/3">
             <div className="w-32 h-8 bg-gray-300 rounded-full mb-6"></div>
@@ -170,6 +163,7 @@ export default function CourseView() {
           </div>
         </div>
 
+        {/* CURRICULUM SKELETON */}
         <div className="mb-12">
           <div className="flex justify-between items-end mb-6 animate-pulse">
             <div className="flex items-center gap-3">
