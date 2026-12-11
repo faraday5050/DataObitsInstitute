@@ -7,7 +7,7 @@ import {
   CheckCheck, FileUp, CreditCard, Calendar 
 } from "lucide-react";
 import api from "../lib/api";
-import InstallPWA from "../components/InstallPWA"; // <-- Added Import
+import InstallPWA from "../components/InstallPWA"; 
 
 export default function AppLayout() {
   const location = useLocation();
@@ -26,7 +26,6 @@ export default function AppLayout() {
     setIsMobileMenuOpen(false);
   }, [location.pathname]);
 
-  // Fetch notifications
   useEffect(() => {
     if (!user) return;
     const fetchNotifs = () => {
@@ -51,7 +50,6 @@ export default function AppLayout() {
   const isStudent = user?.role === 'student';
   const isAdmin = user?.role === 'owner' || user?.role === 'instructor' || user?.is_staff;
   
-  // DYNAMIC PERMISSIONS
   const isOwner = user?.role === 'owner';
   const userPermissions = user?.permissions || [];
   const hasPerm = (perm: string) => isOwner || userPermissions.includes(perm);
@@ -87,19 +85,12 @@ export default function AppLayout() {
     }
   ];
 
-  // DYNAMIC ADMIN AREA
   if (isAdmin) {
     const adminItems = [];
-    
-    // Only Owner sees Admin Management
     if (isOwner) {
       adminItems.push({ name: "Administrators", path: "/app/faraday-secure-domain/administrators", icon: <Shield size={20} /> });
     }
-    
-    // Dashboard for everyone
     adminItems.push({ name: "Admin Panel", path: "/app/faraday-secure-domain", icon: <LayoutDashboard size={20} /> });
-
-    // Conditional links based on permissions
     if (hasPerm('messages.manage')) adminItems.push({ name: "Inbox", path: "/app/faraday-secure-domain/messages", icon: <MessageSquare size={20} /> });
     if (hasPerm('sessions.manage')) adminItems.push({ name: "Sessions", path: "/app/faraday-secure-domain/sessions", icon: <Calendar size={20} /> });
     if (hasPerm('students.view')) adminItems.push({ name: "Student Mgmt", path: "/app/faraday-secure-domain/students", icon: <Users size={20} /> });
@@ -111,11 +102,7 @@ export default function AppLayout() {
       adminItems.push({ name: "Course Builder", path: "/app/faraday-secure-domain/courses", icon: <Layers size={20} /> });
       adminItems.push({ name: "Projects", path: "/app/faraday-secure-domain/projects", icon: <FileText size={20} /> });
     }
-
-    navGroups.push({
-      title: "Admin Area",
-      items: adminItems
-    });
+    navGroups.push({ title: "Admin Area", items: adminItems });
   }
 
   if (!user) return <div className="p-8 text-center text-brand-muted h-screen flex items-center justify-center">Loading workspace...</div>;
@@ -135,10 +122,7 @@ export default function AppLayout() {
     <div className="flex h-screen bg-brand-bg overflow-hidden relative">
       
       {isMobileMenuOpen && (
-        <div 
-          className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm transition-opacity"
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
+        <div className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm transition-opacity" onClick={() => setIsMobileMenuOpen(false)} />
       )}
 
       <aside className={`
@@ -150,14 +134,11 @@ export default function AppLayout() {
       `}>
         
         <div className="h-16 flex items-center justify-between md:justify-center group-hover:justify-start group-hover:px-6 border-b border-brand-navy overflow-hidden whitespace-nowrap bg-brand-navy/30 px-4 md:px-0">
-          <div className="flex items-center">
-            <span className="text-2xl font-bold text-brand-blue">D</span>
-            <span className="text-lg font-bold text-white opacity-100 md:opacity-0 group-hover:opacity-100 ml-2 transition-opacity duration-300">Data Obits</span>
+          <div className="flex items-center gap-2">
+            <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain flex-shrink-0" />
+            <span className="text-lg font-bold text-white opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Data Obits</span>
           </div>
-          <button 
-            className="md:hidden text-brand-pale hover:text-white"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
+          <button className="md:hidden text-brand-pale hover:text-white" onClick={() => setIsMobileMenuOpen(false)}>
             <X size={24} />
           </button>
         </div>
@@ -174,16 +155,12 @@ export default function AppLayout() {
                       key={item.name}
                       to={item.path}
                       className={`flex items-center gap-4 rounded-lg p-3 text-sm font-medium transition-colors ${
-                        isActive 
-                          ? 'bg-brand-blue text-white shadow-md' 
-                          : 'text-brand-pale hover:bg-white/10 hover:text-white'
+                        isActive ? 'bg-brand-blue text-white shadow-md' : 'text-brand-pale hover:bg-white/10 hover:text-white'
                       }`}
                       title={item.name}
                     >
                       <div className="flex-shrink-0">{item.icon}</div>
-                      <span className="opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
-                        {item.name}
-                      </span>
+                      <span className="opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">{item.name}</span>
                     </Link>
                   );
                 })}
@@ -203,28 +180,18 @@ export default function AppLayout() {
       <main className="flex-1 flex flex-col overflow-hidden relative w-full">
         <header className="h-16 bg-white border-b border-brand-border flex items-center justify-between px-4 md:px-8 z-30 shadow-sm w-full">
           <div className="flex items-center gap-3">
-            <button 
-              className="md:hidden p-2 -ml-2 text-brand-navy hover:bg-gray-100 rounded-lg transition-colors"
-              onClick={() => setIsMobileMenuOpen(true)}
-            >
+            <button className="md:hidden p-2 -ml-2 text-brand-navy hover:bg-gray-100 rounded-lg transition-colors" onClick={() => setIsMobileMenuOpen(true)}>
               <Menu size={24} />
             </button>
-
             <div className="hidden md:block p-2 bg-blue-50 text-brand-blue rounded-lg">
                <LayoutDashboard size={20} />
             </div>
-            <h1 className="text-lg md:text-xl font-black text-brand-navy tracking-tight truncate max-w-[200px] md:max-w-none">
-              {pageTitle}
-            </h1>
+            <h1 className="text-lg md:text-xl font-black text-brand-navy tracking-tight truncate max-w-[200px] md:max-w-none">{pageTitle}</h1>
           </div>
           
           <div className="flex items-center gap-3 text-sm font-medium text-brand-text">
-            {/* Notification Bell */}
             <div className="relative">
-              <button
-                onClick={() => setShowNotifDropdown(!showNotifDropdown)}
-                className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors"
-              >
+              <button onClick={() => setShowNotifDropdown(!showNotifDropdown)} className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors">
                 <Bell size={20} className="text-brand-navy" />
                 {unreadCount > 0 && (
                   <span className="absolute top-0 right-0 bg-red-500 text-white text-[9px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
@@ -273,9 +240,7 @@ export default function AppLayout() {
                               <div className="flex-1">
                                 <p className="text-xs font-bold text-brand-navy">{n.title}</p>
                                 <p className="text-[11px] text-brand-muted mt-0.5 line-clamp-2">{n.message}</p>
-                                <p className="text-[9px] text-gray-400 mt-1">
-                                  {new Date(n.created_at).toLocaleDateString()}
-                                </p>
+                                <p className="text-[9px] text-gray-400 mt-1">{new Date(n.created_at).toLocaleDateString()}</p>
                               </div>
                             </div>
                           </div>
@@ -283,9 +248,7 @@ export default function AppLayout() {
                       )}
                     </div>
                     <div className="p-2 bg-gray-50 text-center">
-                      <Link to="/app/notifications" className="text-xs font-bold text-brand-blue hover:underline">
-                        View all notifications
-                      </Link>
+                      <Link to="/app/notifications" className="text-xs font-bold text-brand-blue hover:underline">View all notifications</Link>
                     </div>
                   </div>
                 </>
@@ -303,7 +266,6 @@ export default function AppLayout() {
         </div>
       </main>
 
-      {/* PWA Install Component */}
       <InstallPWA />
     </div>
   );
