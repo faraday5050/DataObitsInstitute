@@ -63,7 +63,6 @@ export default function Auth() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-brand-bg via-white to-brand-pale flex items-center justify-center p-4 lg:p-0 font-sans relative overflow-hidden">
       
-      {/* --- AMBIENT FLOATING BUBBLES (SUGGESTION 1) --- */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute top-[10%] left-[10%] w-64 h-64 bg-brand-blue/10 rounded-full blur-3xl animate-float-slow"></div>
         <div className="absolute bottom-[20%] right-[10%] w-80 h-80 bg-cyan-400/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
@@ -71,7 +70,6 @@ export default function Auth() {
         <div className="absolute bottom-[10%] left-[30%] w-48 h-48 bg-brand-gold/10 rounded-full blur-3xl animate-float-slow" style={{ animationDelay: '4s' }}></div>
       </div>
 
-      {/* MOBILE TABS */}
       <div className="lg:hidden fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md border-b border-brand-border z-40 flex shadow-sm">
         <button 
           onClick={() => togglePanel(false)}
@@ -87,10 +85,8 @@ export default function Auth() {
         </button>
       </div>
 
-      {/* GLASSMORPHISM CONTAINER */}
       <div className="relative w-full max-w-[1100px] min-h-[650px] bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden flex mt-16 lg:mt-0 z-10">
         
-        {/* ================= LEFT SIDE (LOGIN) ================= */}
         <div className={`w-full lg:w-1/2 relative z-10 ${isSignUp ? 'hidden lg:block' : 'block'}`}>
           
           <div className={`absolute inset-0 flex flex-col items-center justify-center p-6 lg:p-12 transition-all duration-700 ease-in-out z-20
@@ -98,9 +94,7 @@ export default function Auth() {
             <div className="w-full max-w-md">
               <div className="mb-8 text-center lg:text-left">
                 <div className="flex items-center justify-center lg:justify-start gap-2 mb-6 lg:hidden">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-blue text-white shadow-lg">
-                    <GraduationCap size={20} />
-                  </div>
+                  <img src="/logo.png" alt="Logo" className="w-10 h-10 object-contain" />
                   <span className="text-base font-bold text-brand-navy">Data Obits Institute</span>
                 </div>
                 <h1 className="text-3xl font-bold text-brand-navy mb-2">Welcome Back</h1>
@@ -156,7 +150,7 @@ export default function Auth() {
             <div className={`absolute inset-0 flex flex-col items-center justify-center p-12 text-center text-white transition-opacity duration-500 delay-200
               ${isSignUp ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
               <div className="mb-8 flex items-center gap-2 text-xl font-bold">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-blue text-white shadow-lg">D</div>
+                <img src="/logo.png" alt="Logo" className="w-10 h-10 object-contain" />
                 Data Obits Institute
               </div>
               <h2 className="text-4xl font-bold mb-4 text-white">Welcome Back!</h2>
@@ -170,7 +164,6 @@ export default function Auth() {
           </div>
         </div>
 
-        {/* ================= RIGHT SIDE (REGISTER) ================= */}
         <div className={`w-full lg:w-1/2 relative z-10 ${!isSignUp ? 'hidden lg:block' : 'block'}`}>
           
           <div className={`absolute inset-0 flex flex-col items-center justify-center p-6 lg:p-12 transition-all duration-700 ease-in-out z-20
@@ -178,9 +171,7 @@ export default function Auth() {
             <div className="w-full max-w-md">
               <div className="mb-8 text-center lg:text-left">
                 <div className="flex items-center justify-center lg:justify-start gap-2 mb-6 lg:hidden">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-blue text-white shadow-lg">
-                    <GraduationCap size={20} />
-                  </div>
+                  <img src="/logo.png" alt="Logo" className="w-10 h-10 object-contain" />
                   <span className="text-base font-bold text-brand-navy">Data Obits Institute</span>
                 </div>
                 <h1 className="text-3xl font-bold text-brand-navy mb-2">Create Account</h1>
@@ -250,7 +241,7 @@ export default function Auth() {
             <div className={`absolute inset-0 flex flex-col items-center justify-center p-12 text-center text-white transition-opacity duration-500 delay-200
               ${isSignUp ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
               <div className="mb-8 flex items-center gap-2 text-xl font-bold">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-blue text-white shadow-lg">D</div>
+                <img src="/logo.png" alt="Logo" className="w-10 h-10 object-contain" />
                 Data Obits Institute
               </div>
               <h2 className="text-4xl font-bold mb-4 text-white">New Here?</h2>
