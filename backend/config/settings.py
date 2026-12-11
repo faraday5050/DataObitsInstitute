@@ -180,7 +180,7 @@ CSRF_TRUSTED_ORIGINS = [
     "http://127.0.0.1:5173",
     "https://*.ngrok-free.app", 
     "https://*.ngrok.io",
-    "http://192.168.202.104:5173"
+    "http://192.168.202.104:5173",
     "https://dataobitsinstitute.doi-app.workers.dev", # <-- Your live frontend
 ]
 
