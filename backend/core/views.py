@@ -1,16 +1,12 @@
 from rest_framework.decorators import api_view, permission_classes, action
 from .utils import create_notification
-from rest_framework import viewsets, permissions, status, parsers
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework import viewsets, permissions, status, parsers, serializers
 from rest_framework.response import Response
-from rest_framework import serializers
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 import requests
 from django.conf import settings
 from rest_framework.permissions import IsAuthenticated
-from .models import Course, Enrollment, Lesson
-
 import sqlite3
 import os
 
@@ -18,7 +14,8 @@ import os
 from .models import (
     Course, Module, Lesson, Enrollment, Message, ActivityEvent, 
     ModuleAssessment, StudentAnswer, LessonProgress, User, 
-    AssessmentAttempt, Question ,  Project, CapstoneSubmission, SubmissionFile  
+    AssessmentAttempt, Question, Project, CapstoneSubmission, SubmissionFile,
+    LessonResource, AssignmentSubmission, Resource
 )
 
 # --- SERIALIZERS ---
@@ -28,10 +25,10 @@ from .serializers import (
     UserAdminSerializer, StudentDashboardSerializer, NotificationSerializer,
     AdminQuestionSerializer, StudentQuestionSerializer, 
     AdminAssessmentSerializer, StudentAssessmentSerializer,
-    CourseProgressSerializer,
-    ProjectSerializer, CapstoneSubmissionSerializer, PublicCourseSerializer
+    CourseProgressSerializer, ProjectSerializer, 
+    CapstoneSubmissionSerializer, PublicCourseSerializer,
+    LessonResourceSerializer, AssignmentSubmissionSerializer
 )
-
 # Custom Permission: Only Owner/Instructors
 class IsAdminOrReadOnly(permissions.BasePermission):
     def has_permission(self, request, view):
