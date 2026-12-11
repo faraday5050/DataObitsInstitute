@@ -41,10 +41,7 @@ export default function CourseView() {
   const [capstoneProject, setCapstoneProject] = useState<any>(null);
   const [isCapstoneUnlocked, setIsCapstoneUnlocked] = useState(false);
 
-  const generateReference = () => 
-    `WEB-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
-
-  const [paystackRef, setPaystackRef] = useState(generateReference());
+  // REMOVED the top-level paystackRef generation. We will generate it inside the click handler.
 
   const fetchCourseData = () => {
     Promise.all([
@@ -52,8 +49,8 @@ export default function CourseView() {
       api.get('/completed-lessons/'),
       api.get('/enrollments/'),
       api.get('/payments/config/'),
-      api.get('/projects/'),          // <-- Added
-      api.get('/student-progress/')   // <-- Added
+      api.get('/projects/'),
+      api.get('/student-progress/')
     ]).then(async ([coursesRes, progressRes, enrollRes, configRes, projectsRes, progRes]) => {
       const data = coursesRes.data.results ? coursesRes.data.results : coursesRes.data;
       const found = data.find((c: any) => c.slug === slug);
@@ -92,8 +89,6 @@ export default function CourseView() {
     fetchCourseData();
   }, [slug]);
 
-  
-
   const handlePayClick = async () => {
     if (!paystackPublicKey) {
       return alert("Payment system is not ready. Please refresh the page.");
@@ -101,8 +96,8 @@ export default function CourseView() {
     
     setPaying(true);
     try {
-      const freshRef = generateReference();
-      setPaystackRef(freshRef);
+      // GENERATE A FRESH REFERENCE EVERY TIME THE BUTTON IS CLICKED
+      const freshRef = `WEB-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
       
       const res = await api.post('/payments/initialize/', { 
         course_id: course.id,
@@ -110,14 +105,13 @@ export default function CourseView() {
       });
       
       if (res.data.access_code) {
-        setPaystackRef(res.data.reference);
         
         const paystack = new PaystackPop();
         paystack.newTransaction({
          key: paystackPublicKey,
          email: "student@dataobits.com",
          amount: course.price * 100,
-         reference: res.data.reference,
+         reference: res.data.reference, // Use the reference returned by your backend
          onSuccess: async (transaction: any) => {
            try {
              await api.post('/payments/verify/', { 
@@ -150,7 +144,6 @@ export default function CourseView() {
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto pb-12 relative">
-        {/* HERO SKELETON */}
         <div className="mb-10 bg-gray-200 rounded-3xl relative overflow-hidden shadow-xl min-h-[300px] flex items-center animate-pulse">
           <div className="relative z-10 p-8 md:p-12 w-full md:w-2/3">
             <div className="w-32 h-8 bg-gray-300 rounded-full mb-6"></div>
@@ -161,7 +154,6 @@ export default function CourseView() {
           </div>
         </div>
 
-        {/* CURRICULUM SKELETON */}
         <div className="mb-12">
           <div className="flex justify-between items-end mb-6 animate-pulse">
             <div className="flex items-center gap-3">
