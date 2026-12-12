@@ -21,6 +21,7 @@ router.register(r'assignment-submissions', views.AssignmentSubmissionViewSet, ba
 
 
 
+
 urlpatterns = [
     path("health/", views.health),
     path("dashboard/", views.student_dashboard_data),
@@ -40,11 +41,13 @@ urlpatterns = [
     path("assessments/module/<int:module_id>/create/", views.create_assessment_for_module, name="create-assessment"),
     path("user-attempts/<int:assessment_id>/", views.get_user_attempts, name="user-attempts"),
     path("student-progress/", views.get_student_progress, name="student-progress"),
-    path("public-courses/", views.public_courses, name="public-courses"),
-    path("certificates/", views.get_my_certificates, name="my-certificates"),
-    path("admin/students/<int:pk>/course/<int:course_id>/progress/", views.StudentManagementViewSet.as_view({'get': 'course_progress'}), name='admin-student-course-progress'),
     path("payments/initialize/", views.initialize_payment, name="initialize-payment"),
     path("payments/verify/", views.verify_payment, name="verify-payment"),
     path("payments/config/", views.get_paystack_public_key, name="paystack-config"),
     path("payments/webhook/", views.paystack_webhook, name="paystack-webhook"),
+    path("public-courses/", views.public_courses, name="public-courses"),
+    path("certificates/", views.get_my_certificates, name="my-certificates"),\
+    # Custom path for the detailed course progress
+    path("admin/students/<int:pk>/course/<int:course_id>/progress/", views.StudentManagementViewSet.as_view({'get': 'course_progress'}), name='admin-student-course-progress'),
+
 ]
