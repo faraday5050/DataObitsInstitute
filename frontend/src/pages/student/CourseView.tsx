@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import api from "../../lib/api";
-import PaystackPop from "@paystack/inline-js";
+import { usePaystackPayment } from "react-paystack";
 import { ChevronRight, PlayCircle, BookOpen, AlertCircle, Lock, CheckCircle, Award, ClipboardList, Flame, ShieldCheck, X, CreditCard, Trophy } from "lucide-react";
 
 // --- SKELETON COMPONENTS ---
@@ -41,14 +41,19 @@ export default function CourseView() {
   const [capstoneProject, setCapstoneProject] = useState<any>(null);
   const [isCapstoneUnlocked, setIsCapstoneUnlocked] = useState(false);
 
+  const generateReference = () => 
+    `WEB-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+
+  const [paystackRef, setPaystackRef] = useState(generateReference());
+
   const fetchCourseData = () => {
     Promise.all([
       api.get('/courses/'),
       api.get('/completed-lessons/'),
       api.get('/enrollments/'),
       api.get('/payments/config/'),
-      api.get('/projects/'),
-      api.get('/student-progress/')
+      api.get('/projects/'),          // <-- Added
+      api.get('/student-progress/')   // <-- Added
     ]).then(async ([coursesRes, progressRes, enrollRes, configRes, projectsRes, progRes]) => {
       const data = coursesRes.data.results ? coursesRes.data.results : coursesRes.data;
       const found = data.find((c: any) => c.slug === slug);
@@ -87,6 +92,15 @@ export default function CourseView() {
     fetchCourseData();
   }, [slug]);
 
+  const paystackConfig = {
+    reference: paystackRef,
+    email: "student@dataobits.com",
+    amount: course ? course.price * 100 : 0,
+    publicKey: paystackPublicKey,
+  };
+
+  const initializePayment = usePaystackPayment(paystackConfig);
+
   const handlePayClick = async () => {
     if (!paystackPublicKey) {
       return alert("Payment system is not ready. Please refresh the page.");
@@ -94,27 +108,22 @@ export default function CourseView() {
     
     setPaying(true);
     try {
-      // 1. Generate a guaranteed unique reference on the frontend
-      const uniqueRef = `WEB-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+      const freshRef = generateReference();
+      setPaystackRef(freshRef);
       
-      // 2. Send it to the backend
       const res = await api.post('/payments/initialize/', { 
         course_id: course.id,
-        reference: uniqueRef 
+        reference: freshRef
       });
       
       if (res.data.access_code) {
-        // 3. Open the popup using the official Paystack inline JS
-        const paystack = new PaystackPop();
-        paystack.newTransaction({
-          key: paystackPublicKey,
-          email: "student@dataobits.com",
-          amount: course.price * 100,
-          reference: res.data.reference, // Use the reference from the backend
-          onSuccess: async (transaction: any) => {
+        setPaystackRef(res.data.reference);
+        
+        initializePayment({
+          onSuccess: async (reference: any) => {
             try {
               await api.post('/payments/verify/', { 
-                reference: transaction.reference,
+                reference: reference.reference,
                 course_id: course.id
               });
             } catch (err: any) {
@@ -127,7 +136,7 @@ export default function CourseView() {
             setPaying(false);
             fetchCourseData();
           },
-          onCancel: () => {
+          onClose: () => {
             setPaying(false);
             alert("Payment cancelled.");
           }
@@ -143,6 +152,7 @@ export default function CourseView() {
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto pb-12 relative">
+        {/* HERO SKELETON */}
         <div className="mb-10 bg-gray-200 rounded-3xl relative overflow-hidden shadow-xl min-h-[300px] flex items-center animate-pulse">
           <div className="relative z-10 p-8 md:p-12 w-full md:w-2/3">
             <div className="w-32 h-8 bg-gray-300 rounded-full mb-6"></div>
@@ -153,6 +163,7 @@ export default function CourseView() {
           </div>
         </div>
 
+        {/* CURRICULUM SKELETON */}
         <div className="mb-12">
           <div className="flex justify-between items-end mb-6 animate-pulse">
             <div className="flex items-center gap-3">
