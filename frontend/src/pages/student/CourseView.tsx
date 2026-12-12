@@ -1,8 +1,14 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import api from "../../lib/api";
-import { usePaystackPayment } from "react-paystack";
 import { ChevronRight, PlayCircle, BookOpen, AlertCircle, Lock, CheckCircle, Award, ClipboardList, Flame, ShieldCheck, X, CreditCard, Trophy } from "lucide-react";
+
+// --- INTERSWITCH TYPES ---
+declare global {
+  interface Window {
+    webpayCheckout: (request: any) => void;
+  }
+}
 
 // --- SKELETON COMPONENTS ---
 const SkeletonModule = () => (
@@ -34,27 +40,20 @@ export default function CourseView() {
   const [expandedModule, setExpandedModule] = useState<number | null>(null);
   
   const [showPayModal, setShowPayModal] = useState(false);
-  const [paying, setPaying] = useState(false);
-  const [paystackPublicKey, setPaystackPublicKey] = useState("");
+  const [isProcessing, setIsProcessing] = useState(false);
 
   // CAPSTONE STATE
   const [capstoneProject, setCapstoneProject] = useState<any>(null);
   const [isCapstoneUnlocked, setIsCapstoneUnlocked] = useState(false);
-
-  const generateReference = () => 
-    `WEB-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
-
-  const [paystackRef, setPaystackRef] = useState(generateReference());
 
   const fetchCourseData = () => {
     Promise.all([
       api.get('/courses/'),
       api.get('/completed-lessons/'),
       api.get('/enrollments/'),
-      api.get('/payments/config/'),
-      api.get('/projects/'),          // <-- Added
-      api.get('/student-progress/')   // <-- Added
-    ]).then(async ([coursesRes, progressRes, enrollRes, configRes, projectsRes, progRes]) => {
+      api.get('/projects/'),          
+      api.get('/student-progress/')   
+    ]).then(async ([coursesRes, progressRes, enrollRes, projectsRes, progRes]) => {
       const data = coursesRes.data.results ? coursesRes.data.results : coursesRes.data;
       const found = data.find((c: any) => c.slug === slug);
       
@@ -63,7 +62,6 @@ export default function CourseView() {
       }
       setCourse(found);
       setCompletedLessons(progressRes.data);
-      setPaystackPublicKey(configRes.data.public_key);
 
       const enrollments = enrollRes.data.results ? enrollRes.data.results : enrollRes.data;
       const currentEnrollment = enrollments.find((e: any) => e.course_title === found.title);
@@ -92,67 +90,45 @@ export default function CourseView() {
     fetchCourseData();
   }, [slug]);
 
-  const paystackConfig = {
-    reference: paystackRef,
-    email: "student@dataobits.com",
-    amount: course ? course.price * 100 : 0,
-    publicKey: paystackPublicKey,
-  };
-
-  const initializePayment = usePaystackPayment(paystackConfig);
-
-  const handlePayClick = async () => {
-    if (!paystackPublicKey) {
-      return alert("Payment system is not ready. Please refresh the page.");
+  const handlePayClick = () => {
+    if (!window.webpayCheckout) {
+      return alert("Interswitch is still loading. Please refresh the page.");
     }
-    
-    setPaying(true);
-    try {
-      const freshRef = generateReference();
-      setPaystackRef(freshRef);
-      
-      const res = await api.post('/payments/initialize/', { 
-        course_id: course.id,
-        reference: freshRef
-      });
-      
-      if (res.data.access_code) {
-        setPaystackRef(res.data.reference);
+
+    setIsProcessing(true);
+
+    // Generate a unique transaction reference
+    const txnRef = `DOI-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
+    window.webpayCheckout({
+      merchant_code: "MX6072",          // Test Merchant Code
+      pay_item_id: "9405967",           // Test Pay Item ID
+      txn_ref: txnRef,
+      amount: course.price * 100,       // Amount must be in Kobo
+      currency: 566,                    // 566 is NGN
+      cust_email: "student@dataobits.com", 
+      cust_id: "student_id",            
+      site_redirect_url: window.location.href, 
+      mode: "TEST",                     
+      onComplete: (response: any) => {
+        console.log("Interswitch Response:", response);
         
-        initializePayment({
-          onSuccess: async (reference: any) => {
-            try {
-              await api.post('/payments/verify/', { 
-                reference: reference.reference,
-                course_id: course.id
-              });
-            } catch (err: any) {
-              console.error("Verify error:", err);
-            }
-            
-            alert("Payment Successful! Access granted.");
-            setIsPaid(true);
-            setShowPayModal(false);
-            setPaying(false);
-            fetchCourseData();
-          },
-          onClose: () => {
-            setPaying(false);
-            alert("Payment cancelled.");
-          }
-        });
-      }
-    } catch (err: any) {
-      alert(err.response?.data?.error || "Failed to initialize payment.");
-      setPaying(false);
-    }
+        if (response.resp === "00") {
+          // TODO: Send txnRef to your Django backend to verify next.
+          alert("Payment Successful! We will verify this transaction now.");
+          // For now, just log it. The backend verification is the next step.
+        } else {
+          alert("Payment failed or was cancelled.");
+        }
+        setIsProcessing(false);
+      },
+    });
   };
 
   // --- SKELETON LOADING STATE ---
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto pb-12 relative">
-        {/* HERO SKELETON */}
         <div className="mb-10 bg-gray-200 rounded-3xl relative overflow-hidden shadow-xl min-h-[300px] flex items-center animate-pulse">
           <div className="relative z-10 p-8 md:p-12 w-full md:w-2/3">
             <div className="w-32 h-8 bg-gray-300 rounded-full mb-6"></div>
@@ -163,7 +139,6 @@ export default function CourseView() {
           </div>
         </div>
 
-        {/* CURRICULUM SKELETON */}
         <div className="mb-12">
           <div className="flex justify-between items-end mb-6 animate-pulse">
             <div className="flex items-center gap-3">
@@ -211,10 +186,10 @@ export default function CourseView() {
 
             <button 
               onClick={handlePayClick} 
-              disabled={paying || !paystackPublicKey} 
+              disabled={isProcessing} 
               className="w-full btn-primary py-3 rounded-xl flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
             >
-              <CreditCard size={18}/> {paying ? "Processing..." : "Pay with Paystack"}
+              <CreditCard size={18}/> {isProcessing ? "Processing..." : "Pay with Interswitch"}
             </button>
           </div>
         </div>
