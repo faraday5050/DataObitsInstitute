@@ -21,7 +21,6 @@ router.register(r'assignment-submissions', views.AssignmentSubmissionViewSet, ba
 
 
 
-
 urlpatterns = [
     path("health/", views.health),
     path("dashboard/", views.student_dashboard_data),
@@ -43,7 +42,8 @@ urlpatterns = [
     path("student-progress/", views.get_student_progress, name="student-progress"),
     path("payments/initialize/", views.initialize_payment, name="initialize-payment"),
     path("payments/verify/", views.verify_payment, name="verify-payment"),
-    path("payments/webhook/", views.flutterwave_webhook, name="flutterwave-webhook"), # <-- UPDATED
+    path("payments/config/", views.get_paystack_public_key, name="paystack-config"), # <-- RESTORED
+    path("payments/webhook/", views.paystack_webhook, name="paystack-webhook"), # <-- REVERTED TO PAYSTACK
     path("public-courses/", views.public_courses, name="public-courses"),
     path("certificates/", views.get_my_certificates, name="my-certificates"),
     path("admin/students/<int:pk>/course/<int:course_id>/progress/", views.StudentManagementViewSet.as_view({'get': 'course_progress'}), name='admin-student-course-progress'),
