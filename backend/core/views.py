@@ -659,7 +659,6 @@ import uuid
 @permission_classes([IsAuthenticated])
 def initialize_payment(request):
     course_id = request.data.get("course_id")
-    frontend_ref = request.data.get("reference")  
     if not course_id:
         return Response({"error": "Course ID is required"}, status=400)
 
@@ -672,37 +671,53 @@ def initialize_payment(request):
     if enrollment and enrollment.is_paid:
         return Response({"message": "Already paid", "is_paid": True})
 
-    url = "https://api.paystack.co/transaction/initialize"
+    # Flutterwave API Endpoint
+    url = "https://api.flutterwave.com/v3/payments"
     headers = {
-        "Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}",
+        "Authorization": f"Bearer {settings.FLUTTERWAVE_SECRET_KEY}",
         "Content-Type": "application/json",
     }
     
     email = request.user.email if request.user.email else f"user{request.user.id}@dataobits.com"
     
-    # --- THE FIX: No fallback reference generation ---
+    # Generate a unique transaction reference
+    import time
+    import uuid
+    tx_ref = f"FLW-{int(time.time())}-{uuid.uuid4().hex[:6]}"
+
+    # Prepare the payload
     data = {
-        "email": email,
-        "amount": int(course.price * 100),
-        "metadata": {
+        "tx_ref": tx_ref,
+        "amount": str(course.price), # Flutterwave expects a string
+        "currency": "NGN",
+        "redirect_url": f"{settings.FRONTEND_URL}/app/dashboard?payment_success=true", # Where to send user after payment
+        "customer": {
+            "email": email,
+            "name": request.user.full_name or request.user.username,
+        },
+        "customizations": {
+            "title": f"Enroll in {course.title}",
+            "description": f"Payment for {course.title}",
+            "logo": "https://your-logo-url.com/logo.png" # Optional
+        },
+        "meta": {
             "course_id": int(course.id),
             "student_id": int(request.user.id)
         }
     }
-    if frontend_ref:
-        data["reference"] = frontend_ref
 
     try:
         response = requests.post(url, json=data, headers=headers)
         res_data = response.json()
 
-        if res_data.get("status"):
+        if res_data.get("status") == "success":
+            # Return the payment link to the frontend
             return Response({
-                "access_code": res_data["data"]["access_code"],
-                "reference": res_data["data"]["reference"]
+                "payment_link": res_data["data"]["link"],
+                "tx_ref": tx_ref
             })
         
-        return Response({"error": res_data.get("message", "Failed")}, status=400)
+        return Response({"error": res_data.get("message", "Failed to initialize")}, status=400)
         
     except Exception as e:
         return Response({"error": str(e)}, status=500)
@@ -710,12 +725,12 @@ def initialize_payment(request):
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def verify_payment(request):
-    reference = request.data.get("reference")
-    if not reference:
-        return Response({"error": "Reference is required"}, status=400)
+    transaction_id = request.data.get("transaction_id")
+    if not transaction_id:
+        return Response({"error": "Transaction ID is required"}, status=400)
 
-    url = f"https://api.paystack.co/transaction/verify/{reference}"
-    headers = {"Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}"}
+    url = f"https://api.flutterwave.com/v3/transactions/{transaction_id}/verify"
+    headers = {"Authorization": f"Bearer {settings.FLUTTERWAVE_SECRET_KEY}"}
 
     try:
         response = requests.get(url, headers=headers)
@@ -723,17 +738,14 @@ def verify_payment(request):
     except Exception as e:
         return Response({"error": "Network error"}, status=500)
 
-    if not res_data.get("status") or res_data["data"]["status"] != "success":
+    if res_data.get("status") != "success" or res_data["data"]["status"] != "successful":
         return Response({"error": "Payment not successful"}, status=400)
 
     data = res_data["data"]
-    metadata = data.get("metadata") or {}
-    course_id = metadata.get("course_id")
-    student_id = metadata.get("student_id")
-
-    if not course_id:
-        course_id = request.data.get("course_id")
-        student_id = request.user.id
+    meta = data.get("meta") or {}
+    course_id = meta.get("course_id")
+    tx_ref = data.get("tx_ref")
+    amount_paid = data.get("amount")
 
     if not course_id:
         return Response({"error": "Could not determine course"}, status=400)
@@ -743,13 +755,23 @@ def verify_payment(request):
     except Course.DoesNotExist:
         return Response({"error": "Course not found"}, status=404)
 
+    # Verify the amount matches (Flutterwave returns amount as a string)
+    if float(amount_paid) < float(course.price):
+        return Response({"error": "Amount mismatch"}, status=400)
+
     enrollment, created = Enrollment.objects.get_or_create(student=request.user, course=course)
     enrollment.is_paid = True
-    enrollment.payment_reference = reference
+    enrollment.payment_reference = tx_ref
     enrollment.payment_status = "success"
     enrollment.save()
 
-    create_notification(user=request.user, notification_type="payment_success", title="Payment successful 💰", message=f"You're now enrolled in '{course.title}'. Full access unlocked.", target_url=f"/app/courses/{course.slug}")
+    create_notification(
+        user=request.user,
+        notification_type="payment_success",
+        title="Payment successful 💰",
+        message=f"You're now enrolled in '{course.title}'. Full access unlocked.",
+        target_url=f"/app/courses/{course.slug}",
+    )
 
     return Response({"message": "Payment verified. Access granted."})
 
