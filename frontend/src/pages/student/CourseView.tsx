@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom"; // <-- Added useSearchParams
 import api from "../../lib/api";
-import PaystackPop from "@paystack/inline-js";
 import { ChevronRight, PlayCircle, BookOpen, AlertCircle, Lock, CheckCircle, Award, ClipboardList, Flame, ShieldCheck, X, CreditCard, Trophy } from "lucide-react";
 
 // --- SKELETON COMPONENTS ---
@@ -26,6 +25,7 @@ const SkeletonModule = () => (
 export default function CourseView() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams(); // <-- Added this
   const [course, setCourse] = useState<any>(null);
   const [completedLessons, setCompletedLessons] = useState<number[]>([]);
   const [isEnrolled, setIsEnrolled] = useState(false);
@@ -35,7 +35,6 @@ export default function CourseView() {
   
   const [showPayModal, setShowPayModal] = useState(false);
   const [paying, setPaying] = useState(false);
-  const [paystackPublicKey, setPaystackPublicKey] = useState("");
 
   // CAPSTONE STATE
   const [capstoneProject, setCapstoneProject] = useState<any>(null);
@@ -46,10 +45,9 @@ export default function CourseView() {
       api.get('/courses/'),
       api.get('/completed-lessons/'),
       api.get('/enrollments/'),
-      api.get('/payments/config/'),
       api.get('/projects/'),
       api.get('/student-progress/')
-    ]).then(async ([coursesRes, progressRes, enrollRes, configRes, projectsRes, progRes]) => {
+    ]).then(async ([coursesRes, progressRes, enrollRes, projectsRes, progRes]) => {
       const data = coursesRes.data.results ? coursesRes.data.results : coursesRes.data;
       const found = data.find((c: any) => c.slug === slug);
       
@@ -58,7 +56,6 @@ export default function CourseView() {
       }
       setCourse(found);
       setCompletedLessons(progressRes.data);
-      setPaystackPublicKey(configRes.data.public_key);
 
       const enrollments = enrollRes.data.results ? enrollRes.data.results : enrollRes.data;
       const currentEnrollment = enrollments.find((e: any) => e.course_title === found.title);
@@ -87,26 +84,47 @@ export default function CourseView() {
     fetchCourseData();
   }, [slug]);
 
+  // --- FLUTTERWAVE VERIFICATION LOGIC ---
+  useEffect(() => {
+    const transactionId = searchParams.get("transaction_id");
+    const status = searchParams.get("status");
+
+    if (transactionId && status === "successful") {
+      const verifyPayment = async () => {
+        try {
+          await api.post('/payments/verify/', { transaction_id: transactionId });
+          alert("Payment Successful! Course unlocked.");
+          setSearchParams({}); // Clear URL params
+          fetchCourseData();   // Refresh data to show unlocked modules
+        } catch (err) {
+          console.error("Verification failed", err);
+          alert("Payment verification failed. Please contact support.");
+        }
+      };
+      verifyPayment();
+    }
+  }, [searchParams, setSearchParams]);
+
   const handlePayClick = async () => {
-  setPaying(true);
-  try {
-    // 1. Call your backend to get the Flutterwave payment link
-    const res = await api.post('/payments/initialize/', { 
-      course_id: course.id
-    });
-    
-    if (res.data.payment_link) {
-      // 2. Redirect the user to Flutterwave's hosted checkout page
-      window.location.href = res.data.payment_link;
-    } else {
-      alert("Failed to get payment link.");
+    setPaying(true);
+    try {
+      // 1. Call backend to get the Flutterwave payment link
+      const res = await api.post('/payments/initialize/', { 
+        course_id: course.id
+      });
+      
+      if (res.data.payment_link) {
+        // 2. Redirect the user to Flutterwave's hosted checkout page
+        window.location.href = res.data.payment_link;
+      } else {
+        alert("Failed to get payment link.");
+        setPaying(false);
+      }
+    } catch (err: any) {
+      alert(err.response?.data?.error || "Failed to initialize payment.");
       setPaying(false);
     }
-  } catch (err: any) {
-    alert(err.response?.data?.error || "Failed to initialize payment.");
-    setPaying(false);
-  }
-};
+  };
 
   // --- SKELETON LOADING STATE ---
   if (loading) {
@@ -169,10 +187,10 @@ export default function CourseView() {
 
             <button 
               onClick={handlePayClick} 
-              disabled={paying || !paystackPublicKey} 
+              disabled={paying} 
               className="w-full btn-primary py-3 rounded-xl flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
             >
-              <CreditCard size={18}/> {paying ? "Processing..." : "Pay with Paystack"}
+              <CreditCard size={18}/> {paying ? "Processing..." : "Pay with Flutterwave"}
             </button>
           </div>
         </div>
