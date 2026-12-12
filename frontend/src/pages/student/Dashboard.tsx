@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom"; // <-- Added useSearchParams
+import { Link } from "react-router-dom";
 import api from "../../lib/api";
 import { 
   BookOpen, CheckCircle, Trophy, PlayCircle, Clock, 
@@ -82,7 +82,6 @@ export default function Dashboard() {
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState(false);
   const [quote, setQuote] = useState(MOTIVATIONAL_QUOTES[0]);
-  const [searchParams, setSearchParams] = useSearchParams(); // <-- Added
 
   useEffect(() => {
     api.get('/dashboard/')
@@ -95,27 +94,6 @@ export default function Dashboard() {
     const randomIndex = Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length);
     setQuote(MOTIVATIONAL_QUOTES[randomIndex]);
   }, []);
-
-  // --- FLUTTERWAVE VERIFICATION LOGIC ---
-  useEffect(() => {
-    const transactionId = searchParams.get("transaction_id");
-    const status = searchParams.get("status");
-
-    if (transactionId && status === "successful") {
-      const verify = async () => {
-        try {
-          await api.post('/payments/verify/', { transaction_id: transactionId });
-          alert("Payment Successful! Course unlocked.");
-          setSearchParams({}); // Clear URL parameters
-          window.location.reload(); // Reload to show new courses instantly
-        } catch (err) {
-          console.error("Verification failed", err);
-          alert("Payment verification failed. Please contact support.");
-        }
-      };
-      verify();
-    }
-  }, [searchParams, setSearchParams]);
 
   if (error) {
     return (
