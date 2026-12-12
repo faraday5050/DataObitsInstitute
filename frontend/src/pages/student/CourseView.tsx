@@ -94,41 +94,39 @@ export default function CourseView() {
     
     setPaying(true);
     try {
-      // 1. DO NOT GENERATE OR SEND A REFERENCE
-      const res = await api.post('/payments/initialize/', { 
+      // 1. Call backend to initialize (we don't even need the response reference anymore)
+      await api.post('/payments/initialize/', { 
         course_id: course.id
       });
       
-      if (res.data.access_code) {
-        // 2. USE THE REFERENCE FROM THE BACKEND
-        const paystack = new PaystackPop();
-        paystack.newTransaction({
-          key: paystackPublicKey,
-          email: "student@dataobits.com",
-          amount: course.price * 100,
-          reference: res.data.reference,
-          onSuccess: async (transaction: any) => {
-            try {
-              await api.post('/payments/verify/', { 
-                reference: transaction.reference,
-                course_id: course.id
-              });
-            } catch (err: any) {
-              console.error("Verify error:", err);
-            }
-            
-            alert("Payment Successful! Access granted.");
-            setIsPaid(true);
-            setShowPayModal(false);
-            setPaying(false);
-            fetchCourseData();
-          },
-          onCancel: () => {
-            setPaying(false);
-            alert("Payment cancelled.");
+      // 2. Open Paystack and let IT generate the reference
+      const paystack = new PaystackPop();
+      paystack.newTransaction({
+        key: paystackPublicKey,
+        email: "student@dataobits.com",
+        amount: course.price * 100,
+        // NO REFERENCE FIELD HERE AT ALL
+        onSuccess: async (transaction: any) => {
+          try {
+            await api.post('/payments/verify/', { 
+              reference: transaction.reference, // Use the one Paystack just made
+              course_id: course.id
+            });
+          } catch (err: any) {
+            console.error("Verify error:", err);
           }
-        });
-      }
+          
+          alert("Payment Successful! Access granted.");
+          setIsPaid(true);
+          setShowPayModal(false);
+          setPaying(false);
+          fetchCourseData();
+        },
+        onCancel: () => {
+          setPaying(false);
+          alert("Payment cancelled.");
+        }
+      });
     } catch (err: any) {
       alert(err.response?.data?.error || "Failed to initialize payment.");
       setPaying(false);
