@@ -674,18 +674,20 @@ def initialize_payment(request):
     
     email = request.user.email if request.user.email else f"user{request.user.id}@dataobits.com"
     
-    # --- THE FIX: Only add reference if it was provided by frontend ---
-    # We do NOT generate a fallback REF- string. Let Paystack generate it.
+    # Use the frontend reference. If it's missing, generate a fallback (which should be rare).
+    import time
+    import uuid
+    unique_ref = frontend_ref or f"REF-{int(time.time())}-{uuid.uuid4().hex[:6]}"
+    
     data = {
         "email": email,
         "amount": int(course.price * 100),
+        "reference": unique_ref,
         "metadata": {
             "course_id": int(course.id),
             "student_id": int(request.user.id)
         }
     }
-    if frontend_ref:
-        data["reference"] = frontend_ref
 
     try:
         response = requests.post(url, json=data, headers=headers)
@@ -694,14 +696,14 @@ def initialize_payment(request):
         if res_data.get("status"):
             return Response({
                 "access_code": res_data["data"]["access_code"],
-                "reference": res_data["data"]["reference"] # Paystack's generated reference
+                "reference": res_data["data"]["reference"]
             })
         
         return Response({"error": res_data.get("message", "Failed")}, status=400)
         
     except Exception as e:
         return Response({"error": str(e)}, status=500)
-
+        
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def verify_payment(request):
