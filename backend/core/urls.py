@@ -43,11 +43,8 @@ urlpatterns = [
     path("student-progress/", views.get_student_progress, name="student-progress"),
     path("payments/initialize/", views.initialize_payment, name="initialize-payment"),
     path("payments/verify/", views.verify_payment, name="verify-payment"),
-    path("payments/config/", views.get_paystack_public_key, name="paystack-config"),
-    path("payments/webhook/", views.paystack_webhook, name="paystack-webhook"),
+    path("payments/webhook/", views.flutterwave_webhook, name="flutterwave-webhook"), # <-- UPDATED
     path("public-courses/", views.public_courses, name="public-courses"),
-    path("certificates/", views.get_my_certificates, name="my-certificates"),\
-    # Custom path for the detailed course progress
+    path("certificates/", views.get_my_certificates, name="my-certificates"),
     path("admin/students/<int:pk>/course/<int:course_id>/progress/", views.StudentManagementViewSet.as_view({'get': 'course_progress'}), name='admin-student-course-progress'),
-
 ]
