@@ -87,52 +87,57 @@ export default function CourseView() {
     fetchCourseData();
   }, [slug]);
 
-  const handlePayClick = async () => {
+   const handlePayClick = async () => {
     if (!paystackPublicKey) {
       return alert("Payment system is not ready. Please refresh the page.");
     }
     
     setPaying(true);
     try {
-      // 1. Call backend to initialize (we don't even need the response reference anymore)
-      await api.post('/payments/initialize/', { 
-        course_id: course.id
+      // 1. Generate a guaranteed unique reference on the frontend
+      const uniqueRef = `WEB-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+      
+      // 2. Send it to the backend
+      const res = await api.post('/payments/initialize/', { 
+        course_id: course.id,
+        reference: uniqueRef 
       });
       
-      // 2. Open Paystack and let IT generate the reference
-      const paystack = new PaystackPop();
-      paystack.newTransaction({
-        key: paystackPublicKey,
-        email: "student@dataobits.com",
-        amount: course.price * 100,
-        // NO REFERENCE FIELD HERE AT ALL
-        onSuccess: async (transaction: any) => {
-          try {
-            await api.post('/payments/verify/', { 
-              reference: transaction.reference, // Use the one Paystack just made
-              course_id: course.id
-            });
-          } catch (err: any) {
-            console.error("Verify error:", err);
+      if (res.data.access_code) {
+        // 3. Open the popup using the official Paystack inline JS
+        const paystack = new PaystackPop();
+        paystack.newTransaction({
+          key: paystackPublicKey,
+          email: "student@dataobits.com",
+          amount: course.price * 100,
+          reference: res.data.reference, // Use the reference from the backend
+          onSuccess: async (transaction: any) => {
+            try {
+              await api.post('/payments/verify/', { 
+                reference: transaction.reference,
+                course_id: course.id
+              });
+            } catch (err: any) {
+              console.error("Verify error:", err);
+            }
+            
+            alert("Payment Successful! Access granted.");
+            setIsPaid(true);
+            setShowPayModal(false);
+            setPaying(false);
+            fetchCourseData();
+          },
+          onCancel: () => {
+            setPaying(false);
+            alert("Payment cancelled.");
           }
-          
-          alert("Payment Successful! Access granted.");
-          setIsPaid(true);
-          setShowPayModal(false);
-          setPaying(false);
-          fetchCourseData();
-        },
-        onCancel: () => {
-          setPaying(false);
-          alert("Payment cancelled.");
-        }
-      });
+        });
+      }
     } catch (err: any) {
       alert(err.response?.data?.error || "Failed to initialize payment.");
       setPaying(false);
     }
   };
-
   // --- SKELETON LOADING STATE ---
   if (loading) {
     return (
