@@ -766,11 +766,6 @@ def verify_payment(request):
 
     return Response({"message": "Payment verified. Access granted."})
 
-@api_view(["GET"])
-@permission_classes([IsAuthenticated])
-def get_paystack_public_key(request):
-    return Response({"public_key": settings.PAYSTACK_PUBLIC_KEY})
-
 import hmac
 import hashlib
 from django.views.decorators.csrf import csrf_exempt
@@ -778,35 +773,53 @@ from django.http import HttpResponse
 import json
 
 @csrf_exempt
-def paystack_webhook(request):
+def flutterwave_webhook(request):
     if request.method == 'POST':
-        paystack_signature = request.headers.get('x-paystack-signature')
-        secret = settings.PAYSTACK_SECRET_KEY.encode('utf-8')
-        hash = hmac.new(secret, request.body, hashlib.sha512).hexdigest()
-        
-        if hash != paystack_signature:
+        # 1. Verify the signature
+        signature = request.headers.get('verif-hash')
+        if not signature or signature != settings.FLUTTERWAVE_SECRET_KEY:
             return HttpResponse(status=401)
 
-        event = json.loads(request.body)
-        if event.get('event') == 'charge.success':
+        # 2. Parse the event
+        try:
+            event = json.loads(request.body)
+        except json.JSONDecodeError:
+            return HttpResponse(status=400)
+
+        # 3. Handle successful charge
+        if event.get('event') == 'charge.completed' and event['data']['status'] == 'successful':
             data = event['data']
-            metadata = data.get('metadata', {}) or {}
-            course_id = metadata.get('course_id')
-            student_id = metadata.get('student_id')
+            meta = data.get('meta', {}) or {}
+            
+            course_id = meta.get('course_id')
+            student_id = meta.get('student_id')
+            tx_ref = data.get('tx_ref')
 
             if course_id and student_id:
                 try:
-                    enrollment, created = Enrollment.objects.get_or_create(student_id=student_id, course_id=course_id)
+                    enrollment, created = Enrollment.objects.get_or_create(
+                        student_id=student_id, 
+                        course_id=course_id
+                    )
                     enrollment.is_paid = True
-                    enrollment.payment_reference = data.get('reference')
+                    enrollment.payment_reference = tx_ref
                     enrollment.payment_status = "success"
                     enrollment.save()
+
+                    # Send notification to the student
                     try:
                         student_user = User.objects.get(id=student_id)
                         target_course = Course.objects.get(id=course_id)
-                        create_notification(user=student_user, notification_type="payment_success", title="Payment successful 💰", message=f"Payment confirmed for '{target_course.title}'.", target_url=f"/app/courses/{target_course.slug}")
+                        create_notification(
+                            user=student_user, 
+                            notification_type="payment_success", 
+                            title="Payment successful 💰", 
+                            message=f"Payment confirmed for '{target_course.title}'.", 
+                            target_url=f"/app/courses/{target_course.slug}"
+                        )
                     except Exception as e:
                         print(f"WEBHOOK NOTIFICATION ERROR: {e}")
+                        
                 except Exception as e:
                     print(f"🔔 ❌ DB ERROR: {str(e)}")
 
