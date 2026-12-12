@@ -87,39 +87,26 @@ export default function CourseView() {
     fetchCourseData();
   }, [slug]);
 
-   const handlePayClick = async () => {
-    if (!paystackPublicKey) {
-      return alert("Payment system is not ready. Please refresh the page.");
-    }
+  const handlePayClick = async () => {
+  setPaying(true);
+  try {
+    // 1. Call your backend to get the Flutterwave payment link
+    const res = await api.post('/payments/initialize/', { 
+      course_id: course.id
+    });
     
-    setPaying(true);
-    try {
-      // 1. DO NOT SEND A REFERENCE
-      const res = await api.post('/payments/initialize/', { 
-        course_id: course.id
-      });
-      
-      if (res.data.access_code) {
-        const paystack = new PaystackPop();
-        paystack.newTransaction({
-          key: paystackPublicKey,
-          email: "student@dataobits.com",
-          amount: course.price * 100,
-          reference: res.data.reference, // 2. USE THE REFERENCE FROM YOUR BACKEND
-          onSuccess: async (transaction: any) => {
-            // ... verify logic
-          },
-          onCancel: () => {
-            setPaying(false);
-            alert("Payment cancelled.");
-          }
-        });
-      }
-    } catch (err: any) {
-      alert(err.response?.data?.error || "Failed to initialize payment.");
+    if (res.data.payment_link) {
+      // 2. Redirect the user to Flutterwave's hosted checkout page
+      window.location.href = res.data.payment_link;
+    } else {
+      alert("Failed to get payment link.");
       setPaying(false);
     }
-  };
+  } catch (err: any) {
+    alert(err.response?.data?.error || "Failed to initialize payment.");
+    setPaying(false);
+  }
+};
 
   // --- SKELETON LOADING STATE ---
   if (loading) {
