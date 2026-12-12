@@ -649,12 +649,6 @@ class ResourceViewSet(viewsets.ModelViewSet):
 
     parser_classes = (parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser)
 
-# ========================================================
-# PAYMENTS
-# ========================================================
-import time
-import uuid
-
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def initialize_payment(request):
