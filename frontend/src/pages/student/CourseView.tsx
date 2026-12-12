@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import api from "../../lib/api";
+import PaystackPop from "@paystack/inline-js";
 import { ChevronRight, PlayCircle, BookOpen, AlertCircle, Lock, CheckCircle, Award, ClipboardList, Flame, ShieldCheck, X, CreditCard, Trophy } from "lucide-react";
 
 // --- SKELETON COMPONENTS ---
@@ -33,6 +34,8 @@ export default function CourseView() {
   const [expandedModule, setExpandedModule] = useState<number | null>(null);
   
   const [showPayModal, setShowPayModal] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [paystackPublicKey, setPaystackPublicKey] = useState("");
 
   // CAPSTONE STATE
   const [capstoneProject, setCapstoneProject] = useState<any>(null);
@@ -43,9 +46,10 @@ export default function CourseView() {
       api.get('/courses/'),
       api.get('/completed-lessons/'),
       api.get('/enrollments/'),
+      api.get('/payments/config/'),
       api.get('/projects/'),
       api.get('/student-progress/')
-    ]).then(async ([coursesRes, progressRes, enrollRes, projectsRes, progRes]) => {
+    ]).then(async ([coursesRes, progressRes, enrollRes, configRes, projectsRes, progRes]) => {
       const data = coursesRes.data.results ? coursesRes.data.results : coursesRes.data;
       const found = data.find((c: any) => c.slug === slug);
       
@@ -54,6 +58,7 @@ export default function CourseView() {
       }
       setCourse(found);
       setCompletedLessons(progressRes.data);
+      setPaystackPublicKey(configRes.data.public_key);
 
       const enrollments = enrollRes.data.results ? enrollRes.data.results : enrollRes.data;
       const currentEnrollment = enrollments.find((e: any) => e.course_title === found.title);
@@ -81,6 +86,58 @@ export default function CourseView() {
   useEffect(() => {
     fetchCourseData();
   }, [slug]);
+
+  const handlePayClick = async () => {
+    if (!paystackPublicKey) {
+      return alert("Payment system is not ready. Please refresh the page.");
+    }
+    
+    setPaying(true);
+    try {
+      // 1. Generate a guaranteed unique reference on the frontend
+      const uniqueRef = `WEB-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+      
+      // 2. Send it to the backend
+      const res = await api.post('/payments/initialize/', { 
+        course_id: course.id,
+        reference: uniqueRef 
+      });
+      
+      if (res.data.access_code) {
+        // 3. Open the popup using the official Paystack inline JS
+        const paystack = new PaystackPop();
+        paystack.newTransaction({
+          key: paystackPublicKey,
+          email: "student@dataobits.com",
+          amount: course.price * 100,
+          reference: res.data.reference, // Use the reference from the backend
+          onSuccess: async (transaction: any) => {
+            try {
+              await api.post('/payments/verify/', { 
+                reference: transaction.reference,
+                course_id: course.id
+              });
+            } catch (err: any) {
+              console.error("Verify error:", err);
+            }
+            
+            alert("Payment Successful! Access granted.");
+            setIsPaid(true);
+            setShowPayModal(false);
+            setPaying(false);
+            fetchCourseData();
+          },
+          onCancel: () => {
+            setPaying(false);
+            alert("Payment cancelled.");
+          }
+        });
+      }
+    } catch (err: any) {
+      alert(err.response?.data?.error || "Failed to initialize payment.");
+      setPaying(false);
+    }
+  };
 
   // --- SKELETON LOADING STATE ---
   if (loading) {
@@ -133,37 +190,20 @@ export default function CourseView() {
                 <Lock size={32} />
               </div>
               <h3 className="text-xl font-bold text-brand-navy">Unlock Full Course</h3>
-              <p className="text-sm text-brand-muted mt-1">Transfer to the account below and contact support with your receipt.</p>
+              <p className="text-sm text-brand-muted mt-1">Get unlimited access to all modules, assessments, and your capstone.</p>
             </div>
             
-            <div className="bg-gray-50 p-4 rounded-xl mb-6 space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-bold text-brand-navy">Amount</span>
-                <span className="text-xl font-black text-brand-blue">₦{Number(course.price || 0).toLocaleString()}</span>
-              </div>
-              <div className="flex justify-between items-center border-t border-gray-200 pt-3">
-                <span className="text-sm font-bold text-brand-navy">Bank Name</span>
-                <span className="text-sm text-brand-navy font-medium">Your Bank Name</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-bold text-brand-navy">Account Number</span>
-                <span className="text-sm text-brand-navy font-medium font-mono">1234567890</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-bold text-brand-navy">Account Name</span>
-                <span className="text-sm text-brand-navy font-medium">Data Obits Institute</span>
-              </div>
-            </div>
-
-            <div className="bg-blue-50 border border-blue-200 p-3 rounded-lg text-xs text-brand-navy mb-6 text-center">
-              After transferring, send your receipt to <strong>support@dataobits.com</strong> or via the in-app messaging system. An admin will unlock your course within 24 hours.
+            <div className="bg-gray-50 p-4 rounded-xl mb-6 flex justify-between items-center">
+              <span className="text-sm font-bold text-brand-navy">Total Price</span>
+              <span className="text-2xl font-black text-brand-blue">₦{Number(course.price || 0).toLocaleString()}</span>
             </div>
 
             <button 
-              onClick={() => setShowPayModal(false)} 
-              className="w-full btn-primary py-3 rounded-xl flex items-center justify-center gap-2 shadow-lg"
+              onClick={handlePayClick} 
+              disabled={paying || !paystackPublicKey} 
+              className="w-full btn-primary py-3 rounded-xl flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
             >
-              Got it, I've transferred
+              <CreditCard size={18}/> {paying ? "Processing..." : "Pay with Paystack"}
             </button>
           </div>
         </div>
