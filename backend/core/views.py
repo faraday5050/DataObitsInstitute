@@ -680,7 +680,7 @@ def initialize_payment(request):
     
     email = request.user.email if request.user.email else f"user{request.user.id}@dataobits.com"
     
-    # --- THE FIX: Only add reference if it was provided by frontend ---
+    # --- THE FIX: No fallback reference generation ---
     data = {
         "email": email,
         "amount": int(course.price * 100),
