@@ -22,7 +22,7 @@ from rest_framework.response import Response
 from .models import (
     Course, Module, Lesson, Enrollment, Message, ActivityEvent, 
     ModuleAssessment, StudentAnswer, LessonProgress, User, 
-    AssessmentAttempt, Question ,  Project, CapstoneSubmission, SubmissionFile  
+    AssessmentAttempt, Question ,  Project, CapstoneSubmission, SubmissionFile, Resource   
 )
 
 # --- SERIALIZERS (Only import once) ---
