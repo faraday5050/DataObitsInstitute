@@ -671,7 +671,6 @@ def initialize_payment(request):
     if enrollment and enrollment.is_paid:
         return Response({"message": "Already paid", "is_paid": True})
 
-    # Flutterwave API Endpoint
     url = "https://api.flutterwave.com/v3/payments"
     headers = {
         "Authorization": f"Bearer {settings.FLUTTERWAVE_SECRET_KEY}",
@@ -680,17 +679,17 @@ def initialize_payment(request):
     
     email = request.user.email if request.user.email else f"user{request.user.id}@dataobits.com"
     
-    # Generate a unique transaction reference
     import time
     import uuid
     tx_ref = f"FLW-{int(time.time())}-{uuid.uuid4().hex[:6]}"
 
-    # Prepare the payload
+    # --- THE CHANGE: Redirect back to the COURSE PAGE ---
+    # We include the transaction_id in the URL so the frontend can verify it.
     data = {
         "tx_ref": tx_ref,
-        "amount": str(course.price), # Flutterwave expects a string
+        "amount": str(course.price),
         "currency": "NGN",
-        "redirect_url": f"{settings.FRONTEND_URL}/app/dashboard?payment_success=true", # Where to send user after payment
+        "redirect_url": f"{settings.FRONTEND_URL}/app/courses/{course.slug}?payment_success=true", 
         "customer": {
             "email": email,
             "name": request.user.full_name or request.user.username,
@@ -698,7 +697,6 @@ def initialize_payment(request):
         "customizations": {
             "title": f"Enroll in {course.title}",
             "description": f"Payment for {course.title}",
-            "logo": "https://your-logo-url.com/logo.png" # Optional
         },
         "meta": {
             "course_id": int(course.id),
@@ -711,7 +709,6 @@ def initialize_payment(request):
         res_data = response.json()
 
         if res_data.get("status") == "success":
-            # Return the payment link to the frontend
             return Response({
                 "payment_link": res_data["data"]["link"],
                 "tx_ref": tx_ref
