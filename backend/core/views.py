@@ -649,7 +649,159 @@ class ResourceViewSet(viewsets.ModelViewSet):
 
     parser_classes = (parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser)
 
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def initialize_payment(request):
+    course_id = request.data.get("course_id")
+    frontend_ref = request.data.get("reference")  
+    if not course_id:
+        return Response({"error": "Course ID is required"}, status=400)
 
+    course = get_object_or_404(Course, id=course_id)
+    
+    if course.price <= 0:
+        return Response({"error": "This course is free."}, status=400)
+
+    enrollment = Enrollment.objects.filter(student=request.user, course=course).first()
+    if enrollment and enrollment.is_paid:
+        return Response({"message": "Already paid", "is_paid": True})
+
+    url = "https://api.paystack.co/transaction/initialize"
+    headers = {
+        "Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}",
+        "Content-Type": "application/json",
+    }
+    
+    email = request.user.email if request.user.email else f"user{request.user.id}@dataobits.com"
+    
+    # Use the frontend reference. If it's missing, generate a fallback.
+    import time
+    import uuid
+    unique_ref = frontend_ref or f"REF-{int(time.time())}-{uuid.uuid4().hex[:6]}"
+    
+    data = {
+        "email": email,
+        "amount": int(course.price * 100),
+        "reference": unique_ref,
+        "metadata": {
+            "course_id": int(course.id),
+            "student_id": int(request.user.id)
+        }
+    }
+
+    try:
+        response = requests.post(url, json=data, headers=headers)
+        res_data = response.json()
+
+        if res_data.get("status"):
+            return Response({
+                "access_code": res_data["data"]["access_code"],
+                "reference": res_data["data"]["reference"]
+            })
+        
+        return Response({"error": res_data.get("message", "Failed")}, status=400)
+        
+    except Exception as e:
+        return Response({"error": str(e)}, status=500)
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def verify_payment(request):
+    reference = request.data.get("reference")
+    if not reference:
+        return Response({"error": "Reference is required"}, status=400)
+
+    url = f"https://api.paystack.co/transaction/verify/{reference}"
+    headers = {"Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}"}
+
+    try:
+        response = requests.get(url, headers=headers)
+        res_data = response.json()
+    except Exception as e:
+        return Response({"error": "Network error"}, status=500)
+
+    if not res_data.get("status") or res_data["data"]["status"] != "success":
+        return Response({"error": "Payment not successful"}, status=400)
+
+    data = res_data["data"]
+    metadata = data.get("metadata") or {}
+    course_id = metadata.get("course_id")
+    student_id = metadata.get("student_id")
+
+    if not course_id:
+        course_id = request.data.get("course_id")
+        student_id = request.user.id
+
+    if not course_id:
+        return Response({"error": "Could not determine course"}, status=400)
+
+    try:
+        course = Course.objects.get(id=course_id)
+    except Course.DoesNotExist:
+        return Response({"error": "Course not found"}, status=404)
+
+    enrollment, created = Enrollment.objects.get_or_create(student=request.user, course=course)
+    enrollment.is_paid = True
+    enrollment.payment_reference = reference
+    enrollment.payment_status = "success"
+    enrollment.save()
+
+    create_notification(
+        user=request.user,
+        notification_type="payment_success",
+        title="Payment successful 💰",
+        message=f"You're now enrolled in '{course.title}'. Full access unlocked.",
+        target_url=f"/app/courses/{course.slug}",
+    )
+
+    return Response({"message": "Payment verified. Access granted."})
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def get_paystack_public_key(request):
+    return Response({"public_key": settings.PAYSTACK_PUBLIC_KEY})
+
+import hmac
+import hashlib
+from django.views.decorators.csrf import csrf_exempt
+from django.http import HttpResponse
+import json
+
+@csrf_exempt
+def paystack_webhook(request):
+    if request.method == 'POST':
+        paystack_signature = request.headers.get('x-paystack-signature')
+        secret = settings.PAYSTACK_SECRET_KEY.encode('utf-8')
+        hash = hmac.new(secret, request.body, hashlib.sha512).hexdigest()
+        
+        if hash != paystack_signature:
+            return HttpResponse(status=401)
+
+        event = json.loads(request.body)
+        if event.get('event') == 'charge.success':
+            data = event['data']
+            metadata = data.get('metadata', {}) or {}
+            course_id = metadata.get('course_id')
+            student_id = metadata.get('student_id')
+
+            if course_id and student_id:
+                try:
+                    enrollment, created = Enrollment.objects.get_or_create(student_id=student_id, course_id=course_id)
+                    enrollment.is_paid = True
+                    enrollment.payment_reference = data.get('reference')
+                    enrollment.payment_status = "success"
+                    enrollment.save()
+                    try:
+                        student_user = User.objects.get(id=student_id)
+                        target_course = Course.objects.get(id=course_id)
+                        create_notification(user=student_user, notification_type="payment_success", title="Payment successful 💰", message=f"Payment confirmed for '{target_course.title}'.", target_url=f"/app/courses/{target_course.slug}")
+                    except Exception as e:
+                        print(f"WEBHOOK NOTIFICATION ERROR: {e}")
+                except Exception as e:
+                    print(f"🔔 ❌ DB ERROR: {str(e)}")
+
+        return HttpResponse(status=200)
+    return HttpResponse(status=405)
 
 # --- PUBLIC LANDING PAGE COURSES ---
 @api_view(["GET"])
