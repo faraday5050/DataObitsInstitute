@@ -133,7 +133,7 @@ export default function AppLayout() {
         group
       `}>
         
-        {/* FIXED HEADER (Mobile and Desktop handled separately) */}
+        {/* HEADER WITH FIXED LOGO POSITIONING */}
         <div className="h-16 flex items-center border-b border-brand-navy bg-brand-navy/30 overflow-hidden">
           
           {/* Mobile Header (Untouched) */}
@@ -147,14 +147,19 @@ export default function AppLayout() {
             </button>
           </div>
 
-          {/* Desktop Header (Centered when collapsed, expands smoothly) */}
+          {/* Desktop Header */}
           <div className="hidden md:flex w-full h-full items-center justify-center group-hover:justify-start group-hover:px-6 transition-all duration-300">
+            
+            {/* Logo Container - ALWAYS perfectly centered in the 80px collapsed width */}
             <div className="w-[80px] flex-shrink-0 flex items-center justify-center group-hover:w-auto group-hover:justify-start">
               <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
             </div>
-            <span className="text-lg font-bold text-white opacity-0 group-hover:opacity-100 whitespace-nowrap transition-opacity duration-300 ml-2">
+            
+            {/* Text Container - Completely hidden when collapsed, appears on hover */}
+            <span className="text-lg font-bold text-white hidden group-hover:block whitespace-nowrap transition-all duration-300 ml-2">
               Data Obits
             </span>
+            
           </div>
         </div>
         
