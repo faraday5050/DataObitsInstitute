@@ -133,15 +133,19 @@ export default function AppLayout() {
         group
       `}>
         
-        <div className="h-16 flex items-center justify-between md:justify-center group-hover:justify-start group-hover:px-6 border-b border-brand-navy overflow-hidden whitespace-nowrap bg-brand-navy/30 px-4 md:px-0">
+        {/* --- LOGO CORRECTION ONLY --- */}
+        <div className="h-16 flex items-center md:justify-center group-hover:md:justify-start group-hover:md:px-6 border-b border-brand-navy overflow-hidden whitespace-nowrap bg-brand-navy/30 px-4 md:px-0">
           <div className="flex items-center gap-2">
-            <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain flex-shrink-0" />
+            <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center">
+              <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
+            </div>
             <span className="text-lg font-bold text-white opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Data Obits</span>
           </div>
-          <button className="md:hidden text-brand-pale hover:text-white" onClick={() => setIsMobileMenuOpen(false)}>
+          <button className="md:hidden text-brand-pale hover:text-white ml-auto" onClick={() => setIsMobileMenuOpen(false)}>
             <X size={24} />
           </button>
         </div>
+        {/* --- END OF LOGO CORRECTION --- */}
         
         <nav className="flex-1 p-3 space-y-6 overflow-y-auto overflow-x-hidden custom-scrollbar">
           {navGroups.map((group, idx) => (
