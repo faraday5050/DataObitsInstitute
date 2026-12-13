@@ -10,7 +10,8 @@ export default function Auth() {
 
   const [isSignUp, setIsSignUp] = useState(!isLoginRoute);
 
-  const [loginData, setLoginData] = useState({ username: "", password: "" });
+  // Changed loginData to use email instead of username
+  const [loginData, setLoginData] = useState({ email: "", password: "" });
   const [registerData, setRegisterData] = useState({ 
     username: "", 
     full_name: "", 
@@ -40,7 +41,7 @@ export default function Auth() {
       localStorage.setItem('refresh_token', res.data.refresh);
       navigate('/app/dashboard');
     } catch (err) {
-      alert("Invalid credentials");
+      alert("Invalid email or password");
     }
   };
 
@@ -87,6 +88,7 @@ export default function Auth() {
 
       <div className="relative w-full max-w-[1100px] min-h-[650px] bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden flex mt-16 lg:mt-0 z-10">
         
+        {/* ================= LEFT SIDE (LOGIN) ================= */}
         <div className={`w-full lg:w-1/2 relative z-10 ${isSignUp ? 'hidden lg:block' : 'block'}`}>
           
           <div className={`absolute inset-0 flex flex-col items-center justify-center p-6 lg:p-12 transition-all duration-700 ease-in-out z-20
@@ -102,10 +104,11 @@ export default function Auth() {
               </div>
               
               <form onSubmit={handleLogin} className="space-y-5">
+                {/* Changed to Email */}
                 <div>
-                  <label className="block text-sm font-medium text-brand-navy mb-1.5">Username</label>
-                  <input type="text" className="input-field py-3" placeholder="Enter your username"
-                    value={loginData.username} onChange={e => setLoginData({...loginData, username: e.target.value})} required />
+                  <label className="block text-sm font-medium text-brand-navy mb-1.5">Email Address</label>
+                  <input type="email" className="input-field py-3" placeholder="you@example.com"
+                    value={loginData.email} onChange={e => setLoginData({...loginData, email: e.target.value})} required />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-brand-navy mb-1.5">Password</label>
@@ -164,12 +167,15 @@ export default function Auth() {
           </div>
         </div>
 
+        {/* ================= RIGHT SIDE (REGISTER) ================= */}
         <div className={`w-full lg:w-1/2 relative z-10 ${!isSignUp ? 'hidden lg:block' : 'block'}`}>
           
           <div className={`absolute inset-0 flex flex-col items-center justify-center p-6 lg:p-12 transition-all duration-700 ease-in-out z-20
             ${isSignUp ? 'opacity-100 pointer-events-auto translate-x-0' : 'opacity-0 pointer-events-none translate-x-20'}`}>
             <div className="w-full max-w-md">
-              <div className="mb-8 text-center lg:text-left">
+              
+              {/* Added mt-12 for mobile to push the logo down */}
+              <div className="mb-8 text-center lg:text-left mt-12 lg:mt-0">
                 <div className="flex items-center justify-center lg:justify-start gap-2 mb-6 lg:hidden">
                   <img src="/logo.png" alt="Logo" className="w-10 h-10 object-contain" />
                   <span className="text-base font-bold text-brand-navy">Data Obits Institute</span>
@@ -225,7 +231,7 @@ export default function Auth() {
                 </Link>
               </div>
 
-              <p className="text-center lg:hidden text-sm text-brand-muted mt-4">
+              <p className="text-center lg:hidden text-sm text-brand-muted mt-4 mb-8">
                 Already have an account?{" "}
                 <button onClick={() => togglePanel(false)} className="text-brand-blue font-bold">Sign In</button>
               </p>
