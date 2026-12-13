@@ -1,11 +1,12 @@
 from rest_framework import serializers
 from core.models import User
-
-
-
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from django.contrib.auth import authenticate
 
 class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
+    # We change the username field to email in the serializer
+    username_field = 'email'
+
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
@@ -15,8 +16,38 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
         token['is_staff'] = user.is_staff
         token['username'] = user.username
         token['permissions'] = user.permissions 
-        token['user_id'] = user.id # <-- ADD THIS LINE
+        token['user_id'] = user.id 
         return token
+
+    def validate(self, attrs):
+        # attrs['email'] and attrs['password'] come from the frontend
+        email = attrs.get('email')
+        password = attrs.get('password')
+
+        if email and password:
+            # Find the user by email
+            user = User.objects.filter(email=email).first()
+            
+            if user:
+                # Authenticate using the actual username we just found
+                user = authenticate(username=user.username, password=password)
+                
+                if user:
+                    if not user.is_active:
+                        raise serializers.ValidationError('User account is disabled.')
+                else:
+                    raise serializers.ValidationError('Unable to log in with provided credentials.')
+            else:
+                raise serializers.ValidationError('Unable to log in with provided credentials.')
+        else:
+            raise serializers.ValidationError('Must include "email" and "password".')
+
+        # Return the tokens
+        refresh = self.get_token(user)
+        data = {}
+        data['refresh'] = str(refresh)
+        data['access'] = str(refresh.access_token)
+        return data
     
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
@@ -65,7 +96,6 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     token = serializers.CharField()
     new_password = serializers.CharField(min_length=8)
 
-from core.models import User
 
 class CreateAdminSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
@@ -86,7 +116,7 @@ class CreateAdminSerializer(serializers.ModelSerializer):
             admin_title=validated_data.get('admin_title', ''),
             role=validated_data.get('role', 'instructor'),
             permissions=permissions_data,
-            is_active=True, # Explicitly ensure they can log in
-            is_verified=True, # Skip email verification for admins created by owner
+            is_active=True,
+            is_verified=True,
         )
-        return user 
+        return user
