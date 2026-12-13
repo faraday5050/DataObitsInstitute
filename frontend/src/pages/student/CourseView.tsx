@@ -1,14 +1,7 @@
 import { useEffect, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import api from "../../lib/api";
 import { ChevronRight, PlayCircle, BookOpen, AlertCircle, Lock, CheckCircle, Award, ClipboardList, Flame, ShieldCheck, X, CreditCard, Trophy } from "lucide-react";
-
-// --- INTERSWITCH TYPES ---
-declare global {
-  interface Window {
-    webpayCheckout: (request: any) => void;
-  }
-}
 
 // --- SKELETON COMPONENTS ---
 const SkeletonModule = () => (
@@ -32,6 +25,8 @@ const SkeletonModule = () => (
 export default function CourseView() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  
   const [course, setCourse] = useState<any>(null);
   const [completedLessons, setCompletedLessons] = useState<number[]>([]);
   const [isEnrolled, setIsEnrolled] = useState(false);
@@ -90,39 +85,46 @@ export default function CourseView() {
     fetchCourseData();
   }, [slug]);
 
-  const handlePayClick = () => {
-    if (!window.webpayCheckout) {
-      return alert("Interswitch is still loading. Please refresh the page.");
-    }
+  // --- FLUTTERWAVE VERIFICATION LOGIC ---
+  useEffect(() => {
+    const transactionId = searchParams.get("transaction_id");
+    const status = searchParams.get("status");
 
-    setIsProcessing(true);
-
-    // Generate a unique transaction reference
-    const txnRef = `DOI-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-
-    window.webpayCheckout({
-      merchant_code: "MX6072",          // Test Merchant Code
-      pay_item_id: "9405967",           // Test Pay Item ID
-      txn_ref: txnRef,
-      amount: course.price * 100,       // Amount must be in Kobo
-      currency: 566,                    // 566 is NGN
-      cust_email: "student@dataobits.com", 
-      cust_id: "student_id",            
-      site_redirect_url: window.location.href, 
-      mode: "TEST",                     
-      onComplete: (response: any) => {
-        console.log("Interswitch Response:", response);
-        
-        if (response.resp === "00") {
-          // TODO: Send txnRef to your Django backend to verify next.
-          alert("Payment Successful! We will verify this transaction now.");
-          // For now, just log it. The backend verification is the next step.
-        } else {
-          alert("Payment failed or was cancelled.");
+    if (transactionId && status === "successful") {
+      const verifyPayment = async () => {
+        try {
+          await api.post('/payments/verify/', { transaction_id: transactionId });
+          alert("Payment Successful! Course unlocked.");
+          setSearchParams({});
+          fetchCourseData();
+        } catch (err) {
+          console.error("Verification failed", err);
+          alert("Payment verification failed. Please contact support.");
         }
+      };
+      verifyPayment();
+    }
+  }, [searchParams, setSearchParams]);
+
+  const handlePayClick = async () => {
+    setIsProcessing(true);
+    try {
+      // 1. Call backend to get the Flutterwave payment link
+      const res = await api.post('/payments/initialize/', { 
+        course_id: course.id
+      });
+      
+      if (res.data.payment_link) {
+        // 2. Redirect the user to Flutterwave's hosted checkout page
+        window.location.href = res.data.payment_link;
+      } else {
+        alert("Failed to get payment link.");
         setIsProcessing(false);
-      },
-    });
+      }
+    } catch (err: any) {
+      alert(err.response?.data?.error || "Failed to initialize payment.");
+      setIsProcessing(false);
+    }
   };
 
   // --- SKELETON LOADING STATE ---
@@ -189,7 +191,7 @@ export default function CourseView() {
               disabled={isProcessing} 
               className="w-full btn-primary py-3 rounded-xl flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
             >
-              <CreditCard size={18}/> {isProcessing ? "Processing..." : "Pay with Interswitch"}
+              <CreditCard size={18}/> {isProcessing ? "Processing..." : "Pay with Flutterwave"}
             </button>
           </div>
         </div>
