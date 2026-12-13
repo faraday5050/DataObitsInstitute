@@ -600,6 +600,7 @@ def initialize_payment(request):
     
     import time
     import uuid
+    # Unique reference for Flutterwave
     tx_ref = f"FLW-{int(time.time())}-{uuid.uuid4().hex[:6]}"
 
     data = {
@@ -625,16 +626,19 @@ def initialize_payment(request):
         response = requests.post(url, json=data, headers=headers)
         res_data = response.json()
 
-        if res_data.get("status") == "success":
+        # Check if Flutterwave actually returned a link
+        if res_data.get("status") == "success" and "data" in res_data:
             return Response({
                 "payment_link": res_data["data"]["link"],
                 "tx_ref": tx_ref
             })
         
-        return Response({"error": res_data.get("message", "Failed to initialize")}, status=400)
+        # If Flutterwave returns an error, pass it cleanly to the frontend
+        return Response({"error": res_data.get("message", "Failed to initialize payment with Flutterwave")}, status=400)
         
     except Exception as e:
         return Response({"error": str(e)}, status=500)
+
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
