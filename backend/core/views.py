@@ -574,6 +574,17 @@ def get_completed_lessons(request):
     return Response(list(completed))
 
 
+import requests
+import time
+import uuid
+from django.conf import settings
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from django.shortcuts import get_object_or_404
+from .models import Course, Enrollment
+from .utils import create_notification
+
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def initialize_payment(request):
@@ -590,33 +601,20 @@ def initialize_payment(request):
     if enrollment and enrollment.is_paid:
         return Response({"message": "Already paid", "is_paid": True})
 
-    url = "https://api.flutterwave.com/v3/payments"
+    url = "https://api.paystack.co/transaction/initialize"
     headers = {
-        "Authorization": f"Bearer {settings.FLUTTERWAVE_SECRET_KEY}",
+        "Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}",
         "Content-Type": "application/json",
     }
     
     email = request.user.email if request.user.email else f"user{request.user.id}@dataobits.com"
     
-    import time
-    import uuid
-    # Unique reference for Flutterwave
-    tx_ref = f"FLW-{int(time.time())}-{uuid.uuid4().hex[:6]}"
-
+    # CRITICAL FIX: DO NOT SEND A REFERENCE. 
+    # Let Paystack generate it to guarantee uniqueness.
     data = {
-        "tx_ref": tx_ref,
-        "amount": str(course.price),
-        "currency": "NGN",
-        "redirect_url": f"{settings.FRONTEND_URL}/app/courses/{course.slug}?payment_success=true", 
-        "customer": {
-            "email": email,
-            "name": request.user.full_name or request.user.username,
-        },
-        "customizations": {
-            "title": f"Enroll in {course.title}",
-            "description": f"Payment for {course.title}",
-        },
-        "meta": {
+        "email": email,
+        "amount": int(course.price * 100), # Paystack uses kobo
+        "metadata": {
             "course_id": int(course.id),
             "student_id": int(request.user.id)
         }
@@ -626,15 +624,13 @@ def initialize_payment(request):
         response = requests.post(url, json=data, headers=headers)
         res_data = response.json()
 
-        # Check if Flutterwave actually returned a link
-        if res_data.get("status") == "success" and "data" in res_data:
+        if res_data.get("status") is True:
             return Response({
-                "payment_link": res_data["data"]["link"],
-                "tx_ref": tx_ref
+                "access_code": res_data["data"]["access_code"],
+                "reference": res_data["data"]["reference"]
             })
         
-        # If Flutterwave returns an error, pass it cleanly to the frontend
-        return Response({"error": res_data.get("message", "Failed to initialize payment with Flutterwave")}, status=400)
+        return Response({"error": res_data.get("message", "Failed to initialize")}, status=400)
         
     except Exception as e:
         return Response({"error": str(e)}, status=500)
@@ -643,12 +639,12 @@ def initialize_payment(request):
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def verify_payment(request):
-    transaction_id = request.data.get("transaction_id")
-    if not transaction_id:
-        return Response({"error": "Transaction ID is required"}, status=400)
+    reference = request.data.get("reference")
+    if not reference:
+        return Response({"error": "Reference is required"}, status=400)
 
-    url = f"https://api.flutterwave.com/v3/transactions/{transaction_id}/verify"
-    headers = {"Authorization": f"Bearer {settings.FLUTTERWAVE_SECRET_KEY}"}
+    url = f"https://api.paystack.co/transaction/verify/{reference}"
+    headers = {"Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}"}
 
     try:
         response = requests.get(url, headers=headers)
@@ -656,14 +652,18 @@ def verify_payment(request):
     except Exception as e:
         return Response({"error": "Network error"}, status=500)
 
-    if res_data.get("status") != "success" or res_data["data"]["status"] != "successful":
+    if not res_data.get("status") or res_data["data"]["status"] != "success":
         return Response({"error": "Payment not successful"}, status=400)
 
+    # Extract metadata
     data = res_data["data"]
-    meta = data.get("meta") or {}
-    course_id = meta.get("course_id")
-    tx_ref = data.get("tx_ref")
-    amount_paid = data.get("amount")
+    metadata = data.get("metadata") or {}
+    course_id = metadata.get("course_id")
+    student_id = metadata.get("student_id")
+
+    if not course_id:
+        # Fallback
+        course_id = request.data.get("course_id")
 
     if not course_id:
         return Response({"error": "Could not determine course"}, status=400)
@@ -673,44 +673,64 @@ def verify_payment(request):
     except Course.DoesNotExist:
         return Response({"error": "Course not found"}, status=404)
 
-    if float(amount_paid) < float(course.price):
-        return Response({"error": "Amount mismatch"}, status=400)
-
-    enrollment, created = Enrollment.objects.get_or_create(student=request.user, course=course)
+    enrollment, created = Enrollment.objects.get_or_create(
+        student=request.user, course=course
+    )
     enrollment.is_paid = True
-    enrollment.payment_reference = tx_ref
+    enrollment.payment_reference = reference
     enrollment.payment_status = "success"
     enrollment.save()
 
-    create_notification(
-        user=request.user,
-        notification_type="payment_success",
-        title="Payment successful 💰",
-        message=f"You're now enrolled in '{course.title}'. Full access unlocked.",
-        target_url=f"/app/courses/{course.slug}",
-    )
+    try:
+        create_notification(
+            user=request.user,
+            notification_type="payment_success",
+            title="Payment successful 💰",
+            message=f"You're now enrolled in '{course.title}'. Full access unlocked.",
+            target_url=f"/app/courses/{course.slug}",
+        )
+    except Exception as e:
+        print(f"PAYMENT NOTIFICATION ERROR: {e}")
 
     return Response({"message": "Payment verified. Access granted."})
 
 
+import hmac
+import hashlib
+from django.views.decorators.csrf import csrf_exempt
+from django.http import HttpResponse
+import json
+
 @csrf_exempt
-def flutterwave_webhook(request):
+def paystack_webhook(request):
     if request.method == 'POST':
-        signature = request.headers.get('verif-hash')
-        if not signature or signature != settings.FLUTTERWAVE_SECRET_KEY:
+        print("=" * 60)
+        print("🔔 WEBHOOK RECEIVED")
+        
+        # 1. Signature check
+        paystack_signature = request.headers.get('x-paystack-signature')
+        secret = settings.PAYSTACK_SECRET_KEY.encode('utf-8')
+        hash = hmac.new(secret, request.body, hashlib.sha512).hexdigest()
+        
+        print(f"🔔 Signature match: {hash == paystack_signature}")
+        
+        if hash != paystack_signature:
+            print("🔔 ❌ INVALID SIGNATURE")
             return HttpResponse(status=401)
 
-        try:
-            event = json.loads(request.body)
-        except json.JSONDecodeError:
-            return HttpResponse(status=400)
-
-        if event.get('event') == 'charge.completed' and event['data']['status'] == 'successful':
+        # 2. Parse event
+        event = json.loads(request.body)
+        print(f"🔔 Event type: {event.get('event')}")
+        
+        if event.get('event') == 'charge.success':
             data = event['data']
-            meta = data.get('meta', {}) or {}
-            course_id = meta.get('course_id')
-            student_id = meta.get('student_id')
-            tx_ref = data.get('tx_ref')
+            metadata = data.get('metadata', {}) or {}
+            
+            course_id = metadata.get('course_id')
+            student_id = metadata.get('student_id')
+            
+            print(f"🔔 Metadata: course_id={course_id}, student_id={student_id}")
+            print(f"🔔 Reference: {data.get('reference')}")
 
             if course_id and student_id:
                 try:
@@ -719,28 +739,33 @@ def flutterwave_webhook(request):
                         course_id=course_id
                     )
                     enrollment.is_paid = True
-                    enrollment.payment_reference = tx_ref
+                    enrollment.payment_reference = data.get('reference')
                     enrollment.payment_status = "success"
                     enrollment.save()
 
+                    # Notify the student
                     try:
                         student_user = User.objects.get(id=student_id)
                         target_course = Course.objects.get(id=course_id)
                         create_notification(
-                            user=student_user, 
-                            notification_type="payment_success", 
-                            title="Payment successful 💰", 
-                            message=f"Payment confirmed for '{target_course.title}'.", 
-                            target_url=f"/app/courses/{target_course.slug}"
+                            user=student_user,
+                            notification_type="payment_success",
+                            title="Payment successful 💰",
+                            message=f"Payment confirmed for '{target_course.title}'.",
+                            target_url=f"/app/courses/{target_course.slug}",
                         )
                     except Exception as e:
                         print(f"WEBHOOK NOTIFICATION ERROR: {e}")
+                    
+                    print(f"🔔 ✅ SUCCESS: {'Created' if created else 'Updated'} enrollment for student {student_id}, course {course_id}")
                 except Exception as e:
                     print(f"🔔 ❌ DB ERROR: {str(e)}")
+            else:
+                print(f"🔔 ❌ MISSING METADATA")
 
+        print("=" * 60)
         return HttpResponse(status=200)
     return HttpResponse(status=405)
-
 # ========================================================
 # STUDENT MANAGEMENT (Admin Only)
 # ========================================================
