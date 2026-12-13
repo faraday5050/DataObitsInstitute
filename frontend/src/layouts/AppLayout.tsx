@@ -140,7 +140,7 @@ export default function AppLayout() {
           <div className="flex md:hidden items-center justify-between w-full px-4">
             <div className="flex items-center gap-2">
               <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain flex-shrink-0" />
-              <span className="text-lg font-bold text-white">Data Obits</span>
+              <span className="text-lg font-bold text-white">Data Obits Institute</span>
             </div>
             <button className="text-brand-pale hover:text-white" onClick={() => setIsMobileMenuOpen(false)}>
               <X size={24} />
