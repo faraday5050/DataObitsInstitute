@@ -67,7 +67,7 @@ def get_current_user(request):
         "is_staff": request.user.is_staff,
         "is_verified": request.user.is_verified,
         "theme": request.user.theme,
-        "permissions": request.user.permissions, # <-- ADD THIS
+        "permissions": request.user.permissions,
 
     })
 
