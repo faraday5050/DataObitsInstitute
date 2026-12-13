@@ -222,7 +222,7 @@ export default function Dashboard() {
             onClick={async () => {
               try {
                 await api.post('/auth/resend-verification/');
-                alert("Verification email sent! Check your Django console.");
+                alert("Verification email sent! Check your Inbox.");
               } catch (err) {
                 alert("Failed to send. Try again.");
               }
