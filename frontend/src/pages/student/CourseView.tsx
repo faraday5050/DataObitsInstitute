@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import api from "../../lib/api";
+import PaystackPop from '@paystack/inline-js';
 import { ChevronRight, PlayCircle, BookOpen, AlertCircle, Lock, CheckCircle, Award, ClipboardList, Flame, ShieldCheck, X, CreditCard, Trophy } from "lucide-react";
 
 // --- SKELETON COMPONENTS ---
@@ -85,39 +86,46 @@ export default function CourseView() {
     fetchCourseData();
   }, [slug]);
 
-  // --- FLUTTERWAVE VERIFICATION LOGIC ---
-  useEffect(() => {
-    const transactionId = searchParams.get("transaction_id");
-    const status = searchParams.get("status");
-
-    if (transactionId && status === "successful") {
-      const verifyPayment = async () => {
-        try {
-          await api.post('/payments/verify/', { transaction_id: transactionId });
-          alert("Payment Successful! Course unlocked.");
-          setSearchParams({});
-          fetchCourseData();
-        } catch (err) {
-          console.error("Verification failed", err);
-          alert("Payment verification failed. Please contact support.");
-        }
-      };
-      verifyPayment();
-    }
-  }, [searchParams, setSearchParams]);
-
+  // --- PAYSTACK POPUP LOGIC ---
   const handlePayClick = async () => {
     setIsProcessing(true);
     try {
-      // CRITICAL: Make sure this is api.post, not api.get
+      // 1. Call backend to initialize and get access_code
       const res = await api.post('/payments/initialize/', { 
         course_id: course.id
       });
       
-      if (res.data.payment_link) {
-        window.location.href = res.data.payment_link;
+      if (res.data.access_code) {
+        // 2. Open Paystack Popup
+        const paystack = new PaystackPop();
+        paystack.newTransaction({
+          key: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || "pk_test_your_public_key_here", // Uses env or fallback
+          email: res.data.email || "student@example.com", // Backend will extract user email
+          amount: Number(course.price) * 100, 
+          accessCode: res.data.access_code,
+          onSuccess: async (transaction: any) => {
+            // 3. Verify on backend
+            try {
+              await api.post('/payments/verify/', { 
+                reference: transaction.reference,
+                course_id: course.id 
+              });
+              alert("Payment Successful! Course unlocked.");
+              setShowPayModal(false);
+              fetchCourseData(); // Refresh to unlock the UI
+            } catch (err: any) {
+              console.error("Verification failed", err);
+              alert(err.response?.data?.error || "Payment verification failed.");
+              setIsProcessing(false);
+            }
+          },
+          onCancel: () => {
+            setIsProcessing(false);
+            alert("Payment window closed.");
+          }
+        });
       } else {
-        alert("Failed to get payment link.");
+        alert("Failed to get access code.");
         setIsProcessing(false);
       }
     } catch (err: any) {
@@ -190,7 +198,7 @@ export default function CourseView() {
               disabled={isProcessing} 
               className="w-full btn-primary py-3 rounded-xl flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
             >
-              <CreditCard size={18}/> {isProcessing ? "Processing..." : "Pay with Flutterwave"}
+              <CreditCard size={18}/> {isProcessing ? "Processing..." : "Pay with Paystack"}
             </button>
           </div>
         </div>
