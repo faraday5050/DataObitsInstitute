@@ -133,23 +133,29 @@ export default function AppLayout() {
         group
       `}>
         
-        {/* FIXED HEADER WITH CENTERED LOGO */}
-        <div className="h-16 flex items-center md:justify-center group-hover:md:justify-start group-hover:md:px-6 border-b border-brand-navy overflow-hidden whitespace-nowrap bg-brand-navy/30 px-4 md:px-0">
-          <div className="flex items-center gap-2">
-            {/* Logo Container - stays perfectly centered when collapsed */}
-            <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center">
+        {/* FIXED HEADER (Mobile and Desktop handled separately) */}
+        <div className="h-16 flex items-center border-b border-brand-navy bg-brand-navy/30 overflow-hidden">
+          
+          {/* Mobile Header (Untouched) */}
+          <div className="flex md:hidden items-center justify-between w-full px-4">
+            <div className="flex items-center gap-2">
+              <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain flex-shrink-0" />
+              <span className="text-lg font-bold text-white">Data Obits</span>
+            </div>
+            <button className="text-brand-pale hover:text-white" onClick={() => setIsMobileMenuOpen(false)}>
+              <X size={24} />
+            </button>
+          </div>
+
+          {/* Desktop Header (Centered when collapsed, expands smoothly) */}
+          <div className="hidden md:flex w-full h-full items-center justify-center group-hover:justify-start group-hover:px-6 transition-all duration-300">
+            <div className="w-[80px] flex-shrink-0 flex items-center justify-center group-hover:w-auto group-hover:justify-start">
               <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
             </div>
-            
-            {/* Text Container - hides cleanly when collapsed */}
-            <span className="text-lg font-bold text-white opacity-100 md:opacity-0 group-hover:md:opacity-100 transition-opacity duration-300 whitespace-nowrap">
+            <span className="text-lg font-bold text-white opacity-0 group-hover:opacity-100 whitespace-nowrap transition-opacity duration-300 ml-2">
               Data Obits
             </span>
           </div>
-          
-          <button className="md:hidden text-brand-pale hover:text-white ml-auto" onClick={() => setIsMobileMenuOpen(false)}>
-            <X size={24} />
-          </button>
         </div>
         
         <nav className="flex-1 p-3 space-y-6 overflow-y-auto overflow-x-hidden custom-scrollbar">
@@ -168,8 +174,7 @@ export default function AppLayout() {
                       }`}
                       title={item.name}
                     >
-                      {/* Fixed Icon Container - ensures perfect alignment when collapsed */}
-                      <div className="w-6 h-6 flex-shrink-0 flex items-center justify-center">{item.icon}</div>
+                      <div className="flex-shrink-0">{item.icon}</div>
                       <span className="opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">{item.name}</span>
                     </Link>
                   );
@@ -181,9 +186,7 @@ export default function AppLayout() {
 
         <div className="p-3 border-t border-brand-navy">
           <button onClick={handleLogout} className="flex items-center gap-4 w-full rounded-lg p-3 text-sm font-medium text-red-400 hover:bg-red-500/20 hover:text-red-300 transition-colors" title="Sign Out">
-            <div className="w-6 h-6 flex-shrink-0 flex items-center justify-center">
-              <LogOut size={20} />
-            </div>
+            <LogOut size={20} className="flex-shrink-0" />
             <span className="opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Sign Out</span>
           </button>
         </div>
