@@ -40,11 +40,10 @@ urlpatterns = [
     path("assessments/module/<int:module_id>/", views.get_or_create_assessment, name="get-assessment"),
     path("assessments/module/<int:module_id>/create/", views.create_assessment_for_module, name="create-assessment"),
     path("user-attempts/<int:assessment_id>/", views.get_user_attempts, name="user-attempts"),
-    path("student-progress/", views.get_student_progress, name="student-progress"),
     path("payments/initialize/", views.initialize_payment, name="initialize-payment"),
     path("payments/verify/", views.verify_payment, name="verify-payment"),
-    path("payments/config/", views.get_paystack_public_key, name="paystack-config"),
-    path("payments/webhook/", views.paystack_webhook, name="paystack-webhook"),
+    path("payments/webhook/", views.flutterwave_webhook, name="flutterwave-webhook"),
+    path("student-progress/", views.get_student_progress, name="student-progress"),
     path("public-courses/", views.public_courses, name="public-courses"),
     path("certificates/", views.get_my_certificates, name="my-certificates"),\
     # Custom path for the detailed course progress
