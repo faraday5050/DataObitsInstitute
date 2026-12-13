@@ -14,26 +14,32 @@ export default defineConfig({
         description: 'Your learning platform',
         theme_color: '#14264F',
         background_color: '#F7F9FD',
+        
+        // CRITICAL FOR ANDROID:
         display: 'standalone',
+        display_override: ['standalone', 'minimal-ui'], 
         orientation: 'portrait',
         scope: '/',
-        start_url: '/',
+        start_url: '/app/dashboard', 
+        
         icons: [
           {
             src: 'pwa-192x192.png',
             sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: 'pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png'
+            type: 'image/png',
+            purpose: 'any' 
           },
           {
             src: 'pwa-512x512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable'
+            purpose: 'any' 
+          },
+          {
+            src: 'pwa-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable' // Separate the maskable purpose
           }
         ]
       },
