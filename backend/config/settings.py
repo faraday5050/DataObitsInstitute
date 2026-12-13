@@ -198,12 +198,11 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.1.0",
 }
 
-# ==========================================
-# 10. FLUTTERWAVE
-# ==========================================
-FLUTTERWAVE_SECRET_KEY = os.getenv("FLUTTERWAVE_SECRET_KEY", "")
-FLUTTERWAVE_PUBLIC_KEY = os.getenv("FLUTTERWAVE_PUBLIC_KEY", "")
-FLUTTERWAVE_SECRET_HASH = os.getenv("FLUTTERWAVE_SECRET_HASH", "")
+
+
+# Paystack
+PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY", "")
+PAYSTACK_PUBLIC_KEY = os.getenv("PAYSTACK_PUBLIC_KEY", "")
 
 # ==========================================
 # 11. EMAIL (Brevo)
