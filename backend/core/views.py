@@ -29,7 +29,7 @@ from .models import (
 from .serializers import (
     CourseSerializer, ModuleSerializer, LessonSerializer, 
     MessageSerializer, ActivityEventSerializer, EnrollmentSerializer, 
-    UserAdminSerializer, StudentDashboardSerializer, NotificationSerializer,
+    UserAdminSerializer, StudentDashboardSerializer, ,
     AdminQuestionSerializer, StudentQuestionSerializer, 
     AdminAssessmentSerializer, StudentAssessmentSerializer,
     CourseProgressSerializer,
