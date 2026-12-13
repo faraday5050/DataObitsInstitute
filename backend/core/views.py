@@ -2,7 +2,7 @@ from .utils import create_notification
 from rest_framework import viewsets, permissions, status, parsers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-from rest_framework import serializers # Ensure this is imported at the top
+from rest_framework import serializers NotificationSerializer # Ensure this is imported at the top
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 import requests
@@ -29,7 +29,7 @@ from .models import (
 from .serializers import (
     CourseSerializer, ModuleSerializer, LessonSerializer, 
     MessageSerializer, ActivityEventSerializer, EnrollmentSerializer, 
-    UserAdminSerializer, StudentDashboardSerializer, ,
+    UserAdminSerializer, StudentDashboardSerializer, NotificationSerializer ,
     AdminQuestionSerializer, StudentQuestionSerializer, 
     AdminAssessmentSerializer, StudentAssessmentSerializer,
     CourseProgressSerializer,
