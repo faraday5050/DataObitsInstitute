@@ -109,13 +109,12 @@ export default function CourseView() {
   const handlePayClick = async () => {
     setIsProcessing(true);
     try {
-      // 1. Call backend to get the Flutterwave payment link
+      // CRITICAL: Make sure this is api.post, not api.get
       const res = await api.post('/payments/initialize/', { 
         course_id: course.id
       });
       
       if (res.data.payment_link) {
-        // 2. Redirect the user to Flutterwave's hosted checkout page
         window.location.href = res.data.payment_link;
       } else {
         alert("Failed to get payment link.");
