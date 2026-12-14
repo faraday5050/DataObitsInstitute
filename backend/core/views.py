@@ -53,10 +53,21 @@ class IsAdminOrReadOnly(permissions.BasePermission):
 def health(request):
     return Response({"status": "ok"})
 
-# --- Course, Module, Lesson (Admin CRUD + Student Read) ---
 class CourseViewSet(viewsets.ModelViewSet):
-    queryset = Course.objects.all()
     serializer_class = CourseSerializer
+    
+    # Using IsAdminOrReadOnly ensures students can't Edit/Delete
+    permission_classes = [IsAdminOrReadOnly] 
+
+    def get_queryset(self):
+        user = self.request.user
+        
+        # 1. Admins (Owner/Instructor) see EVERYTHING (Drafts + Published)
+        if user.is_authenticated and (user.role in ['owner', 'instructor'] or user.is_staff):
+            return Course.objects.all().order_by('order')
+        
+        # 2. Students (and guests) only see PUBLISHED courses
+        return Course.objects.filter(is_published=True).order_by('order')
     
     # SECURITY FIX: No anonymous access. Guests cannot hit this endpoint.
     permission_classes = [permissions.IsAuthenticated] 
