@@ -55,23 +55,18 @@ def health(request):
 
 class CourseViewSet(viewsets.ModelViewSet):
     serializer_class = CourseSerializer
-    
-    # Using IsAdminOrReadOnly ensures students can't Edit/Delete
-    permission_classes = [IsAdminOrReadOnly] 
+    permission_classes = [IsAdminOrReadOnly]
 
     def get_queryset(self):
         user = self.request.user
-        
-        # 1. Admins (Owner/Instructor) see EVERYTHING (Drafts + Published)
+
+        # Admins (Owner/Instructor) see EVERYTHING (Drafts + Published)
         if user.is_authenticated and (user.role in ['owner', 'instructor'] or user.is_staff):
             return Course.objects.all().order_by('order')
-        
-        # 2. Students (and guests) only see PUBLISHED courses
-        return Course.objects.filter(is_published=True).order_by('order')
-    
-    # SECURITY FIX: No anonymous access. Guests cannot hit this endpoint.
-    permission_classes = [permissions.IsAuthenticated] 
 
+        # Students (and guests) only see PUBLISHED courses
+        return Course.objects.filter(is_published=True).order_by('order')
+        
 class ModuleViewSet(viewsets.ModelViewSet):
     queryset = Module.objects.all()
     serializer_class = ModuleSerializer
@@ -113,28 +108,32 @@ class EnrollmentViewSet(viewsets.ModelViewSet):
 @permission_classes([permissions.IsAuthenticated])
 def complete_lesson(request, lesson_id):
     lesson = get_object_or_404(Lesson, id=lesson_id)
-    
+
     progress, created = LessonProgress.objects.get_or_create(
-        student=request.user, 
+        student=request.user,
         lesson=lesson
     )
     progress.status = LessonProgress.Status.COMPLETED
     progress.save()
 
     ActivityEvent.objects.create(
-        user=request.user, 
+        user=request.user,
         event_type=f"Completed Lesson: {lesson.title}",
         target_type="lesson",
         target_id=lesson.id
     )
 
-    create_notification(
-        user=request.user,
-        notification_type="lesson_completed",
-        title=f"Lesson completed",
-        message=f"You finished '{lesson.title}' in {lesson.module.course.title}.",
-        target_url=f"/app/courses/{lesson.module.course.slug}",
-    )
+    try:
+        create_notification(
+            user=request.user,
+            notification_type="lesson_completed",
+            title="Lesson completed",
+            message=f"You finished '{lesson.title}' in {lesson.module.course.title}.",
+            target_url=f"/app/courses/{lesson.module.course.slug}",
+        )
+    except Exception as e:
+        print(f"NOTIFICATION ERROR (complete_lesson): {e}")
+
     return Response({"message": "Lesson completed and logged."})
 
 # --- Messaging ---
