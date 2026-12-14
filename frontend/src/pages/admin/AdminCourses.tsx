@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../lib/api";
-import { Plus, BookOpen, AlertCircle, Image as ImageIcon, FileUp, DollarSign } from "lucide-react";
+import { Plus, BookOpen, AlertCircle, Image as ImageIcon, FileUp, DollarSign, Eye, EyeOff } from "lucide-react";
 
 export default function AdminCourses() {
   const [courses, setCourses] = useState<any[]>([]);
@@ -45,8 +45,8 @@ export default function AdminCourses() {
     formData.append("title", title);
     formData.append("slug", title.toLowerCase().replace(/ /g, '-'));
     formData.append("description", description);
-    formData.append("price", price); // <-- SENDING PRICE TO BACKEND
-    formData.append("is_published", "true");
+    formData.append("price", price);
+    formData.append("is_published", "true"); // Default to published when created
     
     // Append Capstone data
     formData.append("capstone_title", capstoneTitle);
@@ -76,6 +76,33 @@ export default function AdminCourses() {
     } catch (err) {
       console.error(err);
       alert("Error saving course. Check console.");
+    }
+  };
+
+  // --- NEW TOGGLE PUBLISH STATUS FUNCTION ---
+  const togglePublishStatus = async (courseId: number, currentStatus: boolean) => {
+    const action = currentStatus ? "unpublish" : "publish";
+    const confirmToggle = window.confirm(
+      `Are you sure you want to ${action} this course?\n\n${
+        currentStatus 
+          ? "Students will no longer see it in the catalogue, but existing enrollments will retain access." 
+          : "Students will now be able to see and enroll in this course."
+      }`
+    );
+
+    if (!confirmToggle) return;
+
+    try {
+      // Send a PATCH request to update only the is_published field
+      await api.patch(`/courses/${courseId}/`, { is_published: !currentStatus });
+      
+      // Update the UI instantly without reloading the whole page
+      setCourses(courses.map(c => 
+        c.id === courseId ? { ...c, is_published: !currentStatus } : c
+      ));
+    } catch (err: any) {
+      console.error(err);
+      alert(err.response?.data?.detail || "Failed to update course status.");
     }
   };
 
@@ -192,13 +219,19 @@ export default function AdminCourses() {
           ) : (
             <div className="space-y-4">
               {courses.map((course: any) => (
-                <div key={course.id} className="border border-brand-border rounded-xl p-4 hover:border-brand-blue transition-colors group flex gap-4">
+                <div key={course.id} className={`border rounded-xl p-4 transition-colors group flex gap-4 ${course.is_published !== false ? 'border-brand-border hover:border-brand-blue' : 'border-gray-300 bg-gray-50 opacity-75'}`}>
                   
                   <div className="w-28 h-24 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0 relative">
                     {course.image ? (
                        <img src={course.image.startsWith('http') ? course.image : `http://127.0.0.1:8000${course.image}`} alt={course.title} className="w-full h-full object-cover" />
                     ) : (
                        <div className="w-full h-full flex items-center justify-center text-gray-300"><ImageIcon size={24}/></div>
+                    )}
+                    {/* Visual Badge for Unpublished */}
+                    {course.is_published === false && (
+                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                        <span className="text-white text-xs font-bold px-2 py-1 bg-red-600 rounded">DRAFT</span>
+                      </div>
                     )}
                   </div>
                   
@@ -210,8 +243,19 @@ export default function AdminCourses() {
                           ₦{course.price || 0}
                         </span>
                       </div>
-                      <div className="flex gap-2">
+                      
+                      {/* BUTTONS: Edit & Publish Toggle */}
+                      <div className="flex items-center gap-3">
                          <button onClick={() => startEdit(course)} className="text-brand-blue text-xs font-bold hover:underline">Edit</button>
+                         
+                         {/* NEW PUBLISH TOGGLE BUTTON */}
+                         <button 
+                           onClick={() => togglePublishStatus(course.id, course.is_published !== false)} 
+                           className={`p-1 transition-colors ${course.is_published !== false ? 'text-amber-500 hover:text-amber-700' : 'text-green-500 hover:text-green-700'}`}
+                           title={course.is_published !== false ? "Unpublish Course" : "Publish Course"}
+                         >
+                           {course.is_published !== false ? <EyeOff size={18} /> : <Eye size={18} />}
+                         </button>
                       </div>
                     </div>
                     <p className="text-sm text-brand-muted mb-3 line-clamp-2">{course.description}</p>
