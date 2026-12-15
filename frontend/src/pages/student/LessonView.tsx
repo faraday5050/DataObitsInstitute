@@ -12,16 +12,24 @@ marked.use(markedKatex({
   nonStandard: true,
 }));
 
-// Helper to normalize LaTeX delimiters before parsing
+// Helper to normalize all LaTeX delimiter variants before parsing
 const renderContent = (content: string) => {
   if (!content) return "";
   
-  // Convert \[...\] to $$...$$ and \(...\) to $...$ so marked-katex can recognize them
   const normalized = content
+    // Handle double backslash block/inline math: \\[ ... \\] and \\( ... \\)
+    .replace(/\\\\\[/g, "$$")
+    .replace(/\\\\\]/g, "$$")
+    .replace(/\\\\\(/g, "$")
+    .replace(/\\\\\)/g, "$")
+    // Handle single backslash block/inline math: \[ ... \] and \( ... \)
     .replace(/\\\[/g, "$$")
     .replace(/\\\]/g, "$$")
     .replace(/\\\(/g, "$")
-    .replace(/\\\)/g, "$");
+    .replace(/\\\)/g, "$")
+    // Remove spaces inside $ ... $ so marked-katex recognizes them
+    .replace(/\$\s+/g, "$")
+    .replace(/\s+\$/g, "$");
 
   return marked.parse(normalized) as string;
 };
