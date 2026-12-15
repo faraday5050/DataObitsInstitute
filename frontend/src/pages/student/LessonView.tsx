@@ -3,7 +3,14 @@ import { useParams, useNavigate } from "react-router-dom";
 import api from "../../lib/api";
 import { ArrowLeft, CheckCircle, FileText, PlayCircle, Terminal, Download, ShieldCheck, Target, ArrowRight } from "lucide-react";
 import { marked } from "marked";
+import markedKatex from "marked-katex-extension";
 import LessonResourceList from "../../components/LessonResourceList";
+
+// Initialize KaTeX rendering for Markdown math (supports \[ ... \] and \( ... \))
+marked.use(markedKatex({
+  throwOnError: false,
+  nonStandard: true,
+}));
 
 const getYouTubeEmbedUrl = (url: string) => {
   if (!url) return "";
@@ -35,7 +42,7 @@ export default function LessonView() {
   const [completed, setCompleted] = useState(false);
   const [saving, setSaving] = useState(false);
   
-  // --- NEW: State for navigation ---
+  // --- State for navigation ---
   const [prevLessonId, setPrevLessonId] = useState<number | null>(null);
   const [nextLessonId, setNextLessonId] = useState<number | null>(null);
 
@@ -57,8 +64,7 @@ export default function LessonView() {
       })
       .catch(err => console.error("Failed to load resources", err));
 
-    // --- NEW: Find Previous and Next Lesson ---
-    // We fetch all courses, find the current lesson's module, and determine the next/prev lesson ID
+    // --- Find Previous and Next Lesson ---
     api.get('/courses/').then(res => {
       const courses = res.data.results ? res.data.results : res.data;
       let foundPrev = null;
