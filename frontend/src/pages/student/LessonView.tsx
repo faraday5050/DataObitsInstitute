@@ -6,11 +6,25 @@ import { marked } from "marked";
 import markedKatex from "marked-katex-extension";
 import LessonResourceList from "../../components/LessonResourceList";
 
-// Initialize KaTeX rendering for Markdown math (supports \[ ... \] and \( ... \))
+// Initialize KaTeX rendering for Markdown math
 marked.use(markedKatex({
   throwOnError: false,
   nonStandard: true,
 }));
+
+// Helper to normalize LaTeX delimiters before parsing
+const renderContent = (content: string) => {
+  if (!content) return "";
+  
+  // Convert \[...\] to $$...$$ and \(...\) to $...$ so marked-katex can recognize them
+  const normalized = content
+    .replace(/\\\[/g, "$$")
+    .replace(/\\\]/g, "$$")
+    .replace(/\\\(/g, "$")
+    .replace(/\\\)/g, "$");
+
+  return marked.parse(normalized) as string;
+};
 
 const getYouTubeEmbedUrl = (url: string) => {
   if (!url) return "";
@@ -150,7 +164,7 @@ export default function LessonView() {
             <div key={index}>
               {block.type === 'text' && (
                 <div className="prose prose-sm md:prose-base max-w-none text-brand-text leading-relaxed overflow-hidden break-words">
-                  <div dangerouslySetInnerHTML={{ __html: marked.parse(block.content || "") }} />
+                  <div dangerouslySetInnerHTML={{ __html: renderContent(block.content || "") }} />
                 </div>
               )}
               {block.type === 'video' && block.url && (
