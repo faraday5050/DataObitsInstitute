@@ -157,7 +157,7 @@ export default function AppLayout() {
             
             {/* Text Container - Completely hidden when collapsed, appears on hover */}
             <span className="text-lg font-bold text-white hidden group-hover:block whitespace-nowrap transition-all duration-300 ml-2">
-              Data Obits
+              Data Obits Institute
             </span>
             
           </div>
