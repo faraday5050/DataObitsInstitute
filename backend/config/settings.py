@@ -239,7 +239,7 @@ cloudinary.config(
 
 STORAGES = {
     "default": {
-        "BACKEND": "core.cloudinary_storage.AutoTypeMediaCloudinaryStorage",
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
