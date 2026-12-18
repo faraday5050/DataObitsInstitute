@@ -7,6 +7,46 @@ from .models import (
 )
 
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+import cloudinary.utils
+
+
+# ========================================================
+# HELPER: Generate signed Cloudinary URL for any file type
+# ========================================================
+def get_signed_file_url(file_field):
+    """
+    Returns a signed Cloudinary URL for files.
+    Bypasses the 'upload' delivery restriction that blocks raw files
+    (xlsx, csv, sql, docx) on free accounts.
+    Images/PDFs use resource_type='image' and sign_url=True so they work too.
+    """
+    if not file_field:
+        return None
+
+    name = file_field.name
+    ext = name.lower().split('.')[-1] if '.' in name else ''
+    image_exts = {
+        'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp',
+        'tiff', 'ico', 'avif', 'heic', 'pdf'
+    }
+    resource_type = 'image' if ext in image_exts else 'raw'
+
+    try:
+        url, _ = cloudinary.utils.cloudinary_url(
+            name,
+            resource_type=resource_type,
+            type='upload',
+            sign_url=True,
+            secure=True,
+        )
+        return url
+    except Exception as e:
+        print(f"SIGNED URL ERROR: {e}")
+        try:
+            return file_field.url
+        except Exception:
+            return None
+
 
 class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
@@ -176,7 +216,7 @@ class ModuleSerializer(serializers.ModelSerializer):
                     "passing_score": assessment.passing_score,
                     "assessment_type": assessment.assessment_type,
                     "instructions": assessment.instructions,
-                    "attachment": assessment.attachment.url if assessment.attachment else None,
+                    "attachment": get_signed_file_url(assessment.attachment),
                     "questions": StudentQuestionSerializer(assessment.questions, many=True).data,
                     "is_unlocked": True
                 })
@@ -196,7 +236,7 @@ class ModuleSerializer(serializers.ModelSerializer):
                     "passing_score": assessment.passing_score,
                     "assessment_type": assessment.assessment_type,
                     "instructions": assessment.instructions,
-                    "attachment": assessment.attachment.url if assessment.attachment else None,
+                    "attachment": get_signed_file_url(assessment.attachment),
                     "questions": StudentQuestionSerializer(assessment.questions, many=True).data,
                     "is_unlocked": False
                 })
@@ -241,7 +281,7 @@ class ModuleSerializer(serializers.ModelSerializer):
                 "passing_score": assessment.passing_score,
                 "assessment_type": assessment.assessment_type,
                 "instructions": assessment.instructions,
-                "attachment": assessment.attachment.url if assessment.attachment else None,
+                "attachment": get_signed_file_url(assessment.attachment),
                 "questions": StudentQuestionSerializer(assessment.questions, many=True).data,
                 "is_unlocked": is_unlocked
             })
@@ -523,10 +563,7 @@ class SubmissionFileSerializer(serializers.ModelSerializer):
         fields = ['id', 'file', 'file_url', 'uploaded_at']
 
     def get_file_url(self, obj):
-        request = self.context.get('request')
-        if request:
-            return request.build_absolute_uri(obj.file.url)
-        return obj.file.url
+        return get_signed_file_url(obj.file)
 
 class CapstoneSubmissionSerializer(serializers.ModelSerializer):
     student_name = serializers.ReadOnlyField(source='student.username')
@@ -571,12 +608,7 @@ class LessonResourceSerializer(serializers.ModelSerializer):
         read_only_fields = ['lesson']
 
     def get_file_url(self, obj):
-        if obj.file:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.file.url)
-            return obj.file.url
-        return None
+        return get_signed_file_url(obj.file)
 
 # ========================================================
 # 7. PRACTICAL ASSESSMENT SUBMISSIONS
@@ -595,12 +627,7 @@ class AssignmentSubmissionSerializer(serializers.ModelSerializer):
         read_only_fields = ['student', 'status', 'score', 'feedback', 'graded_at']
 
     def get_file_url(self, obj):
-        if obj.file:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.file.url)
-            return obj.file.url
-        return None
+        return get_signed_file_url(obj.file)
 
     def validate_file(self, value):
         allowed_extensions = ['.pdf', '.csv', '.xlsx', '.xls', '.pbix', '.py', '.ipynb', '.sql', '.txt']
@@ -624,10 +651,7 @@ class SessionMessageSerializer(serializers.ModelSerializer):
         read_only_fields = ['sender']
 
     def get_file_url(self, obj):
-        if obj.file:
-            request = self.context.get('request')
-            return request.build_absolute_uri(obj.file.url) if request else obj.file.url
-        return None
+        return get_signed_file_url(obj.file)
 
 
 class LearningSessionSerializer(serializers.ModelSerializer):
@@ -654,7 +678,4 @@ class LearningSessionSerializer(serializers.ModelSerializer):
         return [{"id": l.id, "title": l.title} for l in obj.lessons.all()]
 
     def get_attachment_url(self, obj):
-        if obj.attachment:
-            request = self.context.get('request')
-            return request.build_absolute_uri(obj.attachment.url) if request else obj.attachment.url
-        return None
+        return get_signed_file_url(obj.attachment)
