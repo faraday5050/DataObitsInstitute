@@ -377,6 +377,8 @@ from .serializers import (
 
 class AssessmentViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
+    parser_classes = (parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser)
+
 
     def get_queryset(self):
         queryset = ModuleAssessment.objects.all()
@@ -936,6 +938,8 @@ class ProjectViewSet(viewsets.ModelViewSet):
     queryset = Project.objects.all()
     serializer_class = ProjectSerializer
     permission_classes = [permissions.IsAuthenticated]
+    parser_classes = (parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser)
+
 
 
 class CapstoneSubmissionViewSet(viewsets.ModelViewSet):
