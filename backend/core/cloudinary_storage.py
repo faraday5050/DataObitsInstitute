@@ -1,6 +1,13 @@
 from cloudinary_storage.storage import MediaCloudinaryStorage
+import cloudinary.uploader
+
 
 class AutoTypeMediaCloudinaryStorage(MediaCloudinaryStorage):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.resource_type = 'auto'
+    def _upload(self, name, content, resource_type='auto'):
+        return cloudinary.uploader.upload(
+            content,
+            public_id=name,
+            resource_type='auto',  # Let Cloudinary detect image / video / raw
+            overwrite=True,
+            invalidate=True,
+        )
