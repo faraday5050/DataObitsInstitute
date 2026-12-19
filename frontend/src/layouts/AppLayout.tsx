@@ -101,6 +101,7 @@ export default function AppLayout() {
     if (hasPerm('courses.manage')) {
       adminItems.push({ name: "Course Builder", path: "/app/faraday-secure-domain/courses", icon: <Layers size={20} /> });
       adminItems.push({ name: "Projects", path: "/app/faraday-secure-domain/projects", icon: <FileText size={20} /> });
+      adminItems.push({ name: "Resources", path: "/app/faraday-secure-domain/resources", icon: <FolderOpen size={20} /> });
     }
     navGroups.push({ title: "Admin Area", items: adminItems });
   }
