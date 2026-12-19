@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.utils import timezone
+from cloudinary_storage.storage import RawMediaCloudinaryStorage
 
 # ---------------------------------------------------------
 # 1. USERS & ROLES
@@ -22,7 +23,7 @@ class User(AbstractUser):
     full_name = models.CharField(max_length=200, blank=True)
     phone = models.CharField(max_length=30, blank=True)
     location = models.CharField(max_length=120, blank=True)
-    theme = models.CharField(max_length=10, default="light")  # Reserved for dark mode
+    theme = models.CharField(max_length=10, default="light")
     email = models.EmailField(unique=True)
     is_verified = models.BooleanField(default=False)
     verification_token = models.CharField(max_length=100, blank=True)
@@ -43,17 +44,18 @@ class Course(models.Model):
     title = models.CharField(max_length=200)
     slug = models.SlugField(unique=True)
     description = models.TextField(blank=True)
-    image = models.ImageField(upload_to="course_covers/", null=True, blank=True) # <--- ADD THIS
+    image = models.ImageField(upload_to="course_covers/", null=True, blank=True)
     is_published = models.BooleanField(default=False)
     order = models.PositiveIntegerField(default=0)
-    # NEW: Pricing Field
     price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, help_text="Price in NGN")
 
-     # NEW CAPSTONE FIELDS
     capstone_title = models.CharField(max_length=200, blank=True, default="Final Capstone Project")
     capstone_description = models.TextField(blank=True, help_text="Instructions for the student")
-    capstone_starter_file = models.FileField(upload_to="capstone_starters/", null=True, blank=True, help_text="Optional dataset or starter file")
-    
+    capstone_starter_file = models.FileField(
+        upload_to="capstone_starters/", null=True, blank=True,
+        help_text="Optional dataset or starter file",
+        storage=RawMediaCloudinaryStorage()
+    )
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -84,12 +86,8 @@ class Module(models.Model):
 class Lesson(models.Model):
     module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name="lessons")
     title = models.CharField(max_length=200)
-    resources = models.JSONField(default=list, blank=True) # <-- This is the field we added
-
-    
-    # Flexible block system (Text, Video, SQL Lab)
+    resources = models.JSONField(default=list, blank=True)
     content_blocks = models.JSONField(default=list, blank=True, help_text="List of content blocks")
-    
     order = models.PositiveIntegerField(default=0)
     is_published = models.BooleanField(default=False)
     
@@ -119,7 +117,7 @@ class LessonResource(models.Model):
     description = models.TextField(blank=True, help_text="Explain what this file is for")
     category = models.CharField(max_length=20, choices=Categories.choices, default=Categories.OTHER)
     
-    file = models.FileField(upload_to="lesson_resources/", null=True, blank=True)
+    file = models.FileField(upload_to="lesson_resources/", null=True, blank=True, storage=RawMediaCloudinaryStorage())
     url = models.URLField(blank=True, null=True, help_text="For external links")
     
     display_order = models.PositiveIntegerField(default=0)
@@ -140,8 +138,6 @@ class Enrollment(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="enrollments")
     enrolled_at = models.DateTimeField(auto_now_add=True)
     is_approved = models.BooleanField(default=False)
-    
-    # NEW: Payment Fields
     is_paid = models.BooleanField(default=False)
     payment_reference = models.CharField(max_length=100, blank=True, null=True)
     payment_status = models.CharField(max_length=50, default="pending")
@@ -172,7 +168,7 @@ class LessonProgress(models.Model):
 
 class ActivityEvent(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="activity_events")
-    event_type = models.CharField(max_length=50) # e.g., "lesson_completed", "login"
+    event_type = models.CharField(max_length=50)
     target_type = models.CharField(max_length=50, blank=True)
     target_id = models.PositiveIntegerField(null=True, blank=True)
     metadata = models.JSONField(null=True, blank=True)
@@ -187,15 +183,16 @@ class ActivityEvent(models.Model):
 # 4. ASSESSMENTS & GRADING (Module Level)
 # ---------------------------------------------------------
 class ModuleAssessment(models.Model):
-    # Changed from OneToOneField to ForeignKey to allow multiple assessments per module
     module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name="assessments")
     title = models.CharField(max_length=200, default="Module Assessment")
     passing_score = models.PositiveIntegerField(default=70)
     time_limit_minutes = models.PositiveIntegerField(default=30)
-    attachment = models.FileField(upload_to="assessment_files/", null=True, blank=True, help_text="Starter file or dataset for students")
-
+    attachment = models.FileField(
+        upload_to="assessment_files/", null=True, blank=True,
+        help_text="Starter file or dataset for students",
+        storage=RawMediaCloudinaryStorage()
+    )
     
-    # NEW FIELD: Distinguish between auto-graded quizzes and manual assignments
     assessment_type = models.CharField(
         max_length=20, 
         choices=[('quiz', 'Auto-Graded Quiz'), ('practical', 'Practical File Upload')],
@@ -292,7 +289,7 @@ class Certificate(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
     issued_at = models.DateTimeField(auto_now_add=True)
     certificate_id = models.CharField(max_length=50, unique=True)
-    file = models.FileField(upload_to="certificates/", null=True, blank=True)  # <-- ADD THIS
+    file = models.FileField(upload_to="certificates/", null=True, blank=True)
 
     class Meta:
         db_table = "certificates"
@@ -301,7 +298,7 @@ class Project(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="projects")
     title = models.CharField(max_length=200)
     description = models.TextField(help_text="Instructions for the student")
-    starter_file = models.FileField(upload_to="project_starters/", null=True, blank=True)
+    starter_file = models.FileField(upload_to="project_starters/", null=True, blank=True, storage=RawMediaCloudinaryStorage())
     due_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -328,12 +325,11 @@ class CapstoneSubmission(models.Model):
 
     class Meta:
         db_table = "capstone_submissions"
-        # Ensure a student only has ONE active submission per project
         unique_together = ("student", "project")
 
 class SubmissionFile(models.Model):
     submission = models.ForeignKey(CapstoneSubmission, on_delete=models.CASCADE, related_name="files")
-    file = models.FileField(upload_to="capstone_submissions/")
+    file = models.FileField(upload_to="capstone_submissions/", storage=RawMediaCloudinaryStorage())
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -351,7 +347,7 @@ class Resource(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     category = models.CharField(max_length=20, choices=Categories.choices, default=Categories.OTHER)
-    file = models.FileField(upload_to="resources/", help_text="Upload PDF, CSV, Excel, etc.")
+    file = models.FileField(upload_to="resources/", help_text="Upload PDF, CSV, Excel, etc.", storage=RawMediaCloudinaryStorage())
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -370,7 +366,7 @@ class AssignmentSubmission(models.Model):
     student = models.ForeignKey(User, on_delete=models.CASCADE, related_name="assignment_submissions")
     assessment = models.ForeignKey(ModuleAssessment, on_delete=models.CASCADE, related_name="submissions")
     
-    file = models.FileField(upload_to="student_submissions/", null=True, blank=True)
+    file = models.FileField(upload_to="student_submissions/", null=True, blank=True, storage=RawMediaCloudinaryStorage())
     
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     score = models.PositiveIntegerField(null=True, blank=True, help_text="Score out of 100")
@@ -381,7 +377,6 @@ class AssignmentSubmission(models.Model):
 
     class Meta:
         db_table = "assignment_submissions"
-        # NO unique_together here. A student can submit for multiple assessments.
 
 # ---------------------------------------------------------
 # 6. LEARNING SESSIONS (1-on-1 Mentorship)
@@ -413,13 +408,12 @@ class LearningSession(models.Model):
     preferred_datetime = models.DateTimeField()
     alternative_datetime = models.DateTimeField(null=True, blank=True)
     
-    # Scheduling logic
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     proposed_datetime = models.DateTimeField(null=True, blank=True, help_text="Admin's proposed alternative")
     admin_notes = models.TextField(blank=True)
     meeting_link = models.URLField(blank=True, help_text="Google Meet Link")
     
-    attachment = models.FileField(upload_to="session_attachments/", null=True, blank=True)
+    attachment = models.FileField(upload_to="session_attachments/", null=True, blank=True, storage=RawMediaCloudinaryStorage())
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -436,7 +430,7 @@ class SessionMessage(models.Model):
     session = models.ForeignKey(LearningSession, on_delete=models.CASCADE, related_name="messages")
     sender = models.ForeignKey(User, on_delete=models.CASCADE)
     content = models.TextField()
-    file = models.FileField(upload_to="session_messages/", null=True, blank=True)
+    file = models.FileField(upload_to="session_messages/", null=True, blank=True, storage=RawMediaCloudinaryStorage())
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
