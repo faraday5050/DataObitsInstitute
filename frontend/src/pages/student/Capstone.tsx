@@ -4,8 +4,15 @@ import api from "../../lib/api";
 import { Upload, CheckCircle, FileText, Lock, Download, Loader2, ArrowLeft } from "lucide-react";
 import { marked } from "marked";
 
+const getFileExt = (url: string) => {
+  if (!url) return "";
+  const clean = url.split("?")[0];
+  const parts = clean.split(".");
+  return parts.length > 1 ? "." + parts[parts.length - 1].toLowerCase() : "";
+};
+
 export default function Capstone() {
-  const { projectId } = useParams(); // <-- Now uses projectId
+  const { projectId } = useParams();
   const navigate = useNavigate();
   
   const [project, setProject] = useState<any>(null);
@@ -53,30 +60,19 @@ export default function Capstone() {
     }
   };
 
-  // --- SKELETON LOADING STATE ---
   if (loading) {
     return (
       <div className="max-w-4xl mx-auto pb-12">
-        {/* Back Button Skeleton */}
         <div className="h-5 bg-gray-200 rounded w-32 mb-6 animate-pulse"></div>
-
-        {/* Main Card Skeleton */}
         <div className="card border-t-4 border-gray-200 p-6 md:p-8 animate-pulse">
-          {/* Title Skeleton */}
           <div className="h-8 bg-gray-200 rounded w-3/4 mb-4"></div>
-          
-          {/* Description Paragraphs Skeleton */}
           <div className="space-y-3 mb-6">
             <div className="h-4 bg-gray-200 rounded w-full"></div>
             <div className="h-4 bg-gray-200 rounded w-11/12"></div>
             <div className="h-4 bg-gray-200 rounded w-4/5"></div>
             <div className="h-4 bg-gray-200 rounded w-2/3 mt-4"></div>
           </div>
-
-          {/* Download Starter File Button Skeleton */}
           <div className="h-10 bg-gray-200 rounded-lg w-48 mb-8"></div>
-
-          {/* Upload Area Skeleton */}
           <div className="border-2 border-dashed border-gray-200 rounded-lg p-8 text-center mt-4">
             <div className="w-10 h-10 bg-gray-200 rounded-full mx-auto mb-3"></div>
             <div className="h-5 bg-gray-200 rounded w-48 mx-auto mb-2"></div>
@@ -107,7 +103,7 @@ export default function Capstone() {
           <button 
             onClick={() => forceDownload(
               project.starter_file.startsWith('http') ? project.starter_file : `http://127.0.0.1:8000${project.starter_file}`, 
-              "starter-file"
+              `starter-file${getFileExt(project.starter_file)}`
             )}
             className="btn-secondary mb-8 inline-flex items-center gap-2"
           >
@@ -140,7 +136,7 @@ export default function Capstone() {
                     <span className="text-sm text-brand-navy">File {i + 1}</span>
                   </div>
                   <button 
-                    onClick={() => forceDownload(f.file_url, `submission_${i+1}`)}
+                    onClick={() => forceDownload(f.file_url, `submission_${i+1}${getFileExt(f.file_url)}`)}
                     className="text-brand-blue hover:underline text-xs font-bold flex items-center gap-1"
                   >
                     <Download size={12}/> Download
