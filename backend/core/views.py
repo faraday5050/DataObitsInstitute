@@ -123,17 +123,6 @@ def complete_lesson(request, lesson_id):
         target_id=lesson.id
     )
 
-    try:
-        create_notification(
-            user=request.user,
-            notification_type="lesson_completed",
-            title="Lesson completed",
-            message=f"You finished '{lesson.title}' in {lesson.module.course.title}.",
-            target_url=f"/app/courses/{lesson.module.course.slug}",
-        )
-    except Exception as e:
-        print(f"NOTIFICATION ERROR (complete_lesson): {e}")
-
     return Response({"message": "Lesson completed and logged."})
 
 # --- Messaging ---
