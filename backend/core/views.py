@@ -116,12 +116,16 @@ def complete_lesson(request, lesson_id):
     progress.status = LessonProgress.Status.COMPLETED
     progress.save()
 
-    ActivityEvent.objects.create(
-        user=request.user,
-        event_type=f"Completed Lesson: {lesson.title}",
-        target_type="lesson",
-        target_id=lesson.id
-    )
+    try:
+        event_type = f"Completed Lesson: {lesson.title}"[:50]
+        ActivityEvent.objects.create(
+            user=request.user,
+            event_type=event_type,
+            target_type="lesson",
+            target_id=lesson.id
+        )
+    except Exception as e:
+        print(f"ACTIVITY EVENT ERROR (complete_lesson): {e}")
 
     return Response({"message": "Lesson completed and logged."})
 
