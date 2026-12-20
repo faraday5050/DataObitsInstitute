@@ -56,7 +56,7 @@ export default function ForgotPassword() {
             <h1 className="text-2xl font-bold text-brand-navy mb-2">Check your email</h1>
             <p className="text-sm text-brand-muted">
               If <strong>{email}</strong> is registered, a reset link has been sent.
-              Check your inbox (or the Django console in dev mode).
+              Check your inbox.
             </p>
           </>
         )}
