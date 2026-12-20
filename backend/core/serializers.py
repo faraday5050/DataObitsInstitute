@@ -17,8 +17,8 @@ def get_signed_file_url(file_field):
     """
     Returns a signed Cloudinary URL for files.
     Bypasses the 'upload' delivery restriction that blocks raw files
-    (xlsx, csv, sql, docx) on free accounts.
-    Images/PDFs use resource_type='image' and sign_url=True so they work too.
+    (xlsx, csv, sql, docx, pdf) on free accounts.
+    Images use resource_type='image'; everything else uses 'raw'.
     """
     if not file_field:
         return None
@@ -27,7 +27,7 @@ def get_signed_file_url(file_field):
     ext = name.lower().split('.')[-1] if '.' in name else ''
     image_exts = {
         'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp',
-        'tiff', 'ico', 'avif', 'heic', 'pdf'
+        'tiff', 'ico', 'avif', 'heic'
     }
     resource_type = 'image' if ext in image_exts else 'raw'
 
@@ -78,7 +78,13 @@ class StudentAssessmentSerializer(serializers.ModelSerializer):
     def validate_attachment(self, value):
         if value:
             import os
-            allowed_extensions = ['.pdf', '.csv', '.xlsx', '.xls', '.pbix', '.py', '.ipynb', '.sql', '.txt']
+            allowed_extensions = [
+                '.pdf', '.doc', '.docx', '.txt',
+                '.xls', '.xlsx', '.csv',
+                '.sql', '.py', '.ipynb', '.pbix',
+                '.png', '.jpg', '.jpeg',
+                '.ppt', '.pptx'
+            ]
             ext = os.path.splitext(value.name)[1].lower()
             if ext not in allowed_extensions:
                 raise serializers.ValidationError(
@@ -113,7 +119,13 @@ class AdminAssessmentSerializer(serializers.ModelSerializer):
     def validate_attachment(self, value):
         if value:
             import os
-            allowed_extensions = ['.pdf', '.csv', '.xlsx', '.xls', '.pbix', '.py', '.ipynb', '.sql', '.txt']
+            allowed_extensions = [
+                '.pdf', '.doc', '.docx', '.txt',
+                '.xls', '.xlsx', '.csv',
+                '.sql', '.py', '.ipynb', '.pbix',
+                '.png', '.jpg', '.jpeg',
+                '.ppt', '.pptx'
+            ]
             ext = os.path.splitext(value.name)[1].lower()
             if ext not in allowed_extensions:
                 raise serializers.ValidationError(
@@ -630,7 +642,13 @@ class AssignmentSubmissionSerializer(serializers.ModelSerializer):
         return get_signed_file_url(obj.file)
 
     def validate_file(self, value):
-        allowed_extensions = ['.pdf', '.csv', '.xlsx', '.xls', '.pbix', '.py', '.ipynb', '.sql', '.txt']
+        allowed_extensions = [
+            '.pdf', '.doc', '.docx', '.txt',
+            '.xls', '.xlsx', '.csv',
+            '.sql', '.py', '.ipynb', '.pbix',
+            '.png', '.jpg', '.jpeg',
+            '.ppt', '.pptx'
+        ]
         import os
         ext = os.path.splitext(value.name)[1].lower()
         
