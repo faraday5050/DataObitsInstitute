@@ -6,6 +6,13 @@ import {
   Upload, FileText, Loader2, Download, Users 
 } from "lucide-react";
 
+const getFileExt = (url: string) => {
+  if (!url) return "";
+  const clean = url.split("?")[0];
+  const parts = clean.split(".");
+  return parts.length > 1 ? "." + parts[parts.length - 1].toLowerCase() : "";
+};
+
 export default function AssessmentView() {
   const { assessmentId } = useParams(); 
   const navigate = useNavigate();
@@ -194,7 +201,7 @@ export default function AssessmentView() {
                     </div>
                   </div>
                   <button 
-                    onClick={() => forceDownload(sub.file_url, `${sub.student_name}_${assessment.title}.zip`)}
+                    onClick={() => forceDownload(sub.file_url, `${sub.student_name}_${assessment.title}${getFileExt(sub.file_url)}`)}
                     className="btn-secondary py-2 px-4 text-xs flex items-center gap-2"
                   >
                     <Download size={14} /> Download Submission
@@ -252,7 +259,7 @@ export default function AssessmentView() {
                 <FileText className="text-brand-blue" size={20} />
                 {/* Force Download Button for Student */}
                 <button 
-                  onClick={() => forceDownload(submission.file_url, "my-submission")}
+                  onClick={() => forceDownload(submission.file_url, `my-submission${getFileExt(submission.file_url)}`)}
                   className="text-sm font-medium hover:underline text-brand-blue flex items-center gap-1"
                 >
                   <Download size={14} /> Download Submitted File
@@ -274,11 +281,10 @@ export default function AssessmentView() {
               <div className="border-2 border-dashed border-brand-border rounded-xl p-10 text-center hover:bg-gray-50 transition-colors">
                 <Upload size={40} className="mx-auto text-brand-blue mb-4" />
                 <p className="text-sm font-bold text-brand-navy mb-2">Select your assignment file</p>
-                <p className="text-xs text-brand-muted mb-4">Upload your .xlsx, .pbix, .py, or .sql file.</p>
+                <p className="text-xs text-brand-muted mb-4">Upload your document, spreadsheet, code file, image, or presentation.</p>
                 <input 
                   type="file" 
-                  // Add this accept line to restrict the file picker UI
-                  accept=".pdf,.csv,.xlsx,.xls,.pbix,.py,.ipynb,.sql,.txt"
+                  accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,.csv,.sql,.py,.ipynb,.pbix,.png,.jpg,.jpeg,.ppt,.pptx"
                   className="block w-full max-w-xs mx-auto text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-pale file:text-brand-blue hover:file:bg-blue-100"
                   onChange={e => setFile(e.target.files ? e.target.files[0] : null)}
                   required
