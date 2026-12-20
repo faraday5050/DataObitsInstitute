@@ -5,6 +5,13 @@ import {
   MessageSquare, X, Save, Loader2, ChevronDown, Award, Star
 } from "lucide-react";
 
+const getFileExt = (url: string) => {
+  if (!url) return "";
+  const clean = url.split("?")[0];
+  const parts = clean.split(".");
+  return parts.length > 1 ? "." + parts[parts.length - 1].toLowerCase() : "";
+};
+
 export default function AdminCapstones() {
   const [submissions, setSubmissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,7 +94,6 @@ export default function AdminCapstones() {
     }
   };
 
-  // Group submissions by Course Title
   const groupedSubmissions = submissions.reduce((acc: any, sub: any) => {
     const courseTitle = sub.course_title || "Unknown Course";
     if (!acc[courseTitle]) acc[courseTitle] = [];
@@ -151,7 +157,7 @@ export default function AdminCapstones() {
                             {sub.files?.map((f: any, i: number) => (
                               <button
                                 key={f.id}
-                                onClick={() => forceDownload(f.file_url, `file_${i}`)}
+                                onClick={() => forceDownload(f.file_url, `file_${i+1}${getFileExt(f.file_url)}`)}
                                 className="btn-secondary py-1.5 px-2 text-xs"
                                 title={`Download File ${i+1}`}
                               >
@@ -182,7 +188,6 @@ export default function AdminCapstones() {
         )}
       </div>
 
-      {/* GRADING MODAL */}
       {activeSub && (
         <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
