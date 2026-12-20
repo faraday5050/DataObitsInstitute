@@ -5,6 +5,13 @@ import {
   MessageSquare, X, Save, Loader2, ChevronDown, BookOpen 
 } from "lucide-react";
 
+const getFileExt = (url: string) => {
+  if (!url) return "";
+  const clean = url.split("?")[0];
+  const parts = clean.split(".");
+  return parts.length > 1 ? "." + parts[parts.length - 1].toLowerCase() : "";
+};
+
 export default function AdminSubmissions() {
   const [submissions, setSubmissions] = useState<any[]>([]);
   const [courses, setCourses] = useState<any[]>([]);
@@ -142,7 +149,7 @@ export default function AdminSubmissions() {
                         <td className="p-4 text-right">
                           <div className="flex justify-end gap-2">
                             <button
-                              onClick={() => forceDownload(sub.file_url, `${sub.student_name}_${sub.assessment_title}`)}
+                              onClick={() => forceDownload(sub.file_url, `${sub.student_name}_${sub.assessment_title}${getFileExt(sub.file_url)}`)}
                               className="btn-secondary py-1.5 px-3 text-xs flex items-center gap-1"
                             >
                               <Download size={14}/> File
