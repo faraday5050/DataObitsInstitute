@@ -244,14 +244,14 @@ export default function Auth() {
     </div>
   );
 
-  // ================= CURVED NON-RECTANGLE NAVY SHAPE =================
-  // Preserves the bent/curved profile and extends the form-facing edge
-  // to reach exactly the center divider (x=600 on left / x=0 on right).
+  // ================= EXTENDED NON-RECTANGLE NAVY SHAPE =================
+  // Preserves the previous bent/trapezoid profile; only stretches the breadth
+  // so the form-facing edge reaches exactly the center divider (600 / 0).
   const NavyShape = ({ side }: { side: "left" | "right" }) => {
     const leftPath =
-      "M0,0 L520,0 C560,120 600,260 600,350 C600,450 560,580 520,700 L0,700 Z";
+      "M0,0 L600,0 C620,140 590,280 570,380 C550,490 590,600 570,700 L0,700 Z";
     const rightPath =
-      "M600,0 L80,0 C40,120 0,260 0,350 C0,450 40,580 80,700 L600,700 Z";
+      "M600,0 L0,0 C-20,140 10,280 30,380 C50,490 10,600 30,700 L600,700 Z";
 
     return (
       <svg
@@ -273,8 +273,8 @@ export default function Auth() {
         <path
           d={
             side === "left"
-              ? "M520,0 C560,120 600,260 600,350 C600,450 560,580 520,700"
-              : "M80,0 C40,120 0,260 0,350 C0,450 40,580 80,700"
+              ? "M600,0 C620,140 590,280 570,380 C550,490 590,600 570,700"
+              : "M0,0 C-20,140 10,280 30,380 C50,490 10,600 30,700"
           }
           fill="none"
           stroke="#22D3EE"
@@ -468,7 +468,7 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* CURVED SLIDING NAVY PANEL (left side) */}
+            {/* EXTENDED CURVED SLIDING NAVY PANEL (left side) */}
             <div
               className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
               ${isSignUp ? 'translate-x-0' : '-translate-x-full'}`}
@@ -554,7 +554,7 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* CURVED SLIDING NAVY PANEL (right side, mirrored) */}
+            {/* EXTENDED CURVED SLIDING NAVY PANEL (right side, mirrored) */}
             <div
               className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
               ${isSignUp ? 'translate-x-full' : 'translate-x-0'}`}
