@@ -108,3 +108,50 @@
   background-color: #3048F5;
   color: #ffffff;
 }
+
+/* =========================================================
+   AUTH CARD ROTATING ELECTRIC-BLUE NEON PERIMETER
+   ========================================================= */
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes perimeterSpin {
+  to {
+    --angle: 360deg;
+  }
+}
+
+.auth-perimeter-wrap {
+  position: relative;
+  border-radius: 1.5rem;
+}
+
+.auth-perimeter-glow {
+  position: absolute;
+  inset: -3px;
+  border-radius: 1.75rem;
+  padding: 3px;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0deg,
+    rgba(34, 211, 238, 0.12) 50deg,
+    #22d3ee 110deg,
+    #3048f5 170deg,
+    #60a5fa 230deg,
+    rgba(48, 72, 245, 0.15) 290deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: perimeterSpin 4s linear infinite;
+  filter:
+    drop-shadow(0 0 10px rgba(34, 211, 238, 0.7))
+    drop-shadow(0 0 26px rgba(48, 72, 245, 0.55));
+  pointer-events: none;
+  z-index: 5;
+}
