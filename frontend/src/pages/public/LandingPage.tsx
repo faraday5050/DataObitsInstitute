@@ -3,13 +3,12 @@ import {
   GraduationCap, ArrowRight, Star, Users, BookOpen,
   CheckCircle, Loader2, Lock, X, ShieldCheck, Quote,
   Target, Zap, Briefcase, Award, TrendingUp, Code2,
-  Database, PlayCircle, ChevronDown, Menu, Rocket,
-  BarChart3, Cpu, Layers
+  Database, PlayCircle, Menu, Rocket, BarChart3, Cpu, Layers
 } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import api from "../../lib/api";
 
-/* ================= REVEAL (IntersectionObserver) ================= */
+/* ===================== REVEAL (IntersectionObserver) ===================== */
 const Reveal = ({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) => {
   const [isVisible, setIsVisible] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -41,107 +40,78 @@ const Reveal = ({ children, delay = 0, className = "" }: { children: React.React
   );
 };
 
-/* ================= 3D LAPTOP ILLUSTRATION ================= */
-const HeroLaptop = () => (
-  <div className="relative w-full max-w-[420px] mx-auto drop-shadow-[0_30px_60px_rgba(0,0,0,0.7)]">
-    <svg viewBox="0 0 400 260" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-auto">
-      <defs>
-        <linearGradient id="heroLid" x1="40" y1="10" x2="360" y2="190" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#E2E8F0" />
-          <stop offset="35%" stopColor="#94A3B8" />
-          <stop offset="70%" stopColor="#64748B" />
-          <stop offset="100%" stopColor="#334155" />
-        </linearGradient>
-        <linearGradient id="heroBase" x1="20" y1="200" x2="380" y2="250" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#94A3B8" />
-          <stop offset="45%" stopColor="#E2E8F0" />
-          <stop offset="100%" stopColor="#475569" />
-        </linearGradient>
-        <linearGradient id="heroScreen" x1="60" y1="30" x2="330" y2="180" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#07122B" />
-          <stop offset="55%" stopColor="#0E204D" />
-          <stop offset="100%" stopColor="#1B3575" />
-        </linearGradient>
-        <linearGradient id="heroBar" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#22D3EE" />
-          <stop offset="100%" stopColor="#3048F5" />
-        </linearGradient>
-        <linearGradient id="heroLine" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#22D3EE" />
-          <stop offset="100%" stopColor="#60A5FA" />
-        </linearGradient>
-        <filter id="heroGlow" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="7" result="blur" />
-          <feComposite in="SourceGraphic" in2="blur" operator="over" />
-        </filter>
-      </defs>
+/* ===================== DIRECTIONAL SPRING CARD ===================== */
+/* Lightweight spring-based directional entrance, no external dependency */
+type Dir = "top-left" | "right" | "bottom-left" | "top-right";
 
-      <path d="M72 20 L320 10 L348 172 L46 188 Z" fill="url(#heroLid)" />
-      <path d="M80 29 L312 20 L336 163 L56 178 Z" fill="#0B1220" />
-      <path d="M86 35 L306 26 L327 155 L64 169 Z" fill="url(#heroScreen)" />
-      <path d="M86 35 L306 26 L327 155 L64 169 Z" stroke="#22D3EE" strokeOpacity="0.4" strokeWidth="1.4" />
+const SpringCard = ({
+  children,
+  dir,
+  delay = 0,
+  className = "",
+}: {
+  children: React.ReactNode;
+  dir: Dir;
+  delay?: number;
+  className?: string;
+}) => {
+  const [state, setState] = useState<"idle" | "spring" | "settled">("idle");
+  const ref = useRef<HTMLDivElement>(null);
 
-      <circle cx="98" cy="48" r="2.6" fill="#22D3EE" />
-      <circle cx="108" cy="48" r="2.6" fill="#3048F5" />
-      <circle cx="118" cy="48" r="2.6" fill="#64748B" />
-      <rect x="162" y="43" width="76" height="5" rx="2.5" fill="#1E3A8A" opacity="0.8" />
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) { setState("settled"); return; }
 
-      <rect x="92" y="60" width="58" height="25" rx="4" fill="#122B66" stroke="#3048F5" strokeOpacity="0.5" />
-      <rect x="156" y="59" width="58" height="25" rx="4" fill="#122B66" stroke="#22D3EE" strokeOpacity="0.45" />
-      <rect x="220" y="57" width="58" height="25" rx="4" fill="#122B66" stroke="#60A5FA" strokeOpacity="0.4" />
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => setState("spring"), delay);
+          setTimeout(() => setState("settled"), delay + 1000);
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.15 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [delay]);
 
-      <g transform="translate(88, 118) skewY(-4)">
-        <rect x="0" y="22" width="10" height="20" rx="2" fill="url(#heroBar)" />
-        <rect x="15" y="12" width="10" height="30" rx="2" fill="url(#heroBar)" />
-        <rect x="30" y="2" width="10" height="40" rx="2" fill="url(#heroBar)" />
-        <rect x="45" y="-8" width="10" height="50" rx="2" fill="#22D3EE" />
-        <rect x="60" y="-18" width="10" height="60" rx="2" fill="#60A5FA" />
-      </g>
+  const start: Record<Dir, string> = {
+    "top-left": "translate(-90vw, -70vh) rotate(-14deg)",
+    "right": "translate(90vw, 15vh) rotate(11deg)",
+    "bottom-left": "translate(-80vw, 70vh) rotate(9deg)",
+    "top-right": "translate(80vw, -65vh) rotate(-12deg)",
+  };
 
-      <polyline
-        points="160,135 180,122 198,127 218,104 238,109 262,78"
-        fill="none" stroke="url(#heroLine)" strokeWidth="3"
-        strokeLinecap="round" strokeLinejoin="round" filter="url(#heroGlow)"
-      />
-      <circle cx="262" cy="78" r="3.5" fill="#22D3EE" />
-      <circle cx="218" cy="104" r="2.6" fill="#60A5FA" />
+  const transform =
+    state === "idle"
+      ? start[dir]
+      : state === "spring"
+      ? "translate(0, 0) rotate(0deg)"
+      : "translate(0, 0) rotate(0deg)";
 
-      <g transform="translate(288, 122)">
-        <circle cx="0" cy="0" r="16" stroke="#1E3A8A" strokeWidth="5.5" fill="none" />
-        <circle cx="0" cy="0" r="16" stroke="#22D3EE" strokeWidth="5.5" strokeDasharray="65 38" fill="none" />
-        <circle cx="0" cy="0" r="16" stroke="#3048F5" strokeWidth="5.5" strokeDasharray="25 78" strokeDashoffset="-65" fill="none" />
-      </g>
+  const transition =
+    state === "spring"
+      ? `transform 900ms cubic-bezier(0.34, 1.56, 0.64, 1)` // overshoot + settle
+      : state === "idle"
+      ? "none"
+      : "transform 400ms ease-out";
 
-      <line x1="86" y1="152" x2="318" y2="142" stroke="#1E3A8A" strokeOpacity="0.6" strokeWidth="1" />
+  return (
+    <div
+      ref={ref}
+      style={{ transform, transition, willChange: "transform" }}
+      className={`${className}`}
+    >
+      {children}
+    </div>
+  );
+};
 
-      <path d="M34 200 L364 185 L390 220 L352 248 L30 258 L4 228 Z" fill="url(#heroBase)" />
-      <path d="M60 205 L344 192 L364 218 L70 232 Z" fill="#111827" opacity="0.82" />
-      <g stroke="#334155" strokeWidth="1" opacity="0.7">
-        <line x1="75" y1="213" x2="340" y2="200" />
-        <line x1="78" y1="221" x2="346" y2="208" />
-        <line x1="80" y1="229" x2="352" y2="216" />
-      </g>
-      <path d="M160 228 L275 222 L280 236 L163 243 Z" fill="#475569" opacity="0.7" />
-      <path d="M30 258 L352 248" stroke="#22D3EE" strokeOpacity="0.65" strokeWidth="2.5" />
-      <ellipse cx="205" cy="252" rx="165" ry="12" fill="#22D3EE" opacity="0.12" filter="url(#heroGlow)" />
-    </svg>
-  </div>
-);
-
-/* ================= FLOATING GLASS TILE ================= */
-const GlassTile = ({ icon, className = "", delay = 0 }: { icon: React.ReactNode; className?: string; delay?: number }) => (
-  <div
-    className={`absolute p-2.5 rounded-xl bg-white/10 border border-cyan-300/40 backdrop-blur-md shadow-[0_0_22px_rgba(34,211,238,0.45)] animate-float ${className}`}
-    style={{ animationDelay: `${delay}s` }}
-  >
-    {icon}
-  </div>
-);
-
-/* ================= PARTICLE FIELD ================= */
+/* ===================== PARTICLE FIELD ===================== */
 const ParticleField = () => (
   <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-    {[...Array(24)].map((_, i) => (
+    {[...Array(22)].map((_, i) => (
       <span
         key={i}
         className="absolute rounded-full bg-cyan-300/60"
@@ -152,14 +122,14 @@ const ParticleField = () => (
           top: `${(i * 53) % 100}%`,
           animation: `particleFloat ${6 + (i % 5)}s ease-in-out infinite`,
           animationDelay: `${(i % 7) * 0.4}s`,
-          opacity: 0.25 + (i % 4) * 0.12,
+          opacity: 0.22 + (i % 4) * 0.12,
         }}
       />
     ))}
   </div>
 );
 
-/* ================= TECH MARQUEE ================= */
+/* ===================== TECH MARQUEE ===================== */
 const TECH_ROWS = [
   { dir: "normal", speed: "38s", items: ["Python", "SQL", "Microsoft", "Power BI", "TensorFlow"] },
   { dir: "reverse", speed: "46s", items: ["Google", "AWS", "PyTorch", "IBM", "Meta"] },
@@ -175,30 +145,17 @@ const TechMarquee = () => (
     <div className="relative z-10 space-y-6">
       {TECH_ROWS.map((row, rIdx) => (
         <div key={rIdx} className="flex whitespace-nowrap overflow-hidden">
-          <div
-            className="flex gap-12 pr-12 shrink-0"
-            style={{ animation: `marquee-${row.dir} ${row.speed} linear infinite` }}
-          >
+          <div className="flex gap-12 pr-12 shrink-0" style={{ animation: `marquee-${row.dir} ${row.speed} linear infinite` }}>
             {[...row.items, ...row.items, ...row.items].map((item, i) => (
-              <span
-                key={`${item}-${i}`}
-                className="inline-flex items-center gap-2 text-brand-pale/80 font-bold text-sm md:text-base tracking-wide"
-              >
+              <span key={`${item}-${i}`} className="inline-flex items-center gap-2 text-brand-pale/80 font-bold text-sm md:text-base tracking-wide">
                 <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
                 {item}
               </span>
             ))}
           </div>
-          <div
-            className="flex gap-12 pr-12 shrink-0"
-            style={{ animation: `marquee-${row.dir} ${row.speed} linear infinite` }}
-            aria-hidden="true"
-          >
+          <div className="flex gap-12 pr-12 shrink-0" style={{ animation: `marquee-${row.dir} ${row.speed} linear infinite` }} aria-hidden="true">
             {[...row.items, ...row.items, ...row.items].map((item, i) => (
-              <span
-                key={`${item}-dup-${i}`}
-                className="inline-flex items-center gap-2 text-brand-pale/80 font-bold text-sm md:text-base tracking-wide"
-              >
+              <span key={`${item}-dup-${i}`} className="inline-flex items-center gap-2 text-brand-pale/80 font-bold text-sm md:text-base tracking-wide">
                 <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
                 {item}
               </span>
@@ -210,7 +167,85 @@ const TechMarquee = () => (
   </section>
 );
 
-/* ================= SCROLL-ANIMATED TIMELINE ================= */
+/* ===================== INTRO VIDEO ===================== */
+/* Replace VIDEO_URL with the real DOI introduction video when supplied. */
+const VIDEO_URL = ""; // <-- TODO: add official DOI intro video URL (mp4 or embed)
+
+const IntroVideoSection = () => {
+  const [showVideo, setShowVideo] = useState(false);
+  const hasVideo = Boolean(VIDEO_URL);
+
+  return (
+    <section id="intro-video" className="relative py-16 md:py-24 scroll-mt-24 bg-gradient-to-b from-[#EEF3FF] via-white to-[#F7F9FD] overflow-hidden">
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-0 left-1/4 w-[28rem] h-[28rem] bg-brand-blue/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 right-1/4 w-[24rem] h-[24rem] bg-cyan-400/10 rounded-full blur-3xl"></div>
+      </div>
+      <div className="relative z-10 mx-auto max-w-5xl px-4 md:px-8">
+        <Reveal>
+          <div className="text-center mb-8 md:mb-12">
+            <div className="inline-flex items-center gap-2 bg-blue-50 text-brand-blue px-3 py-1 rounded-full text-xs font-bold mb-4">
+              <PlayCircle size={14} /> Watch Introduction
+            </div>
+            <h2 className="font-display text-3xl md:text-5xl font-bold text-brand-navy mb-4">
+              Meet Data Obits Institute
+            </h2>
+            <p className="text-brand-muted max-w-2xl mx-auto">
+              A quick look at how DOI works — structured pathways, hands-on practice, assessments and capstones.
+            </p>
+          </div>
+        </Reveal>
+
+        <Reveal delay={150}>
+          <div className="relative rounded-3xl overflow-hidden border border-brand-border bg-[#071735] shadow-[0_30px_80px_rgba(7,23,53,0.35)]">
+            <div className="relative aspect-video w-full">
+              {/* Poster / ambient background */}
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(48,72,245,0.4),transparent_60%),radial-gradient(circle_at_70%_70%,rgba(34,211,238,0.3),transparent_60%),#071735]"></div>
+
+              {showVideo && hasVideo ? (
+                VIDEO_URL.includes("youtube") || VIDEO_URL.includes("vimeo") ? (
+                  <iframe
+                    src={VIDEO_URL}
+                    title="Data Obits Institute Introduction"
+                    className="absolute inset-0 w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <video src={VIDEO_URL} controls autoPlay className="absolute inset-0 w-full h-full object-cover" />
+                )
+              ) : (
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+                  <button
+                    onClick={() => hasVideo && setShowVideo(true)}
+                    aria-label="Play introduction video"
+                    className={`w-20 h-20 rounded-full flex items-center justify-center mb-4 transition-all ${
+                      hasVideo
+                        ? "bg-brand-blue hover:bg-blue-600 hover:scale-110 shadow-[0_0_40px_rgba(48,72,245,0.7)]"
+                        : "bg-white/10 border border-white/20 cursor-default"
+                    }`}
+                  >
+                    <PlayCircle size={40} className="text-white" />
+                  </button>
+                  <h3 className="text-white font-bold text-lg md:text-xl mb-1">
+                    {hasVideo ? "Play the DOI Introduction" : "DOI Introduction Video"}
+                  </h3>
+                  <p className="text-brand-pale text-xs md:text-sm max-w-md">
+                    {hasVideo
+                      ? "Click play to watch."
+                      : "The official introduction video will be available here shortly."}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+};
+
+/* ===================== SCROLL-ANIMATED TIMELINE ===================== */
 const JourneyTimeline = () => {
   const [progress, setProgress] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
@@ -239,10 +274,7 @@ const JourneyTimeline = () => {
   return (
     <div ref={ref} className="relative">
       <div className="absolute top-[28px] left-[8%] right-[8%] h-1 bg-white/10 rounded-full hidden md:block">
-        <div
-          className="h-full bg-gradient-to-r from-cyan-400 to-brand-blue rounded-full transition-all duration-300"
-          style={{ width: `${progress * 100}%` }}
-        />
+        <div className="h-full bg-gradient-to-r from-cyan-400 to-brand-blue rounded-full transition-all duration-300" style={{ width: `${progress * 100}%` }} />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-5 gap-6 md:gap-4 relative z-10">
         {stages.map((s, i) => (
@@ -264,7 +296,7 @@ const JourneyTimeline = () => {
   );
 };
 
-/* ================= MAIN ================= */
+/* ===================== MAIN ===================== */
 export default function LandingPage() {
   const navigate = useNavigate();
   const [topCourses, setTopCourses] = useState<any[]>([]);
@@ -302,10 +334,9 @@ export default function LandingPage() {
     if (course.image) {
       if (course.image.startsWith("http")) return course.image;
       const hostname = window.location.hostname;
-      const backendHost =
-        hostname === "localhost" || hostname === "127.0.0.1"
-          ? "http://127.0.0.1:8000"
-          : `http://${hostname}:8000`;
+      const backendHost = hostname === "localhost" || hostname === "127.0.0.1"
+        ? "http://127.0.0.1:8000"
+        : `http://${hostname}:8000`;
       return `${backendHost}${course.image.startsWith("/") ? "" : "/"}${course.image}`;
     }
     return fallbackImages[index % fallbackImages.length];
@@ -321,12 +352,9 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[#F7F9FD] font-sans overflow-x-hidden">
       {/* ============ AUTH UNLOCK MODAL ============ */}
       {selectedCourse && (
-        <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative animate-in zoom-in-95 duration-200">
-            <button
-              onClick={() => setSelectedCourse(null)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors"
-            >
+        <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onClick={() => setSelectedCourse(null)} className="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors">
               <X size={20} />
             </button>
             <div className="w-16 h-16 bg-blue-50 text-brand-blue rounded-full flex items-center justify-center mx-auto mb-4">
@@ -345,13 +373,11 @@ export default function LandingPage() {
       )}
 
       {/* ============ STICKY NAV ============ */}
-      <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? "h-14 md:h-16 bg-[#071735]/90 backdrop-blur-xl border-b border-cyan-400/30 shadow-[0_4px_30px_rgba(34,211,238,0.15)]"
-            : "h-16 md:h-20 bg-transparent"
-        }`}
-      >
+      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? "h-14 md:h-16 bg-[#071735]/90 backdrop-blur-xl border-b border-cyan-400/30 shadow-[0_4px_30px_rgba(34,211,238,0.15)]"
+          : "h-16 md:h-20 bg-transparent"
+      }`}>
         <div className="max-w-7xl mx-auto h-full px-4 md:px-8 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 text-lg md:text-xl font-bold text-white">
             <img src="/logo.png" alt="Data Obits Institute" className="w-8 h-8 object-contain drop-shadow-[0_0_10px_rgba(34,211,238,0.5)]" />
@@ -366,24 +392,15 @@ export default function LandingPage() {
           </div>
 
           <div className="hidden md:flex items-center gap-3">
-            <Link to="/login" className="px-4 py-2 text-sm font-medium text-white border border-white/25 rounded-lg hover:bg-white/10 transition-colors">
-              Login
-            </Link>
-            <Link to="/register" className="px-4 py-2 text-sm font-bold text-white bg-brand-blue rounded-lg hover:bg-blue-600 transition-colors shadow-[0_0_18px_rgba(48,72,245,0.5)]">
-              Register
-            </Link>
+            <Link to="/login" className="px-4 py-2 text-sm font-medium text-white border border-white/25 rounded-lg hover:bg-white/10 transition-colors">Login</Link>
+            <Link to="/register" className="px-4 py-2 text-sm font-bold text-white bg-brand-blue rounded-lg hover:bg-blue-600 transition-colors shadow-[0_0_18px_rgba(48,72,245,0.5)]">Register</Link>
           </div>
 
-          <button
-            className="md:hidden text-white p-2"
-            onClick={() => setMobileMenu(v => !v)}
-            aria-label="Toggle menu"
-          >
+          <button className="md:hidden text-white p-2" onClick={() => setMobileMenu(v => !v)} aria-label="Toggle menu">
             {mobileMenu ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
 
-        {/* Mobile menu */}
         {mobileMenu && (
           <div className="md:hidden bg-[#071735]/95 backdrop-blur-xl border-b border-cyan-400/20 px-4 pb-4">
             <div className="flex flex-col gap-3 py-3 text-sm font-medium text-white">
@@ -391,6 +408,7 @@ export default function LandingPage() {
               <a href="#courses" onClick={() => setMobileMenu(false)} className="py-2">Courses</a>
               <a href="#how-it-works" onClick={() => setMobileMenu(false)} className="py-2">How It Works</a>
               <a href="#about" onClick={() => setMobileMenu(false)} className="py-2">Why Us</a>
+              <a href="#intro-video" onClick={() => setMobileMenu(false)} className="py-2">Watch Introduction</a>
             </div>
             <div className="flex gap-3 pt-2">
               <Link to="/login" className="flex-1 text-center py-2.5 text-sm font-medium text-white border border-white/25 rounded-lg">Login</Link>
@@ -410,102 +428,135 @@ export default function LandingPage() {
         </div>
 
         <div className="relative z-20 mx-auto max-w-7xl w-full px-4 md:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center py-12 md:py-20">
-          <div className="max-w-xl animate-[slideUp_0.9s_ease-out]">
+          <div className="max-w-xl">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur border border-cyan-300/30 px-3 md:px-4 py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-widest text-cyan-300 mb-5 shadow-[0_0_18px_rgba(34,211,238,0.25)]">
               <GraduationCap size={14} /> Learn • Practice • Achieve
             </div>
-            <h1 className="text-4xl md:text-6xl font-extrabold leading-[1.05] mb-5 animate-[slideUp_1s_ease-out]">
+            <h1 className="text-4xl md:text-6xl font-extrabold leading-[1.05] mb-5">
               <span className="text-white block">Build Skills.</span>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-brand-blue block">
-                Unlock Opportunities.
-              </span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-brand-blue block">Unlock Opportunities.</span>
             </h1>
-            <p className="text-brand-pale text-sm md:text-lg leading-relaxed mb-8 animate-[slideUp_1.1s_ease-out]">
+            <p className="text-brand-pale text-sm md:text-lg leading-relaxed mb-8">
               Your hub for Data Analytics, Data Science and Machine Learning.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 mb-10 animate-[slideUp_1.2s_ease-out]">
-              <Link
-                to="/register"
-                className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white bg-brand-blue rounded-xl shadow-[0_0_25px_rgba(48,72,245,0.5)] hover:bg-blue-600 hover:scale-105 transition-all"
-              >
+            <div className="flex flex-col sm:flex-row gap-3 mb-10">
+              <Link to="/register" className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white bg-brand-blue rounded-xl shadow-[0_0_25px_rgba(48,72,245,0.5)] hover:bg-blue-600 hover:scale-105 transition-all">
                 Explore Courses <ArrowRight size={18} className="ml-2" />
               </Link>
-              <a
-                href="#how-it-works"
-                className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white border border-white/25 rounded-xl hover:bg-white/10 transition-all"
-              >
+              <a href="#intro-video" className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white border border-white/25 rounded-xl hover:bg-white/10 transition-all">
                 <PlayCircle size={18} className="mr-2" /> Watch Introduction
               </a>
             </div>
           </div>
 
-          <div className="relative h-[320px] md:h-[420px] flex items-center justify-center">
-            {/* Orbital rings */}
+          {/* Supplied DOI hero illustration */}
+          <div className="relative h-[320px] md:h-[440px] flex items-center justify-center">
             <div className="absolute w-[110%] h-[75%] rounded-[50%] border-2 border-cyan-400/40 rotate-[-12deg] shadow-[0_0_30px_rgba(34,211,238,0.4)] z-0"></div>
             <div className="absolute w-[95%] h-[60%] rounded-[50%] border border-brand-blue/50 rotate-[18deg] z-0"></div>
 
-            {/* Floating glass tiles */}
-            <GlassTile icon={<Database size={16} className="text-cyan-300" />} className="top-2 left-2 md:left-6" />
-            <GlassTile icon={<TrendingUp size={16} className="text-blue-300" />} className="top-6 right-2 md:right-6" delay={1.2} />
-            <GlassTile icon={<BarChart3 size={16} className="text-cyan-300" />} className="bottom-8 left-4 md:left-10" delay={2} />
-
-            <div className="relative z-20 w-full">
-              <HeroLaptop />
+            <div className="relative z-20 w-full flex items-center justify-center animate-[heroFloat_6s_ease-in-out_infinite]">
+              <img
+                src="/images/doi-hero-dashboard.png"
+                alt="Data Obits Institute student dashboard on a laptop"
+                className="w-full max-w-[520px] h-auto object-contain drop-shadow-[0_30px_60px_rgba(0,0,0,0.65)]"
+              />
             </div>
           </div>
         </div>
       </section>
 
+      {/* ============ SOFT TRANSITION BAND ============ */}
+      <div className="relative h-24 -mt-1 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#071735] via-[#0B1B3A] to-[#EEF3FF]"></div>
+        <div className="absolute inset-0">
+          <div className="absolute top-0 left-1/3 w-96 h-40 bg-brand-blue/30 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 right-1/3 w-96 h-40 bg-cyan-400/25 rounded-full blur-3xl"></div>
+        </div>
+      </div>
+
       {/* ============ TECH MARQUEE ============ */}
       <TechMarquee />
 
-      {/* ============ WHY DOI ============ */}
-      <section className="mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 bg-[#F7F9FD] relative z-20">
+      {/* ============ WHY DOI — REDESIGNED + DIRECTIONAL SPRING CARDS ============ */}
+      <section className="relative mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-10 left-10 w-80 h-80 bg-brand-blue/10 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-10 right-10 w-96 h-96 bg-cyan-400/10 rounded-full blur-3xl"></div>
+        </div>
+
         <Reveal>
-          <div className="text-center mb-12 md:mb-16">
+          <div className="relative z-10 text-center mb-12 md:mb-16">
             <div className="inline-flex items-center gap-2 bg-blue-50 text-brand-blue px-3 py-1 rounded-full text-xs font-bold mb-4">
               <ShieldCheck size={14} /> Why Learn With Data Obits Institute?
             </div>
-            <h2 className="font-display text-3xl md:text-5xl font-bold text-brand-navy mb-4">
-              The Data Obits Standard
-            </h2>
+            <h2 className="font-display text-3xl md:text-5xl font-bold text-brand-navy mb-4">The Data Obits Standard</h2>
             <p className="text-brand-muted max-w-2xl mx-auto">
               We don't just hand you videos. We engineer competence through structure, rigour and real projects.
             </p>
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {[
-            { icon: <BookOpen size={24} />, title: "Expert-Led Courses", desc: "Sequential, industry-aligned pathways taught by practitioners." },
-            { icon: <Code2 size={24} />, title: "Hands-On Practice", desc: "Interactive SQL labs, assessments and practical exercises." },
-            { icon: <Award size={24} />, title: "Certifications", desc: "Verified certificates earned only after proving competence." },
-            { icon: <Rocket size={24} />, title: "Real-World Projects", desc: "Build a portfolio of capstones you can defend in interviews." },
+            {
+              dir: "top-left" as Dir,
+              icon: <BookOpen size={24} />,
+              title: "Expert-Led Courses",
+              desc: "Sequential, industry-aligned pathways taught by practitioners.",
+              glow: "from-blue-500/20 via-transparent to-cyan-400/10",
+              accent: "text-blue-600",
+            },
+            {
+              dir: "right" as Dir,
+              icon: <Code2 size={24} />,
+              title: "Hands-On Practice",
+              desc: "Interactive labs and practical exercises that build real muscle memory.",
+              glow: "from-cyan-400/20 via-transparent to-blue-500/10",
+              accent: "text-cyan-600",
+            },
+            {
+              dir: "bottom-left" as Dir,
+              icon: <Award size={24} />,
+              title: "Certifications",
+              desc: "Verified certificates earned only after you prove real competence.",
+              glow: "from-indigo-500/20 via-transparent to-cyan-400/10",
+              accent: "text-indigo-600",
+            },
+            {
+              dir: "top-right" as Dir,
+              icon: <Rocket size={24} />,
+              title: "Real-World Projects",
+              desc: "Build a portfolio of capstones you can defend in any interview.",
+              glow: "from-purple-500/20 via-transparent to-blue-500/10",
+              accent: "text-purple-600",
+            },
           ].map((f, i) => (
-            <Reveal key={f.title} delay={i * 120}>
-              <div className="group bg-white border border-brand-border rounded-2xl p-6 h-full hover:-translate-y-1 hover:shadow-[0_10px_40px_rgba(48,72,245,0.15)] hover:border-brand-blue/40 transition-all duration-300">
-                <div className="w-12 h-12 rounded-xl bg-brand-pale text-brand-blue flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  {f.icon}
+            <SpringCard key={f.title} dir={f.dir} delay={i * 140}>
+              <div className={`group relative bg-white rounded-2xl p-6 h-full border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_18px_50px_rgba(48,72,245,0.18)] hover:-translate-y-1 transition-all duration-300 overflow-hidden`}>
+                <div className={`absolute inset-0 bg-gradient-to-br ${f.glow} opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none`}></div>
+                <div className="relative z-10">
+                  <div className={`w-12 h-12 rounded-xl bg-brand-pale ${f.accent} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                    {f.icon}
+                  </div>
+                  <h3 className="font-bold text-brand-navy mb-2">{f.title}</h3>
+                  <p className="text-sm text-brand-muted leading-relaxed">{f.desc}</p>
                 </div>
-                <h3 className="font-bold text-brand-navy mb-2">{f.title}</h3>
-                <p className="text-sm text-brand-muted leading-relaxed">{f.desc}</p>
               </div>
-            </Reveal>
+            </SpringCard>
           ))}
         </div>
       </section>
 
-      {/* ============ LEARNING PATHWAYS ============ */}
+      {/* ============ INTRO VIDEO SECTION ============ */}
+      <IntroVideoSection />
+
+      {/* ============ LEARNING PATHWAYS (PRESERVED) ============ */}
       <section id="how-it-works" className="bg-white py-16 md:py-24 relative z-20">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
           <Reveal>
             <div className="text-center mb-12 md:mb-16">
-              <h2 className="font-display text-3xl md:text-5xl font-bold text-brand-navy mb-4">
-                Learning Pathways
-              </h2>
-              <p className="text-brand-muted max-w-2xl mx-auto">
-                Choose the pathway that matches your career goal.
-              </p>
+              <h2 className="font-display text-3xl md:text-5xl font-bold text-brand-navy mb-4">Learning Pathways</h2>
+              <p className="text-brand-muted max-w-2xl mx-auto">Choose the pathway that matches your career goal.</p>
             </div>
           </Reveal>
 
@@ -559,15 +610,13 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ============ LEARNING JOURNEY ============ */}
+      {/* ============ ROADMAP TO COMPETENCE (PRESERVED) ============ */}
       <section className="bg-[#071735] py-16 md:py-24 relative z-20 overflow-hidden">
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-brand-blue/15 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
         <div className="mx-auto max-w-7xl px-4 md:px-8 relative z-10">
           <Reveal>
             <div className="text-center mb-12 md:mb-16">
-              <h2 className="font-display text-3xl md:text-5xl font-bold text-white mb-4">
-                Your Roadmap to Competence
-              </h2>
+              <h2 className="font-display text-3xl md:text-5xl font-bold text-white mb-4">Your Roadmap to Competence</h2>
               <p className="text-brand-pale max-w-2xl mx-auto">
                 We don't just hand you content. We guide you through a structured, five-stage transformation.
               </p>
@@ -577,63 +626,92 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ============ PLATFORM SHOWCASE ============ */}
-      <section className="bg-white py-16 md:py-24 relative z-20">
-        <div className="mx-auto max-w-7xl px-4 md:px-8">
+      {/* ============ INSIDE THE PLATFORM — ASYMMETRIC REDESIGN, SQL LAB REMOVED ============ */}
+      <section className="relative bg-white py-16 md:py-24 overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-20 right-10 w-96 h-96 bg-cyan-400/10 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-10 left-10 w-96 h-96 bg-brand-blue/10 rounded-full blur-3xl"></div>
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 md:px-8">
           <Reveal>
             <div className="text-center mb-12 md:mb-16">
               <div className="inline-flex items-center gap-2 bg-blue-50 text-brand-blue px-3 py-1 rounded-full text-xs font-bold mb-4">
                 <Layers size={14} /> Inside the Platform
               </div>
-              <h2 className="font-display text-3xl md:text-5xl font-bold text-brand-navy mb-4">
-                Learn on a Real Data Platform
-              </h2>
+              <h2 className="font-display text-3xl md:text-5xl font-bold text-brand-navy mb-4">Learn on a Real Data Platform</h2>
               <p className="text-brand-muted max-w-2xl mx-auto">
-                Lessons, dashboards, SQL practice, assessments and projects — all in one place.
+                Lessons, dashboards, assessments and projects — all in one place.
               </p>
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { title: "Interactive Lessons", desc: "Structured content with videos, text, downloads and practice blocks.", icon: <BookOpen size={22} /> },
-              { title: "Progress Dashboards", desc: "Track completion, milestones and pathway analytics at a glance.", icon: <BarChart3 size={22} /> },
-              { title: "SQL Practice Labs", desc: "Write real queries in a practice environment inside lessons.", icon: <Code2 size={22} /> },
-              { title: "Rigorous Assessments", desc: "Pass assessments to unlock the next module. No skipping.", icon: <CheckCircle size={22} /> },
-              { title: "Capstone Projects", desc: "Submit real projects and receive grades to unlock certificates.", icon: <Briefcase size={22} /> },
-              { title: "Resource Library", desc: "Downloadable materials, references and supplementary assets.", icon: <Layers size={22} /> },
-            ].map((s, i) => (
-              <Reveal key={s.title} delay={i * 100}>
-                <div className="relative bg-gradient-to-br from-[#071735] to-[#0B1B3A] rounded-2xl p-6 border border-white/10 hover:border-cyan-400/40 hover:-translate-y-1 transition-all duration-300 group overflow-hidden">
-                  <div className="absolute -top-12 -right-12 w-32 h-32 bg-cyan-400/10 rounded-full blur-2xl group-hover:bg-cyan-400/20 transition-colors"></div>
-                  <div className="relative z-10">
-                    <div className="w-11 h-11 rounded-xl bg-cyan-400/15 border border-cyan-300/40 text-cyan-300 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                      {s.icon}
-                    </div>
-                    <h3 className="font-bold text-white mb-1.5">{s.title}</h3>
-                    <p className="text-xs text-brand-pale leading-relaxed">{s.desc}</p>
-                  </div>
+          {/* Asymmetric editorial layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Featured panel */}
+            <Reveal className="lg:col-span-6">
+              <div className="relative h-full min-h-[320px] rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#071735] via-[#0B1B3A] to-[#0F2660] p-8 flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300 shadow-[0_20px_60px_rgba(7,23,53,0.35)]">
+                <div className="absolute inset-0 opacity-40 pointer-events-none">
+                  <div className="absolute top-0 right-0 w-72 h-72 bg-cyan-400/20 rounded-full blur-3xl group-hover:bg-cyan-400/30 transition-colors"></div>
+                  <div className="absolute bottom-0 left-0 w-72 h-72 bg-brand-blue/25 rounded-full blur-3xl"></div>
                 </div>
-              </Reveal>
-            ))}
+                <div className="relative z-10">
+                  <div className="w-12 h-12 rounded-xl bg-cyan-400/15 border border-cyan-300/40 text-cyan-300 flex items-center justify-center mb-4">
+                    <BookOpen size={24} />
+                  </div>
+                  <h3 className="text-2xl font-bold text-white mb-2">Interactive Lessons</h3>
+                  <p className="text-brand-pale text-sm leading-relaxed max-w-md">
+                    Structured content with videos, text, downloads and practice blocks — sequential and distraction-free.
+                  </p>
+                </div>
+                <div className="relative z-10 mt-8 flex items-center gap-2 text-cyan-300 text-xs font-bold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Sequential unlocking
+                </div>
+              </div>
+            </Reveal>
+
+            {/* Supporting cards */}
+            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {[
+                { icon: <BarChart3 size={22} />, title: "Progress Dashboard", desc: "Track completion, milestones and pathway analytics at a glance.", from: "from-blue-500/15", to: "to-cyan-400/10", text: "text-blue-600" },
+                { icon: <CheckCircle size={22} />, title: "Rigorous Assessments", desc: "Pass assessments to unlock the next module. No skipping.", from: "from-indigo-500/15", to: "to-blue-500/10", text: "text-indigo-600" },
+                { icon: <Briefcase size={22} />, title: "Capstone Projects", desc: "Submit real projects and receive grades to unlock certificates.", from: "from-purple-500/15", to: "to-blue-500/10", text: "text-purple-600" },
+                { icon: <Layers size={22} />, title: "Resource Library", desc: "Downloadable materials, references and supplementary assets.", from: "from-cyan-500/15", to: "to-indigo-500/10", text: "text-cyan-600" },
+              ].map((s, i) => (
+                <Reveal key={s.title} delay={i * 100}>
+                  <div className={`relative h-full rounded-2xl p-6 bg-white border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_18px_50px_rgba(48,72,245,0.16)] hover:-translate-y-1 transition-all duration-300 overflow-hidden group`}>
+                    <div className={`absolute inset-0 bg-gradient-to-br ${s.from} ${s.to} opacity-70 group-hover:opacity-100 transition-opacity pointer-events-none`}></div>
+                    <div className="relative z-10">
+                      <div className={`w-11 h-11 rounded-xl bg-brand-pale ${s.text} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                        {s.icon}
+                      </div>
+                      <h3 className="font-bold text-brand-navy mb-1.5">{s.title}</h3>
+                      <p className="text-xs text-brand-muted leading-relaxed">{s.desc}</p>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ============ FEATURED COURSES ============ */}
-      <section id="courses" className="mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 bg-[#F7F9FD] relative z-20">
+      {/* ============ FEATURED PATHWAYS — MODERNISED ============ */}
+      <section id="courses" className="relative mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-brand-blue/10 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-cyan-400/10 rounded-full blur-3xl"></div>
+        </div>
+
         <Reveal>
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-12 gap-4">
-            <div>
-              <div className="text-xs font-bold text-brand-blue uppercase tracking-wider mb-2">Featured Pathways</div>
-              <h2 className="font-display text-3xl md:text-5xl font-bold text-brand-navy">Start Your Journey</h2>
-              <p className="text-brand-muted mt-2 max-w-xl">
-                Explore our most recently added industry-aligned courses. Click any course to begin.
-              </p>
+          <div className="relative z-10 text-center mb-10 md:mb-14">
+            <div className="inline-flex items-center gap-2 bg-blue-50 text-brand-blue px-3 py-1 rounded-full text-xs font-bold mb-3">
+              Featured Pathways
             </div>
-            <Link to="/login" className="text-brand-blue font-semibold flex items-center gap-1 text-sm hover:underline whitespace-nowrap">
-              View All Courses <ArrowRight size={16} />
-            </Link>
+            <h2 className="font-display text-3xl md:text-5xl font-bold text-brand-navy">Start Your Journey</h2>
+            <p className="text-brand-muted mt-3 max-w-xl mx-auto">
+              Explore our most recently added industry-aligned courses. Click any course to begin.
+            </p>
           </div>
         </Reveal>
 
@@ -642,12 +720,12 @@ export default function LandingPage() {
             <Loader2 className="animate-spin text-brand-blue" size={32} />
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+          <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
             {topCourses.map((course, idx) => (
               <Reveal key={course.id} delay={idx * 150}>
                 <div
                   onClick={() => handleCourseClick(course)}
-                  className="card group cursor-pointer hover:-translate-y-2 transition-all duration-300 border border-brand-border shadow-sm hover:shadow-xl bg-white p-0 flex flex-col overflow-hidden h-full"
+                  className="card group cursor-pointer hover:-translate-y-2 transition-all duration-300 border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_20px_55px_rgba(48,72,245,0.18)] bg-white p-0 flex flex-col overflow-hidden h-full"
                 >
                   <div className="h-48 relative overflow-hidden bg-gray-200">
                     <img
@@ -679,17 +757,28 @@ export default function LandingPage() {
             )}
           </div>
         )}
+
+        {/* Centered View All Courses card-style button */}
+        <div className="relative z-10 flex justify-center mt-10 md:mt-14">
+          <Link
+            to="/login"
+            className="group inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.08)] hover:border-brand-blue/50 hover:shadow-[0_16px_45px_rgba(48,72,245,0.2)] hover:-translate-y-0.5 transition-all"
+          >
+            <span className="text-sm font-bold text-brand-navy group-hover:text-brand-blue transition-colors">View All Courses</span>
+            <span className="w-8 h-8 rounded-full bg-brand-pale text-brand-blue flex items-center justify-center group-hover:translate-x-1 transition-transform">
+              <ArrowRight size={16} />
+            </span>
+          </Link>
+        </div>
       </section>
 
-      {/* ============ ABOUT / WHY US ============ */}
+      {/* ============ ABOUT / WHY US (PRESERVED) ============ */}
       <section id="about" className="bg-[#071735] py-16 md:py-24 relative z-20 overflow-hidden">
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-brand-blue/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
         <div className="mx-auto max-w-7xl px-4 md:px-8 relative z-10">
           <Reveal>
             <div className="text-center mb-12 md:mb-16">
-              <h2 className="font-display text-3xl md:text-5xl font-bold text-white mb-4">
-                Why Choose Data Obits Institute?
-              </h2>
+              <h2 className="font-display text-3xl md:text-5xl font-bold text-white mb-4">Why Choose Data Obits Institute?</h2>
               <p className="text-brand-pale max-w-2xl mx-auto">
                 We are not just another video library. We are an ecosystem designed to force competence.
               </p>
@@ -716,16 +805,12 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ============ TESTIMONIALS ============ */}
+      {/* ============ TESTIMONIALS (PRESERVED) ============ */}
       <section className="mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 bg-white relative z-20">
         <Reveal>
           <div className="text-center mb-12 md:mb-16">
-            <h2 className="font-display text-3xl md:text-5xl font-bold text-brand-navy mb-4">
-              What Our Students Say
-            </h2>
-            <p className="text-brand-muted max-w-2xl mx-auto">
-              Don't just take our word for it. Here is what the Data Obits community is saying.
-            </p>
+            <h2 className="font-display text-3xl md:text-5xl font-bold text-brand-navy mb-4">What Our Students Say</h2>
+            <p className="text-brand-muted max-w-2xl mx-auto">Don't just take our word for it. Here is what the Data Obits community is saying.</p>
           </div>
         </Reveal>
 
@@ -743,11 +828,7 @@ export default function LandingPage() {
                 </div>
                 <p className="text-sm text-brand-text leading-relaxed mb-6 italic">"{testimonial.text}"</p>
                 <div className="flex items-center gap-3 mt-auto">
-                  <img
-                    src={`https://api.dicebear.com/7.x/notionists/svg?seed=${testimonial.seed}&backgroundColor=${testimonial.bg}`}
-                    alt={testimonial.name}
-                    className="w-10 h-10 rounded-full border-2 border-white shadow-sm"
-                  />
+                  <img src={`https://api.dicebear.com/7.x/notionists/svg?seed=${testimonial.seed}&backgroundColor=${testimonial.bg}`} alt={testimonial.name} className="w-10 h-10 rounded-full border-2 border-white shadow-sm" />
                   <div>
                     <p className="text-sm font-bold text-brand-navy">{testimonial.name}</p>
                     <p className="text-xs text-brand-muted">{testimonial.role}</p>
@@ -770,10 +851,7 @@ export default function LandingPage() {
             Your future in data starts here.
           </h2>
           <div className="flex justify-center mb-8">
-            <Link
-              to="/register"
-              className="btn-primary py-3 px-8 text-base md:text-lg shadow-lg shadow-brand-blue/30 inline-flex items-center gap-2 rounded-xl bg-brand-blue hover:bg-blue-600 hover:scale-105 transition-all"
-            >
+            <Link to="/register" className="btn-primary py-3 px-8 text-base md:text-lg shadow-lg shadow-brand-blue/30 inline-flex items-center gap-2 rounded-xl bg-brand-blue hover:bg-blue-600 hover:scale-105 transition-all">
               Start Learning <ArrowRight size={20} />
             </Link>
           </div>
@@ -785,7 +863,7 @@ export default function LandingPage() {
         </Reveal>
       </section>
 
-      {/* ============ FOOTER ============ */}
+      {/* ============ FOOTER (PRESERVED) ============ */}
       <footer className="bg-brand-deepNavy pt-16 pb-8 relative z-20 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 md:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
@@ -798,13 +876,7 @@ export default function LandingPage() {
                 Turning beginners into job-ready data professionals through industry-aligned pathways, capstones, and real-world projects.
               </p>
               <div className="flex gap-3">
-                <a
-                  href="https://www.facebook.com/share/1GEar4er9o/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white hover:bg-brand-blue transition-colors"
-                  title="Facebook"
-                >
+                <a href="https://www.facebook.com/share/1GEar4er9o/" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white hover:bg-brand-blue transition-colors" title="Facebook">
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" /></svg>
                 </a>
                 <span className="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center text-white/40 cursor-not-allowed" title="Instagram — coming soon" aria-disabled="true">
@@ -866,10 +938,6 @@ export default function LandingPage() {
 
       {/* ============ GLOBAL KEYFRAMES ============ */}
       <style>{`
-        @keyframes slideUp {
-          from { opacity: 0; transform: translateY(24px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
         @keyframes marquee-normal {
           from { transform: translateX(0); }
           to { transform: translateX(-100%); }
@@ -881,6 +949,10 @@ export default function LandingPage() {
         @keyframes particleFloat {
           0%, 100% { transform: translateY(0) scale(1); opacity: 0.4; }
           50% { transform: translateY(-40px) scale(1.3); opacity: 0.9; }
+        }
+        @keyframes heroFloat {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-10px); }
         }
         @media (prefers-reduced-motion: reduce) {
           *, *::before, *::after {
