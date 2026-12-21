@@ -158,6 +158,7 @@ export default function Auth() {
       <div className="glow-orb glow-orb-2"></div>
       <div className="glow-orb glow-orb-3"></div>
 
+      {/* TOP: Logo + Bold name + eyebrow */}
       <div className="relative z-10">
         <div className="flex items-center justify-center gap-2 mb-2">
           <img src="/logo.png" alt="Data Obits Institute" className="w-8 h-8 object-contain drop-shadow-[0_0_10px_rgba(34,211,238,0.55)]" />
@@ -171,6 +172,7 @@ export default function Auth() {
         </p>
       </div>
 
+      {/* MAIN */}
       <div className="relative z-10 my-2">
         <div className="max-w-[280px]">
           <h2 className="text-2xl xl:text-3xl font-extrabold leading-[1.12] tracking-tight mb-2">
@@ -220,6 +222,7 @@ export default function Auth() {
         </div>
       </div>
 
+      {/* COMMUNITY BANNER */}
       <div className="relative z-10 rounded-2xl bg-gradient-to-r from-brand-blue/30 via-brand-blue/20 to-cyan-400/15 border border-cyan-300/30 backdrop-blur-md p-3 flex items-center justify-between gap-3 shadow-[0_0_25px_rgba(48,72,245,0.2)]">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-full bg-cyan-400/20 border border-cyan-300/50 flex items-center justify-center text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.45)] shrink-0">
@@ -241,38 +244,43 @@ export default function Auth() {
     </div>
   );
 
-  // ================= FULL-CARD CURVE (top of navy → bottom-center of white) =================
-  // Drawn across the WHOLE card (viewBox 1200x700 = two equal halves).
-  // Curve starts at the top of the navy side (x=600) and sweeps down
-  // to under the center of the white form panel's bottom (x=900).
-  const FullCardCurve = ({ side }: { side: "left" | "right" }) => {
-    // side="left"  -> navy occupies LEFT half, curve ends under RIGHT half's bottom-center (x=900)
-    // side="right" -> mirrored: navy occupies RIGHT half, curve ends under LEFT half's bottom-center (x=300)
-    const path =
-      side === "left"
-        ? "M0,0 L600,0 C640,180 780,300 840,420 C880,500 900,600 900,700 L0,700 Z"
-        : "M1200,0 L600,0 C560,180 420,300 360,420 C320,500 300,600 300,700 L1200,700 Z";
-
-    const edge =
-      side === "left"
-        ? "M600,0 C640,180 780,300 840,420 C880,500 900,600 900,700"
-        : "M600,0 C560,180 420,300 360,420 C320,500 300,600 300,700";
+  // ================= NAVY SHAPE: EXTENDED EXACTLY TO CENTER DIVIDER =================
+  // Form-facing curved edge now reaches x=600 (left panel) / x=0 (right panel) exactly at the divider,
+  // while keeping the curved/bent trapezoid profile.
+  const NavyShape = ({ side }: { side: "left" | "right" }) => {
+    const leftPath =
+      "M0,0 L600,0 C620,140 600,280 600,380 C600,490 620,600 600,700 L0,700 Z";
+    const rightPath =
+      "M600,0 L0,0 C-20,140 0,280 0,380 C0,490 -20,600 0,700 L600,700 Z";
 
     return (
       <svg
         className="absolute inset-0 w-full h-full pointer-events-none"
-        viewBox="0 0 1200 700"
+        viewBox="0 0 600 700"
         preserveAspectRatio="none"
       >
         <defs>
-          <linearGradient id={`fullNavyGrad-${side}`} x1="0" y1="0" x2="1200" y2="700" gradientUnits="userSpaceOnUse">
+          <linearGradient id={`navyGrad-${side}`} x1="0" y1="0" x2="600" y2="700" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#020612" />
             <stop offset="45%" stopColor="#071431" />
             <stop offset="100%" stopColor="#0F2660" />
           </linearGradient>
         </defs>
-        <path d={path} fill={`url(#fullNavyGrad-${side})`} />
-        <path d={edge} fill="none" stroke="#22D3EE" strokeOpacity="0.35" strokeWidth="2" />
+        <path
+          d={side === "left" ? leftPath : rightPath}
+          fill={`url(#navyGrad-${side})`}
+        />
+        <path
+          d={
+            side === "left"
+              ? "M600,0 C620,140 600,280 600,380 C600,490 620,600 600,700"
+              : "M0,0 C-20,140 0,280 0,380 C0,490 -20,600 0,700"
+          }
+          fill="none"
+          stroke="#22D3EE"
+          strokeOpacity="0.35"
+          strokeWidth="2"
+        />
       </svg>
     );
   };
@@ -287,16 +295,18 @@ export default function Auth() {
     >
       <defs>
         <radialGradient id="nodeGlowCyan" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.45" />
+          <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.55" />
           <stop offset="100%" stopColor="#22D3EE" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="nodeGlowBlue" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#3048F5" stopOpacity="0.4" />
+          <stop offset="0%" stopColor="#3048F5" stopOpacity="0.5" />
           <stop offset="100%" stopColor="#3048F5" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      <g opacity="0.55">
+      {/* Top-right cluster */}
+      <g opacity="0.6">
+        {/* connecting lines */}
         <g stroke="#60A5FA" strokeOpacity="0.18" strokeWidth="1">
           <line x1="470" y1="80" x2="520" y2="120" />
           <line x1="520" y1="120" x2="560" y2="70" />
@@ -306,16 +316,19 @@ export default function Auth() {
           <line x1="560" y1="70" x2="580" y2="140" />
           <line x1="580" y1="140" x2="540" y2="180" />
         </g>
+        {/* nodes */}
         <circle cx="470" cy="80" r="2.2" fill="#22D3EE" />
         <circle cx="520" cy="120" r="2.8" fill="#60A5FA" />
         <circle cx="560" cy="70" r="1.8" fill="#93C5FD" />
         <circle cx="540" cy="180" r="2" fill="#22D3EE" />
         <circle cx="420" cy="110" r="1.6" fill="#60A5FA" />
         <circle cx="580" cy="140" r="1.5" fill="#93C5FD" />
+        {/* glowing accent node */}
         <circle cx="520" cy="120" r="14" fill="url(#nodeGlowCyan)" />
       </g>
 
-      <g opacity="0.55">
+      {/* Bottom-left cluster */}
+      <g opacity="0.6">
         <g stroke="#3048F5" strokeOpacity="0.15" strokeWidth="1">
           <line x1="40" y1="560" x2="90" y2="600" />
           <line x1="90" y1="600" x2="140" y2="560" />
@@ -333,14 +346,16 @@ export default function Auth() {
         <circle cx="90" cy="600" r="14" fill="url(#nodeGlowBlue)" />
       </g>
 
-      <g opacity="0.38">
+      {/* Mid-right faint pair */}
+      <g opacity="0.4">
         <line x1="530" y1="380" x2="570" y2="410" stroke="#60A5FA" strokeOpacity="0.2" strokeWidth="1" />
         <circle cx="530" cy="380" r="1.8" fill="#22D3EE" />
         <circle cx="570" cy="410" r="1.4" fill="#93C5FD" />
         <circle cx="530" cy="380" r="10" fill="url(#nodeGlowCyan)" />
       </g>
 
-      <g opacity="0.38">
+      {/* Mid-left faint pair */}
+      <g opacity="0.4">
         <line x1="40" y1="300" x2="80" y2="340" stroke="#3048F5" strokeOpacity="0.18" strokeWidth="1" />
         <circle cx="40" cy="300" r="1.6" fill="#60A5FA" />
         <circle cx="80" cy="340" r="1.8" fill="#22D3EE" />
@@ -349,7 +364,7 @@ export default function Auth() {
     </svg>
   );
 
-  // ================= ICE-LEVEL GRID + ICE SHARDS BACKGROUND =================
+  // ================= ICE-LEVEL GRID + ICE SHARDS BACKGROUND (OUTER PAGE) =================
   const IcePatternBackground = () => (
     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
       <div className="absolute inset-0 bg-gradient-to-br from-[#EAF4FF] via-[#DCEEFF] to-[#EEF6FF]" />
@@ -389,6 +404,7 @@ export default function Auth() {
           </filter>
         </defs>
 
+        {/* ICE GRID */}
         <g stroke="url(#iceGridStroke)" strokeWidth="1.2" fill="none">
           <line x1="0" y1="440" x2="1440" y2="440" opacity="0.35" />
           <line x1="0" y1="500" x2="1440" y2="500" opacity="0.45" />
@@ -407,12 +423,14 @@ export default function Auth() {
           <line x1="1200" y1="440" x2="1520" y2="900" />
         </g>
 
+        {/* Frost haze */}
         <ellipse cx="260" cy="760" rx="220" ry="60" fill="#E0F7FF" opacity="0.55" filter="url(#iceSoftGlow)" />
         <ellipse cx="1150" cy="720" rx="260" ry="70" fill="#CFFAFE" opacity="0.5" filter="url(#iceSoftGlow)" />
         <ellipse cx="760" cy="840" rx="300" ry="70" fill="#DBEAFE" opacity="0.55" filter="url(#iceSoftGlow)" />
         <ellipse cx="130" cy="210" rx="160" ry="46" fill="#E0F7FF" opacity="0.45" filter="url(#iceSoftGlow)" />
         <ellipse cx="1320" cy="240" rx="170" ry="48" fill="#CFFAFE" opacity="0.4" filter="url(#iceSoftGlow)" />
 
+        {/* Ice shards */}
         <g filter="url(#iceBlur)">
           <path d="M90 690 L170 640 L230 700 L160 760 Z" fill="url(#iceA)" />
           <path d="M170 640 L230 700 L210 672 Z" fill="#FFFFFF" opacity="0.7" />
@@ -449,6 +467,7 @@ export default function Auth() {
     <div className="min-h-screen flex items-center justify-center p-3 sm:p-4 lg:p-0 font-sans relative overflow-hidden">
       <IcePatternBackground />
 
+      {/* MOBILE TABS */}
       <div className="lg:hidden fixed top-0 left-0 right-0 bg-white/85 backdrop-blur-md border-b border-brand-border z-40 flex shadow-sm">
         <button
           onClick={() => togglePanel(false)}
@@ -532,13 +551,14 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* left navy panel content (still inside left half for layout) */}
+            {/* EXTENDED NON-RECTANGLE SLIDING NAVY PANEL (left side) */}
             <div
               className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
               ${isSignUp ? 'translate-x-0' : '-translate-x-full'}`}
             >
               <div className="relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)]"
                    style={{ transform: isSignUp ? 'rotateY(0deg)' : 'rotateY(-8deg)' }}>
+                <NavyShape side="left" />
                 <NavyPanelContent />
               </div>
             </div>
@@ -618,26 +638,17 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* right navy panel content */}
+            {/* EXTENDED NON-RECTANGLE SLIDING NAVY PANEL (right side, mirrored) */}
             <div
               className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
               ${isSignUp ? 'translate-x-full' : 'translate-x-0'}`}
             >
               <div className="relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)]"
                    style={{ transform: isSignUp ? 'rotateY(8deg)' : 'rotateY(0deg)' }}>
+                <NavyShape side="right" />
                 <NavyPanelContent />
               </div>
             </div>
-          </div>
-
-          {/* ===== FULL-CARD CURVE OVERLAY (spans both halves) ===== */}
-          {/* Shown on login state? No — the navy panel itself is hidden on login. */}
-          {/* On register state, the left navy panel slides in; the curve overlay draws the full bent shape. */}
-          <div
-            className={`hidden lg:block absolute inset-0 z-30 pointer-events-none transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)]
-            ${isSignUp ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-full'}`}
-          >
-            <FullCardCurve side="left" />
           </div>
 
         </div>
