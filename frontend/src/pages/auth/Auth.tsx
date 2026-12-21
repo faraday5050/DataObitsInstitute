@@ -244,14 +244,14 @@ export default function Auth() {
     </div>
   );
 
-  // ================= EXPANDED NON-RECTANGLE NAVY SHAPE =================
-  // Widened so the curved form-facing edge stays well clear of the content
-  // (content stays inside the navy panel on both Login and Register states).
+  // ================= NAVY SHAPE: EXTENDED EXACTLY TO CENTER DIVIDER =================
+  // Form-facing curved edge now reaches x=600 (left panel) / x=0 (right panel) exactly at the divider,
+  // while keeping the curved/bent trapezoid profile.
   const NavyShape = ({ side }: { side: "left" | "right" }) => {
     const leftPath =
-      "M0,0 L590,0 C620,140 590,280 570,380 C550,490 590,600 570,700 L0,700 Z";
+      "M0,0 L600,0 C620,140 600,280 600,380 C600,490 620,600 600,700 L0,700 Z";
     const rightPath =
-      "M600,0 L10,0 C-20,140 10,280 30,380 C50,490 10,600 30,700 L600,700 Z";
+      "M600,0 L0,0 C-20,140 0,280 0,380 C0,490 -20,600 0,700 L600,700 Z";
 
     return (
       <svg
@@ -273,8 +273,8 @@ export default function Auth() {
         <path
           d={
             side === "left"
-              ? "M590,0 C620,140 590,280 570,380 C550,490 590,600 570,700"
-              : "M10,0 C-20,140 10,280 30,380 C50,490 10,600 30,700"
+              ? "M600,0 C620,140 600,280 600,380 C600,490 620,600 600,700"
+              : "M0,0 C-20,140 0,280 0,380 C0,490 -20,600 0,700"
           }
           fill="none"
           stroke="#22D3EE"
@@ -285,16 +285,91 @@ export default function Auth() {
     );
   };
 
-  // ================= ICE-LEVEL GRID + ICE SHARDS BACKGROUND =================
+  // ================= OPTION D: CONSTELLATION / DATA NODES (FORM PANEL BG) =================
+  const ConstellationBackground = () => (
+    <svg
+      className="absolute inset-0 w-full h-full pointer-events-none z-0"
+      viewBox="0 0 600 700"
+      preserveAspectRatio="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <radialGradient id="nodeGlowCyan" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#22D3EE" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="nodeGlowBlue" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#3048F5" stopOpacity="0.5" />
+          <stop offset="100%" stopColor="#3048F5" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Top-right cluster */}
+      <g opacity="0.6">
+        {/* connecting lines */}
+        <g stroke="#60A5FA" strokeOpacity="0.18" strokeWidth="1">
+          <line x1="470" y1="80" x2="520" y2="120" />
+          <line x1="520" y1="120" x2="560" y2="70" />
+          <line x1="520" y1="120" x2="540" y2="180" />
+          <line x1="470" y1="80" x2="420" y2="110" />
+          <line x1="420" y1="110" x2="520" y2="120" />
+          <line x1="560" y1="70" x2="580" y2="140" />
+          <line x1="580" y1="140" x2="540" y2="180" />
+        </g>
+        {/* nodes */}
+        <circle cx="470" cy="80" r="2.2" fill="#22D3EE" />
+        <circle cx="520" cy="120" r="2.8" fill="#60A5FA" />
+        <circle cx="560" cy="70" r="1.8" fill="#93C5FD" />
+        <circle cx="540" cy="180" r="2" fill="#22D3EE" />
+        <circle cx="420" cy="110" r="1.6" fill="#60A5FA" />
+        <circle cx="580" cy="140" r="1.5" fill="#93C5FD" />
+        {/* glowing accent node */}
+        <circle cx="520" cy="120" r="14" fill="url(#nodeGlowCyan)" />
+      </g>
+
+      {/* Bottom-left cluster */}
+      <g opacity="0.6">
+        <g stroke="#3048F5" strokeOpacity="0.15" strokeWidth="1">
+          <line x1="40" y1="560" x2="90" y2="600" />
+          <line x1="90" y1="600" x2="140" y2="560" />
+          <line x1="90" y1="600" x2="70" y2="650" />
+          <line x1="40" y1="560" x2="110" y2="520" />
+          <line x1="110" y1="520" x2="90" y2="600" />
+          <line x1="140" y1="560" x2="170" y2="620" />
+        </g>
+        <circle cx="40" cy="560" r="2" fill="#60A5FA" />
+        <circle cx="90" cy="600" r="2.8" fill="#22D3EE" />
+        <circle cx="140" cy="560" r="1.8" fill="#93C5FD" />
+        <circle cx="70" cy="650" r="1.6" fill="#60A5FA" />
+        <circle cx="110" cy="520" r="1.5" fill="#93C5FD" />
+        <circle cx="170" cy="620" r="1.4" fill="#3048F5" />
+        <circle cx="90" cy="600" r="14" fill="url(#nodeGlowBlue)" />
+      </g>
+
+      {/* Mid-right faint pair */}
+      <g opacity="0.4">
+        <line x1="530" y1="380" x2="570" y2="410" stroke="#60A5FA" strokeOpacity="0.2" strokeWidth="1" />
+        <circle cx="530" cy="380" r="1.8" fill="#22D3EE" />
+        <circle cx="570" cy="410" r="1.4" fill="#93C5FD" />
+        <circle cx="530" cy="380" r="10" fill="url(#nodeGlowCyan)" />
+      </g>
+
+      {/* Mid-left faint pair */}
+      <g opacity="0.4">
+        <line x1="40" y1="300" x2="80" y2="340" stroke="#3048F5" strokeOpacity="0.18" strokeWidth="1" />
+        <circle cx="40" cy="300" r="1.6" fill="#60A5FA" />
+        <circle cx="80" cy="340" r="1.8" fill="#22D3EE" />
+        <circle cx="80" cy="340" r="10" fill="url(#nodeGlowBlue)" />
+      </g>
+    </svg>
+  );
+
+  // ================= ICE-LEVEL GRID + ICE SHARDS BACKGROUND (OUTER PAGE) =================
   const IcePatternBackground = () => (
     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-      {/* Base cool ice-mist gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-[#EAF4FF] via-[#DCEEFF] to-[#EEF6FF]" />
-
-      {/* Frosted floor sheen */}
       <div className="absolute bottom-0 left-0 right-0 h-[55%] bg-gradient-to-t from-white/80 via-cyan-50/40 to-transparent" />
 
-      {/* ICE GRID LAYER — perspective grid lines glowing on the ice floor */}
       <svg
         className="absolute inset-0 w-full h-full"
         viewBox="0 0 1440 900"
@@ -329,17 +404,14 @@ export default function Auth() {
           </filter>
         </defs>
 
-        {/* ICE GRID: perspective floor grid converging upward */}
+        {/* ICE GRID */}
         <g stroke="url(#iceGridStroke)" strokeWidth="1.2" fill="none">
-          {/* horizontal grid lines (wider near bottom, closer near horizon) */}
           <line x1="0" y1="440" x2="1440" y2="440" opacity="0.35" />
           <line x1="0" y1="500" x2="1440" y2="500" opacity="0.45" />
           <line x1="0" y1="570" x2="1440" y2="570" opacity="0.55" />
           <line x1="0" y1="650" x2="1440" y2="650" opacity="0.65" />
           <line x1="0" y1="740" x2="1440" y2="740" opacity="0.75" />
           <line x1="0" y1="830" x2="1440" y2="830" opacity="0.85" />
-
-          {/* vertical grid lines converging toward center-top (perspective) */}
           <line x1="720" y1="440" x2="720" y2="900" />
           <line x1="600" y1="440" x2="520" y2="900" />
           <line x1="840" y1="440" x2="920" y2="900" />
@@ -351,14 +423,14 @@ export default function Auth() {
           <line x1="1200" y1="440" x2="1520" y2="900" />
         </g>
 
-        {/* Frost haze patches */}
+        {/* Frost haze */}
         <ellipse cx="260" cy="760" rx="220" ry="60" fill="#E0F7FF" opacity="0.55" filter="url(#iceSoftGlow)" />
         <ellipse cx="1150" cy="720" rx="260" ry="70" fill="#CFFAFE" opacity="0.5" filter="url(#iceSoftGlow)" />
         <ellipse cx="760" cy="840" rx="300" ry="70" fill="#DBEAFE" opacity="0.55" filter="url(#iceSoftGlow)" />
         <ellipse cx="130" cy="210" rx="160" ry="46" fill="#E0F7FF" opacity="0.45" filter="url(#iceSoftGlow)" />
         <ellipse cx="1320" cy="240" rx="170" ry="48" fill="#CFFAFE" opacity="0.4" filter="url(#iceSoftGlow)" />
 
-        {/* Large ice shards */}
+        {/* Ice shards */}
         <g filter="url(#iceBlur)">
           <path d="M90 690 L170 640 L230 700 L160 760 Z" fill="url(#iceA)" />
           <path d="M170 640 L230 700 L210 672 Z" fill="#FFFFFF" opacity="0.7" />
@@ -380,7 +452,6 @@ export default function Auth() {
           <path d="M340 180 L370 158 L392 184 L362 206 Z" fill="url(#iceC)" opacity="0.8" />
         </g>
 
-        {/* Bright refraction highlights */}
         <g opacity="0.75">
           <path d="M170 640 L210 672" stroke="#FFFFFF" strokeWidth="2.5" />
           <path d="M610 580 L640 632" stroke="#FFFFFF" strokeWidth="2.5" />
@@ -396,7 +467,7 @@ export default function Auth() {
     <div className="min-h-screen flex items-center justify-center p-3 sm:p-4 lg:p-0 font-sans relative overflow-hidden">
       <IcePatternBackground />
 
-      {/* ===== MOBILE TABS (interactive switcher) ===== */}
+      {/* MOBILE TABS */}
       <div className="lg:hidden fixed top-0 left-0 right-0 bg-white/85 backdrop-blur-md border-b border-brand-border z-40 flex shadow-sm">
         <button
           onClick={() => togglePanel(false)}
@@ -420,6 +491,7 @@ export default function Auth() {
 
           {/* ================= LEFT SIDE (LOGIN) ================= */}
           <div className={`w-full lg:w-1/2 relative z-10 ${isSignUp ? 'hidden lg:block' : 'block'}`}>
+            <ConstellationBackground />
 
             <div className={`absolute inset-0 hidden lg:flex flex-col items-center justify-center p-10 transition-all duration-700 ease-in-out z-20
               ${isSignUp ? 'opacity-0 pointer-events-none -translate-x-20' : 'opacity-100 pointer-events-auto translate-x-0'}`}>
@@ -479,7 +551,7 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* EXPANDED NON-RECTANGLE SLIDING NAVY PANEL (left side) */}
+            {/* EXTENDED NON-RECTANGLE SLIDING NAVY PANEL (left side) */}
             <div
               className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
               ${isSignUp ? 'translate-x-0' : '-translate-x-full'}`}
@@ -494,6 +566,7 @@ export default function Auth() {
 
           {/* ================= RIGHT SIDE (REGISTER) ================= */}
           <div className={`w-full lg:w-1/2 relative z-10 ${!isSignUp ? 'hidden lg:block' : 'block'}`}>
+            <ConstellationBackground />
 
             <div className={`absolute inset-0 hidden lg:flex flex-col items-center justify-center p-6 transition-all duration-700 ease-in-out z-20
               ${isSignUp ? 'opacity-100 pointer-events-auto translate-x-0' : 'opacity-0 pointer-events-none translate-x-20'}`}>
@@ -565,7 +638,7 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* EXPANDED NON-RECTANGLE SLIDING NAVY PANEL (right side, mirrored) */}
+            {/* EXTENDED NON-RECTANGLE SLIDING NAVY PANEL (right side, mirrored) */}
             <div
               className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
               ${isSignUp ? 'translate-x-full' : 'translate-x-0'}`}
@@ -580,9 +653,8 @@ export default function Auth() {
 
         </div>
 
-        {/* ================= MOBILE INTERACTIVE FORMS (inside card, below header) ================= */}
+        {/* ================= MOBILE INTERACTIVE FORMS (UNTOUCHED) ================= */}
         <div className="lg:hidden relative z-20 bg-white/95 backdrop-blur-xl rounded-3xl overflow-hidden">
-          {/* Mobile navy mini-header */}
           <div className="relative bg-gradient-to-br from-[#020612] via-[#071431] to-[#0F2660] px-5 pt-5 pb-5 text-white overflow-hidden">
             <div className="absolute -top-10 -right-10 w-32 h-32 bg-brand-blue/25 rounded-full blur-2xl"></div>
             <div className="absolute -bottom-10 -left-10 w-28 h-28 bg-cyan-400/15 rounded-full blur-2xl"></div>
@@ -608,7 +680,6 @@ export default function Auth() {
           </div>
 
           <div className="p-5">
-            {/* LOGIN FORM (mobile) */}
             {!isSignUp ? (
               <div>
                 <h1 className="text-xl font-bold text-brand-navy mb-1 flex items-center gap-2">
@@ -659,7 +730,6 @@ export default function Auth() {
                 </p>
               </div>
             ) : (
-              /* REGISTER FORM (mobile) */
               <div>
                 <h1 className="text-xl font-bold text-brand-navy mb-0.5">Create Account</h1>
                 <p className="text-brand-muted text-xs mb-4">Join thousands of learners today.</p>
