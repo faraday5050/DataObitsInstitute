@@ -310,3 +310,31 @@
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
 }
+
+/* =========================================================
+   LESSON CONTENT — horizontal scroll for long tables on mobile
+   ========================================================= */
+.lesson-prose table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-collapse: collapse;
+}
+
+.lesson-prose table th,
+.lesson-prose table td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+/* Dark-mode aware border */
+.prose-invert .lesson-prose table th,
+.prose-invert .lesson-prose table td,
+.dark .lesson-prose table th,
+.dark .lesson-prose table td {
+  border-color: #334155;
+}
