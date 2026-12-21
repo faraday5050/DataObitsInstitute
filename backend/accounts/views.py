@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.db.models import Count, Q
 from django.utils import timezone
 
+from core.throttles import LoginRateThrottle, RegisterRateThrottle, PasswordResetRateThrottle
 from core.models import Enrollment, LessonProgress, ActivityEvent, AssessmentAttempt
 from core.serializers import UserAdminSerializer, EnrollmentSerializer
 from .serializers import (
