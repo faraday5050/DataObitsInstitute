@@ -304,3 +304,7 @@
     transition: none;
   }
 }
+@keyframes iconFloat {
+  0%, 100% { transform: translateY(0) translateX(0) rotate(0deg); }
+  50% { transform: translateY(-14px) translateX(6px) rotate(4deg); }
+}
