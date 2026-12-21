@@ -492,7 +492,10 @@ const IntroVideoSection = () => {
                       controlsList="nodownload noplaybackrate noremoteplayback"
                       disablePictureInPicture
                       onContextMenu={(e) => e.preventDefault()}
-                      onEnded={() => setPlaying(false)}   
+                      onEnded={() => {
+                        setPlaying(false);
+                        setShowVideo(false);
+                      }}
                       className="absolute inset-0 w-full h-full object-cover"
                     />
                     {/* Custom play/pause button — the only visible control */}
