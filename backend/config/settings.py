@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
     "corsheaders",
     "drf_spectacular",
+    "axes",
     
     # Local
     "core",
@@ -64,6 +65,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "axes.middleware.AxesMiddleware", 
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -101,6 +103,11 @@ DATABASES = {
 # 4. AUTHENTICATION & PASSWORDS
 # ==========================================
 AUTH_USER_MODEL = "core.User"
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -143,6 +150,19 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 25,
+
+     # NEW — throttling
+    "DEFAULT_THROTTLE_CLASSES": (
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ),
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "60/min",
+        "user": "180/min",
+        "login": "10/min",
+        "register": "5/min",
+        "password_reset": "5/min",
+    },
 }
 
 SIMPLE_JWT = {
@@ -245,3 +265,14 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
+# ==========================================
+# 14. AXES — LOGIN LOCKOUT
+# ==========================================
+AXES_FAILURE_LIMIT = 5                # lock after 5 failed attempts
+AXES_COOLOFF_TIME = 0.5               # 30 minutes lockout (0.5 hours)
+AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]
+AXES_LOCK_OUT_AT_FAILURE = True
+AXES_USE_USER_AGENT = False
+AXES_RESET_ON_SUCCESS = True          # successful login resets counter
+AXES_ENABLE_ADMIN = True              # visible in Django admin
