@@ -244,14 +244,14 @@ export default function Auth() {
     </div>
   );
 
-  // ================= EXTENDED NON-RECTANGLE NAVY SHAPE =================
-  // Preserves the previous bent/trapezoid profile; only stretches the breadth
-  // so the form-facing edge reaches exactly the center divider (600 / 0).
+  // ================= PURE SMOOTH CURVE NAVY SHAPE =================
+  // Single continuous Bézier curve (no corners/edges) that bows all the way
+  // to the center divider (x=600 left / x=0 right) with maximum extension.
   const NavyShape = ({ side }: { side: "left" | "right" }) => {
     const leftPath =
-      "M0,0 L600,0 C620,140 590,280 570,380 C550,490 590,600 570,700 L0,700 Z";
+      "M0,0 L600,0 C640,230 640,470 600,700 L0,700 Z";
     const rightPath =
-      "M600,0 L0,0 C-20,140 10,280 30,380 C50,490 10,600 30,700 L600,700 Z";
+      "M600,0 L0,0 C-40,230 -40,470 0,700 L600,700 Z";
 
     return (
       <svg
@@ -273,8 +273,8 @@ export default function Auth() {
         <path
           d={
             side === "left"
-              ? "M600,0 C620,140 590,280 570,380 C550,490 590,600 570,700"
-              : "M0,0 C-20,140 10,280 30,380 C50,490 10,600 30,700"
+              ? "M600,0 C640,230 640,470 600,700"
+              : "M0,0 C-40,230 -40,470 0,700"
           }
           fill="none"
           stroke="#22D3EE"
@@ -284,6 +284,82 @@ export default function Auth() {
       </svg>
     );
   };
+
+  // ================= OPTION D: CONSTELLATION / DATA NODES (FORM PANEL BG) =================
+  const ConstellationBackground = () => (
+    <svg
+      className="absolute inset-0 w-full h-full pointer-events-none z-0"
+      viewBox="0 0 600 700"
+      preserveAspectRatio="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <radialGradient id="nodeGlowCyan" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#22D3EE" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="nodeGlowBlue" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#3048F5" stopOpacity="0.4" />
+          <stop offset="100%" stopColor="#3048F5" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Top-right cluster */}
+      <g opacity="0.55">
+        <g stroke="#60A5FA" strokeOpacity="0.18" strokeWidth="1">
+          <line x1="470" y1="80" x2="520" y2="120" />
+          <line x1="520" y1="120" x2="560" y2="70" />
+          <line x1="520" y1="120" x2="540" y2="180" />
+          <line x1="470" y1="80" x2="420" y2="110" />
+          <line x1="420" y1="110" x2="520" y2="120" />
+          <line x1="560" y1="70" x2="580" y2="140" />
+          <line x1="580" y1="140" x2="540" y2="180" />
+        </g>
+        <circle cx="470" cy="80" r="2.2" fill="#22D3EE" />
+        <circle cx="520" cy="120" r="2.8" fill="#60A5FA" />
+        <circle cx="560" cy="70" r="1.8" fill="#93C5FD" />
+        <circle cx="540" cy="180" r="2" fill="#22D3EE" />
+        <circle cx="420" cy="110" r="1.6" fill="#60A5FA" />
+        <circle cx="580" cy="140" r="1.5" fill="#93C5FD" />
+        <circle cx="520" cy="120" r="14" fill="url(#nodeGlowCyan)" />
+      </g>
+
+      {/* Bottom-left cluster */}
+      <g opacity="0.55">
+        <g stroke="#3048F5" strokeOpacity="0.15" strokeWidth="1">
+          <line x1="40" y1="560" x2="90" y2="600" />
+          <line x1="90" y1="600" x2="140" y2="560" />
+          <line x1="90" y1="600" x2="70" y2="650" />
+          <line x1="40" y1="560" x2="110" y2="520" />
+          <line x1="110" y1="520" x2="90" y2="600" />
+          <line x1="140" y1="560" x2="170" y2="620" />
+        </g>
+        <circle cx="40" cy="560" r="2" fill="#60A5FA" />
+        <circle cx="90" cy="600" r="2.8" fill="#22D3EE" />
+        <circle cx="140" cy="560" r="1.8" fill="#93C5FD" />
+        <circle cx="70" cy="650" r="1.6" fill="#60A5FA" />
+        <circle cx="110" cy="520" r="1.5" fill="#93C5FD" />
+        <circle cx="170" cy="620" r="1.4" fill="#3048F5" />
+        <circle cx="90" cy="600" r="14" fill="url(#nodeGlowBlue)" />
+      </g>
+
+      {/* Mid-right faint pair */}
+      <g opacity="0.38">
+        <line x1="530" y1="380" x2="570" y2="410" stroke="#60A5FA" strokeOpacity="0.2" strokeWidth="1" />
+        <circle cx="530" cy="380" r="1.8" fill="#22D3EE" />
+        <circle cx="570" cy="410" r="1.4" fill="#93C5FD" />
+        <circle cx="530" cy="380" r="10" fill="url(#nodeGlowCyan)" />
+      </g>
+
+      {/* Mid-left faint pair */}
+      <g opacity="0.38">
+        <line x1="40" y1="300" x2="80" y2="340" stroke="#3048F5" strokeOpacity="0.18" strokeWidth="1" />
+        <circle cx="40" cy="300" r="1.6" fill="#60A5FA" />
+        <circle cx="80" cy="340" r="1.8" fill="#22D3EE" />
+        <circle cx="80" cy="340" r="10" fill="url(#nodeGlowBlue)" />
+      </g>
+    </svg>
+  );
 
   // ================= ICE-LEVEL GRID + ICE SHARDS BACKGROUND =================
   const IcePatternBackground = () => (
@@ -409,6 +485,7 @@ export default function Auth() {
 
           {/* ================= LEFT SIDE (LOGIN) ================= */}
           <div className={`w-full lg:w-1/2 relative z-10 ${isSignUp ? 'hidden lg:block' : 'block'}`}>
+            <ConstellationBackground />
 
             <div className={`absolute inset-0 hidden lg:flex flex-col items-center justify-center p-10 transition-all duration-700 ease-in-out z-20
               ${isSignUp ? 'opacity-0 pointer-events-none -translate-x-20' : 'opacity-100 pointer-events-auto translate-x-0'}`}>
@@ -468,7 +545,7 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* EXTENDED CURVED SLIDING NAVY PANEL (left side) */}
+            {/* PURE CURVE SLIDING NAVY PANEL (left side) */}
             <div
               className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
               ${isSignUp ? 'translate-x-0' : '-translate-x-full'}`}
@@ -483,6 +560,7 @@ export default function Auth() {
 
           {/* ================= RIGHT SIDE (REGISTER) ================= */}
           <div className={`w-full lg:w-1/2 relative z-10 ${!isSignUp ? 'hidden lg:block' : 'block'}`}>
+            <ConstellationBackground />
 
             <div className={`absolute inset-0 hidden lg:flex flex-col items-center justify-center p-6 transition-all duration-700 ease-in-out z-20
               ${isSignUp ? 'opacity-100 pointer-events-auto translate-x-0' : 'opacity-0 pointer-events-none translate-x-20'}`}>
@@ -554,7 +632,7 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* EXTENDED CURVED SLIDING NAVY PANEL (right side, mirrored) */}
+            {/* PURE CURVE SLIDING NAVY PANEL (right side, mirrored) */}
             <div
               className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
               ${isSignUp ? 'translate-x-full' : 'translate-x-0'}`}
