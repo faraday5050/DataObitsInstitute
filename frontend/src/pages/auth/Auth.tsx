@@ -4,7 +4,7 @@ import api from "../../lib/api";
 import {
   ArrowRight, Eye, EyeOff, GraduationCap, ArrowLeft,
   BarChart3, Code2, Trophy, Rocket, Database, TrendingUp,
-  Mail, Lock
+  Mail, Lock, Brain, Network, Cloud, Shield, Cpu
 } from "lucide-react";
 
 export default function Auth() {
@@ -64,90 +64,37 @@ export default function Auth() {
     }
   };
 
-  // ================= REALISTIC 3D LAPTOP + DASHBOARD SVG =================
-  const RealisticLaptop = () => (
-    <div className="relative z-20 w-full max-w-[240px] mx-auto drop-shadow-[0_20px_35px_rgba(0,0,0,0.65)]">
-      <svg viewBox="0 0 320 210" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-auto">
-        <defs>
-          <linearGradient id="lidMetal" x1="30" y1="10" x2="290" y2="150" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#E2E8F0" />
-            <stop offset="35%" stopColor="#94A3B8" />
-            <stop offset="70%" stopColor="#64748B" />
-            <stop offset="100%" stopColor="#334155" />
-          </linearGradient>
-          <linearGradient id="baseMetal" x1="20" y1="160" x2="300" y2="200" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#94A3B8" />
-            <stop offset="45%" stopColor="#E2E8F0" />
-            <stop offset="100%" stopColor="#475569" />
-          </linearGradient>
-          <linearGradient id="screenDark" x1="50" y1="25" x2="265" y2="145" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#07122B" />
-            <stop offset="55%" stopColor="#0E204D" />
-            <stop offset="100%" stopColor="#1B3575" />
-          </linearGradient>
-          <linearGradient id="barCyan" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#22D3EE" />
-            <stop offset="100%" stopColor="#3048F5" />
-          </linearGradient>
-          <linearGradient id="lineCyan" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#22D3EE" />
-            <stop offset="100%" stopColor="#60A5FA" />
-          </linearGradient>
-          <filter id="screenGlow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="6" result="blur" />
-            <feComposite in="SourceGraphic" in2="blur" operator="over" />
-          </filter>
-        </defs>
+  // ================= PYTHON MARK (inline SVG) =================
+  const PythonMark = ({ size = 20 }: { size?: number }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M11.9 2C8.6 2 8.7 3.4 8.7 3.4V6h6.4v1.2H6.4S2 6.5 2 10.9c0 4.4 3.8 4.3 3.8 4.3h2.3v-2.6s-.1-3.8 3.7-3.8h6.4s3.5.1 3.5-3.4C21.8 5.4 18.7 2 11.9 2ZM8.4 3.9a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z" fill="#3776AB"/>
+      <path d="M12.1 22c3.3 0 3.2-1.4 3.2-1.4V18h-6.4v-1.2h8.7S22 17.5 22 13.1c0-4.4-3.8-4.3-3.8-4.3h-2.3v2.6s.1 3.8-3.7 3.8H5.8S2.3 15.1 2.3 18.6C2.3 18.6 2.2 22 9 22h3.1Zm3.5-1.9a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" fill="#FFD343"/>
+    </svg>
+  );
 
-        <path d="M58 16 L256 8 L278 138 L36 150 Z" fill="url(#lidMetal)" />
-        <path d="M64 23 L250 16 L269 131 L44 142 Z" fill="#0B1220" />
-        <path d="M69 28 L245 21 L262 125 L50 135 Z" fill="url(#screenDark)" />
-        <path d="M69 28 L245 21 L262 125 L50 135 Z" stroke="#22D3EE" strokeOpacity="0.4" strokeWidth="1.2" />
-
-        <circle cx="78" cy="38" r="2.2" fill="#22D3EE" />
-        <circle cx="86" cy="38" r="2.2" fill="#3048F5" />
-        <circle cx="94" cy="38" r="2.2" fill="#64748B" />
-        <rect x="130" y="34" width="60" height="4" rx="2" fill="#1E3A8A" opacity="0.8" />
-
-        <rect x="72" y="48" width="46" height="20" rx="3" fill="#122B66" stroke="#3048F5" strokeOpacity="0.5" />
-        <rect x="124" y="47" width="46" height="20" rx="3" fill="#122B66" stroke="#22D3EE" strokeOpacity="0.45" />
-        <rect x="176" y="45" width="46" height="20" rx="3" fill="#122B66" stroke="#60A5FA" strokeOpacity="0.4" />
-
-        <g transform="translate(68, 92) skewY(-4)">
-          <rect x="0" y="18" width="8" height="16" rx="1.5" fill="url(#barCyan)" />
-          <rect x="12" y="10" width="8" height="24" rx="1.5" fill="url(#barCyan)" />
-          <rect x="24" y="2" width="8" height="32" rx="1.5" fill="url(#barCyan)" />
-          <rect x="36" y="-6" width="8" height="40" rx="1.5" fill="#22D3EE" />
-          <rect x="48" y="-14" width="8" height="48" rx="1.5" fill="#60A5FA" />
-        </g>
-
-        <polyline
-          points="126,106 142,96 156,100 172,82 188,86 206,62"
-          fill="none" stroke="url(#lineCyan)" strokeWidth="2.6"
-          strokeLinecap="round" strokeLinejoin="round" filter="url(#screenGlow)"
-        />
-        <circle cx="206" cy="62" r="3" fill="#22D3EE" />
-        <circle cx="172" cy="82" r="2.2" fill="#60A5FA" />
-
-        <g transform="translate(228, 96)">
-          <circle cx="0" cy="0" r="13" stroke="#1E3A8A" strokeWidth="4.5" fill="none" />
-          <circle cx="0" cy="0" r="13" stroke="#22D3EE" strokeWidth="4.5" strokeDasharray="52 30" fill="none" />
-          <circle cx="0" cy="0" r="13" stroke="#3048F5" strokeWidth="4.5" strokeDasharray="20 62" strokeDashoffset="-52" fill="none" />
-        </g>
-
-        <line x1="68" y1="122" x2="250" y2="114" stroke="#1E3A8A" strokeOpacity="0.6" strokeWidth="1" />
-
-        <path d="M28 156 L292 144 L312 172 L282 194 L24 202 L4 178 Z" fill="url(#baseMetal)" />
-        <path d="M48 160 L276 150 L290 170 L56 182 Z" fill="#111827" opacity="0.82" />
-        <g stroke="#334155" strokeWidth="1" opacity="0.7">
-          <line x1="60" y1="166" x2="274" y2="156" />
-          <line x1="62" y1="172" x2="278" y2="162" />
-          <line x1="64" y1="178" x2="282" y2="168" />
-        </g>
-        <path d="M128 178 L220 173 L224 184 L130 189 Z" fill="#475569" opacity="0.7" />
-        <path d="M24 202 L282 194" stroke="#22D3EE" strokeOpacity="0.65" strokeWidth="2" />
-        <ellipse cx="164" cy="199" rx="130" ry="9" fill="#22D3EE" opacity="0.12" filter="url(#screenGlow)" />
-      </svg>
+  // ================= FLOATING ICON (around the hero image inside navy panel) =================
+  const FloatingIcon = ({
+    children,
+    className = "",
+    delay = 0,
+    duration = 8,
+  }: {
+    children: React.ReactNode;
+    className?: string;
+    delay?: number;
+    duration?: number;
+  }) => (
+    <div
+      className={`absolute z-30 pointer-events-none ${className}`}
+      style={{
+        animation: `iconFloat ${duration}s ease-in-out infinite`,
+        animationDelay: `${delay}s`,
+      }}
+    >
+      <div className="relative p-1.5 rounded-lg bg-white/10 border border-cyan-300/40 backdrop-blur-md shadow-[0_0_16px_rgba(34,211,238,0.45)]">
+        <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-cyan-400/25 to-brand-blue/25 opacity-70"></div>
+        <div className="relative z-10">{children}</div>
+      </div>
     </div>
   );
 
@@ -205,18 +152,48 @@ export default function Auth() {
             ))}
           </div>
 
+          {/* HERO IMAGE + ORBITAL RINGS + FLOATING ICONS */}
           <div className="sm:col-span-7 relative h-40 xl:h-44 flex items-center justify-center">
+            {/* Orbital rings */}
             <div className="absolute w-[118%] h-[80px] rounded-[50%] -rotate-12 border-2 border-cyan-400/45 shadow-[0_0_25px_rgba(34,211,238,0.55),inset_0_0_18px_rgba(48,72,245,0.35)] z-10"></div>
+            <div className="absolute w-[100%] h-[60px] rounded-[50%] rotate-[18deg] border border-brand-blue/50 z-10"></div>
 
-            <div className="absolute -top-1 left-0 z-30 p-1 rounded-md bg-white/10 border border-cyan-300/45 backdrop-blur-md shadow-[0_0_16px_rgba(34,211,238,0.45)] animate-float-slow">
+            {/* Floating icons around the hero image */}
+            <FloatingIcon className="-top-1 left-0" delay={0} duration={9}>
+              <PythonMark size={13} />
+            </FloatingIcon>
+            <FloatingIcon className="top-1 right-0" delay={1.2} duration={11}>
               <Database size={12} className="text-cyan-300" />
-            </div>
-            <div className="absolute top-2 right-0 z-30 p-1 rounded-md bg-white/10 border border-brand-blue/55 backdrop-blur-md shadow-[0_0_16px_rgba(48,72,245,0.55)] animate-float" style={{ animationDelay: "1.5s" }}>
-              <TrendingUp size={12} className="text-blue-300" />
+            </FloatingIcon>
+            <FloatingIcon className="top-[40%] -left-2" delay={2.2} duration={10}>
+              <Brain size={12} className="text-blue-300" />
+            </FloatingIcon>
+            <FloatingIcon className="top-[45%] -right-2" delay={0.8} duration={12}>
+              <BarChart3 size={12} className="text-cyan-300" />
+            </FloatingIcon>
+            <FloatingIcon className="bottom-0 left-[20%]" delay={1.8} duration={11}>
+              <Network size={12} className="text-indigo-300" />
+            </FloatingIcon>
+            <FloatingIcon className="bottom-0 right-[20%]" delay={2.8} duration={9}>
+              <Cloud size={12} className="text-cyan-300" />
+            </FloatingIcon>
+            <FloatingIcon className="-bottom-1 left-1/2 -translate-x-1/2" delay={3.4} duration={13}>
+              <Cpu size={12} className="text-blue-300" />
+            </FloatingIcon>
+            <FloatingIcon className="top-[15%] left-[25%]" delay={4.0} duration={10}>
+              <Shield size={12} className="text-cyan-300" />
+            </FloatingIcon>
+
+            {/* The actual hero image from the landing page */}
+            <div className="relative z-20 w-full flex items-center justify-center animate-[heroFloat_6s_ease-in-out_infinite]">
+              <img
+                src="/images/doi-hero-dashboard.png"
+                alt="Data Obits Institute student dashboard on a laptop"
+                className="w-full max-w-[240px] h-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.65)]"
+              />
             </div>
 
-            <RealisticLaptop />
-
+            {/* Orbital ring front segment */}
             <div className="absolute w-[118%] h-[80px] rounded-[50%] -rotate-12 border-2 border-transparent border-b-cyan-300/85 border-l-cyan-400/70 shadow-[0_0_22px_rgba(34,211,238,0.65)] z-30 pointer-events-none"></div>
           </div>
         </div>
@@ -245,8 +222,6 @@ export default function Auth() {
   );
 
   // ================= NAVY SHAPE: EXTENDED EXACTLY TO CENTER DIVIDER =================
-  // Form-facing curved edge now reaches x=600 (left panel) / x=0 (right panel) exactly at the divider,
-  // while keeping the curved/bent trapezoid profile.
   const NavyShape = ({ side }: { side: "left" | "right" }) => {
     const leftPath =
       "M0,0 L600,0 C620,140 600,280 600,380 C600,490 620,600 600,700 L0,700 Z";
@@ -304,9 +279,7 @@ export default function Auth() {
         </radialGradient>
       </defs>
 
-      {/* Top-right cluster */}
       <g opacity="0.6">
-        {/* connecting lines */}
         <g stroke="#60A5FA" strokeOpacity="0.18" strokeWidth="1">
           <line x1="470" y1="80" x2="520" y2="120" />
           <line x1="520" y1="120" x2="560" y2="70" />
@@ -316,18 +289,15 @@ export default function Auth() {
           <line x1="560" y1="70" x2="580" y2="140" />
           <line x1="580" y1="140" x2="540" y2="180" />
         </g>
-        {/* nodes */}
         <circle cx="470" cy="80" r="2.2" fill="#22D3EE" />
         <circle cx="520" cy="120" r="2.8" fill="#60A5FA" />
         <circle cx="560" cy="70" r="1.8" fill="#93C5FD" />
         <circle cx="540" cy="180" r="2" fill="#22D3EE" />
         <circle cx="420" cy="110" r="1.6" fill="#60A5FA" />
         <circle cx="580" cy="140" r="1.5" fill="#93C5FD" />
-        {/* glowing accent node */}
         <circle cx="520" cy="120" r="14" fill="url(#nodeGlowCyan)" />
       </g>
 
-      {/* Bottom-left cluster */}
       <g opacity="0.6">
         <g stroke="#3048F5" strokeOpacity="0.15" strokeWidth="1">
           <line x1="40" y1="560" x2="90" y2="600" />
@@ -346,7 +316,6 @@ export default function Auth() {
         <circle cx="90" cy="600" r="14" fill="url(#nodeGlowBlue)" />
       </g>
 
-      {/* Mid-right faint pair */}
       <g opacity="0.4">
         <line x1="530" y1="380" x2="570" y2="410" stroke="#60A5FA" strokeOpacity="0.2" strokeWidth="1" />
         <circle cx="530" cy="380" r="1.8" fill="#22D3EE" />
@@ -354,7 +323,6 @@ export default function Auth() {
         <circle cx="530" cy="380" r="10" fill="url(#nodeGlowCyan)" />
       </g>
 
-      {/* Mid-left faint pair */}
       <g opacity="0.4">
         <line x1="40" y1="300" x2="80" y2="340" stroke="#3048F5" strokeOpacity="0.18" strokeWidth="1" />
         <circle cx="40" cy="300" r="1.6" fill="#60A5FA" />
@@ -404,7 +372,6 @@ export default function Auth() {
           </filter>
         </defs>
 
-        {/* ICE GRID */}
         <g stroke="url(#iceGridStroke)" strokeWidth="1.2" fill="none">
           <line x1="0" y1="440" x2="1440" y2="440" opacity="0.35" />
           <line x1="0" y1="500" x2="1440" y2="500" opacity="0.45" />
@@ -423,14 +390,12 @@ export default function Auth() {
           <line x1="1200" y1="440" x2="1520" y2="900" />
         </g>
 
-        {/* Frost haze */}
         <ellipse cx="260" cy="760" rx="220" ry="60" fill="#E0F7FF" opacity="0.55" filter="url(#iceSoftGlow)" />
         <ellipse cx="1150" cy="720" rx="260" ry="70" fill="#CFFAFE" opacity="0.5" filter="url(#iceSoftGlow)" />
         <ellipse cx="760" cy="840" rx="300" ry="70" fill="#DBEAFE" opacity="0.55" filter="url(#iceSoftGlow)" />
         <ellipse cx="130" cy="210" rx="160" ry="46" fill="#E0F7FF" opacity="0.45" filter="url(#iceSoftGlow)" />
         <ellipse cx="1320" cy="240" rx="170" ry="48" fill="#CFFAFE" opacity="0.4" filter="url(#iceSoftGlow)" />
 
-        {/* Ice shards */}
         <g filter="url(#iceBlur)">
           <path d="M90 690 L170 640 L230 700 L160 760 Z" fill="url(#iceA)" />
           <path d="M170 640 L230 700 L210 672 Z" fill="#FFFFFF" opacity="0.7" />
@@ -467,7 +432,6 @@ export default function Auth() {
     <div className="min-h-screen flex items-center justify-center p-3 sm:p-4 lg:p-0 font-sans relative overflow-hidden">
       <IcePatternBackground />
 
-      {/* MOBILE TABS */}
       <div className="lg:hidden fixed top-0 left-0 right-0 bg-white/85 backdrop-blur-md border-b border-brand-border z-40 flex shadow-sm">
         <button
           onClick={() => togglePanel(false)}
@@ -551,7 +515,7 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* EXTENDED NON-RECTANGLE SLIDING NAVY PANEL (left side) */}
+            {/* SLIDING NAVY PANEL (left side) */}
             <div
               className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
               ${isSignUp ? 'translate-x-0' : '-translate-x-full'}`}
@@ -638,7 +602,7 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* EXTENDED NON-RECTANGLE SLIDING NAVY PANEL (right side, mirrored) */}
+            {/* SLIDING NAVY PANEL (right side, mirrored) */}
             <div
               className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
               ${isSignUp ? 'translate-x-full' : 'translate-x-0'}`}
