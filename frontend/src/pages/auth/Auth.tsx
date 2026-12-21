@@ -151,7 +151,7 @@ export default function Auth() {
     </div>
   );
 
-  // ================= NAVY PANEL CONTENT =================
+  // ================= NAVY PANEL CONTENT (desktop) =================
   const NavyPanelContent = () => (
     <div className="relative w-full h-full flex flex-col justify-between p-6 md:p-7 text-white overflow-hidden select-none">
       <div className="glow-orb glow-orb-1"></div>
@@ -245,13 +245,13 @@ export default function Auth() {
   );
 
   // ================= EXPANDED NON-RECTANGLE NAVY SHAPE =================
-  // Expanded so it reaches further toward the form and covers more of the laptop area,
-  // while keeping the curved/bent trapezoid edge facing the form (not a rectangle).
+  // Widened so the curved form-facing edge stays well clear of the content
+  // (content stays inside the navy panel on both Login and Register states).
   const NavyShape = ({ side }: { side: "left" | "right" }) => {
     const leftPath =
-      "M0,0 L560,0 C600,140 540,280 520,380 C500,490 560,600 520,700 L0,700 Z";
+      "M0,0 L590,0 C620,140 590,280 570,380 C550,490 590,600 570,700 L0,700 Z";
     const rightPath =
-      "M600,0 L40,0 C0,140 60,280 80,380 C100,490 40,600 80,700 L600,700 Z";
+      "M600,0 L10,0 C-20,140 10,280 30,380 C50,490 10,600 30,700 L600,700 Z";
 
     return (
       <svg
@@ -273,8 +273,8 @@ export default function Auth() {
         <path
           d={
             side === "left"
-              ? "M560,0 C600,140 540,280 520,380 C500,490 560,600 520,700"
-              : "M40,0 C0,140 60,280 80,380 C100,490 40,600 80,700"
+              ? "M590,0 C620,140 590,280 570,380 C550,490 590,600 570,700"
+              : "M10,0 C-20,140 10,280 30,380 C50,490 10,600 30,700"
           }
           fill="none"
           stroke="#22D3EE"
@@ -285,24 +285,28 @@ export default function Auth() {
     );
   };
 
-  // ================= ICE / FROST FLOOR PATTERN BACKGROUND =================
+  // ================= ICE-LEVEL GRID + ICE SHARDS BACKGROUND =================
   const IcePatternBackground = () => (
     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
       {/* Base cool ice-mist gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#EEF2FF] via-[#E0E7FF] to-[#F5F3FF]" />
+      <div className="absolute inset-0 bg-gradient-to-br from-[#EAF4FF] via-[#DCEEFF] to-[#EEF6FF]" />
 
-      {/* Frosted floor sheen (horizontal reflection band) */}
-      <div className="absolute bottom-0 left-0 right-0 h-[55%] bg-gradient-to-t from-white/70 via-cyan-50/40 to-transparent" />
+      {/* Frosted floor sheen */}
+      <div className="absolute bottom-0 left-0 right-0 h-[55%] bg-gradient-to-t from-white/80 via-cyan-50/40 to-transparent" />
 
-      {/* Crystal / ice shard SVG layer "poured" across the floor */}
+      {/* ICE GRID LAYER — perspective grid lines glowing on the ice floor */}
       <svg
-        className="absolute inset-0 w-full h-full opacity-[0.9]"
+        className="absolute inset-0 w-full h-full"
         viewBox="0 0 1440 900"
         preserveAspectRatio="xMidYMid slice"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {/* Ice gradient fills */}
+          <linearGradient id="iceGridStroke" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#93C5FD" stopOpacity="0.15" />
+            <stop offset="60%" stopColor="#7DD3FC" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.55" />
+          </linearGradient>
           <linearGradient id="iceA" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#E0F7FF" stopOpacity="0.95" />
             <stop offset="50%" stopColor="#BAE6FD" stopOpacity="0.65" />
@@ -325,6 +329,28 @@ export default function Auth() {
           </filter>
         </defs>
 
+        {/* ICE GRID: perspective floor grid converging upward */}
+        <g stroke="url(#iceGridStroke)" strokeWidth="1.2" fill="none">
+          {/* horizontal grid lines (wider near bottom, closer near horizon) */}
+          <line x1="0" y1="440" x2="1440" y2="440" opacity="0.35" />
+          <line x1="0" y1="500" x2="1440" y2="500" opacity="0.45" />
+          <line x1="0" y1="570" x2="1440" y2="570" opacity="0.55" />
+          <line x1="0" y1="650" x2="1440" y2="650" opacity="0.65" />
+          <line x1="0" y1="740" x2="1440" y2="740" opacity="0.75" />
+          <line x1="0" y1="830" x2="1440" y2="830" opacity="0.85" />
+
+          {/* vertical grid lines converging toward center-top (perspective) */}
+          <line x1="720" y1="440" x2="720" y2="900" />
+          <line x1="600" y1="440" x2="520" y2="900" />
+          <line x1="840" y1="440" x2="920" y2="900" />
+          <line x1="480" y1="440" x2="320" y2="900" />
+          <line x1="960" y1="440" x2="1120" y2="900" />
+          <line x1="360" y1="440" x2="120" y2="900" />
+          <line x1="1080" y1="440" x2="1320" y2="900" />
+          <line x1="240" y1="440" x2="-80" y2="900" />
+          <line x1="1200" y1="440" x2="1520" y2="900" />
+        </g>
+
         {/* Frost haze patches */}
         <ellipse cx="260" cy="760" rx="220" ry="60" fill="#E0F7FF" opacity="0.55" filter="url(#iceSoftGlow)" />
         <ellipse cx="1150" cy="720" rx="260" ry="70" fill="#CFFAFE" opacity="0.5" filter="url(#iceSoftGlow)" />
@@ -332,46 +358,29 @@ export default function Auth() {
         <ellipse cx="130" cy="210" rx="160" ry="46" fill="#E0F7FF" opacity="0.45" filter="url(#iceSoftGlow)" />
         <ellipse cx="1320" cy="240" rx="170" ry="48" fill="#CFFAFE" opacity="0.4" filter="url(#iceSoftGlow)" />
 
-        {/* Large shards (poured / scattered) */}
+        {/* Large ice shards */}
         <g filter="url(#iceBlur)">
-          {/* shard 1 - bottom left cluster */}
           <path d="M90 690 L170 640 L230 700 L160 760 Z" fill="url(#iceA)" />
           <path d="M170 640 L230 700 L210 672 Z" fill="#FFFFFF" opacity="0.7" />
-
-          {/* shard 2 */}
           <path d="M250 720 L320 660 L390 730 L320 790 Z" fill="url(#iceB)" />
           <path d="M320 660 L390 730 L352 700 Z" fill="#FFFFFF" opacity="0.65" />
-
-          {/* shard 3 - center cluster */}
           <path d="M520 640 L610 580 L680 660 L590 720 Z" fill="url(#iceC)" />
           <path d="M610 580 L680 660 L640 632 Z" fill="#FFFFFF" opacity="0.7" />
-
-          {/* shard 4 */}
           <path d="M700 730 L780 680 L850 750 L770 810 Z" fill="url(#iceA)" />
           <path d="M780 680 L850 750 L812 722 Z" fill="#FFFFFF" opacity="0.65" />
-
-          {/* shard 5 - right cluster */}
           <path d="M980 690 L1070 630 L1140 710 L1050 770 Z" fill="url(#iceB)" />
           <path d="M1070 630 L1140 710 L1100 682 Z" fill="#FFFFFF" opacity="0.7" />
-
-          {/* shard 6 - far right */}
           <path d="M1180 760 L1260 700 L1330 770 L1250 830 Z" fill="url(#iceC)" />
           <path d="M1260 700 L1330 770 L1295 740 Z" fill="#FFFFFF" opacity="0.65" />
-
-          {/* shard 7 - upper left */}
           <path d="M60 170 L130 120 L190 180 L120 240 Z" fill="url(#iceB)" opacity="0.85" />
-
-          {/* shard 8 - upper right */}
           <path d="M1260 150 L1330 105 L1390 165 L1320 220 Z" fill="url(#iceA)" opacity="0.8" />
-
-          {/* small scattered fragments */}
           <path d="M430 780 L470 755 L500 790 L460 815 Z" fill="url(#iceC)" opacity="0.9" />
           <path d="M880 780 L920 756 L950 790 L910 814 Z" fill="url(#iceA)" opacity="0.9" />
           <path d="M1120 200 L1150 180 L1172 205 L1142 225 Z" fill="url(#iceB)" opacity="0.8" />
           <path d="M340 180 L370 158 L392 184 L362 206 Z" fill="url(#iceC)" opacity="0.8" />
         </g>
 
-        {/* Bright refraction highlights (thin white streaks) */}
+        {/* Bright refraction highlights */}
         <g opacity="0.75">
           <path d="M170 640 L210 672" stroke="#FFFFFF" strokeWidth="2.5" />
           <path d="M610 580 L640 632" stroke="#FFFFFF" strokeWidth="2.5" />
@@ -379,50 +388,44 @@ export default function Auth() {
           <path d="M780 680 L812 722" stroke="#FFFFFF" strokeWidth="2.5" />
           <path d="M320 660 L352 700" stroke="#FFFFFF" strokeWidth="2.5" />
         </g>
-
-        {/* Floor reflection lines */}
-        <g opacity="0.35">
-          <line x1="0" y1="700" x2="1440" y2="700" stroke="#BAE6FD" strokeWidth="1" />
-          <line x1="0" y1="760" x2="1440" y2="760" stroke="#CFFAFE" strokeWidth="1" />
-          <line x1="0" y1="820" x2="1440" y2="820" stroke="#E0F7FF" strokeWidth="1" />
-        </g>
       </svg>
     </div>
   );
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 lg:p-0 font-sans relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center p-3 sm:p-4 lg:p-0 font-sans relative overflow-hidden">
       <IcePatternBackground />
 
-      <div className="lg:hidden fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md border-b border-brand-border z-40 flex shadow-sm">
+      {/* ===== MOBILE TABS (interactive switcher) ===== */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 bg-white/85 backdrop-blur-md border-b border-brand-border z-40 flex shadow-sm">
         <button
           onClick={() => togglePanel(false)}
-          className={`flex-1 py-4 text-sm font-bold transition-colors ${!isSignUp ? 'text-brand-blue border-b-2 border-brand-blue' : 'text-brand-muted'}`}
+          className={`flex-1 py-3.5 text-sm font-bold transition-colors ${!isSignUp ? 'text-brand-blue border-b-2 border-brand-blue' : 'text-brand-muted'}`}
         >
           Sign In
         </button>
         <button
           onClick={() => togglePanel(true)}
-          className={`flex-1 py-4 text-sm font-bold transition-colors ${isSignUp ? 'text-brand-blue border-b-2 border-brand-blue' : 'text-brand-muted'}`}
+          className={`flex-1 py-3.5 text-sm font-bold transition-colors ${isSignUp ? 'text-brand-blue border-b-2 border-brand-blue' : 'text-brand-muted'}`}
         >
           Register
         </button>
       </div>
 
-      {/* ===== AUTH CARD WITH ROTATING ELECTRIC-BLUE PERIMETER ===== */}
-      <div className="auth-perimeter-wrap relative w-full max-w-[1100px] lg:min-h-[620px] mt-16 lg:mt-0 z-10">
+      {/* ===== AUTH CARD ===== */}
+      <div className="auth-perimeter-wrap relative w-full max-w-[1100px] lg:min-h-[620px] mt-14 lg:mt-0 z-10">
         <div className="auth-perimeter-glow" aria-hidden="true"></div>
 
-        <div className="relative w-full lg:min-h-[620px] bg-white/85 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden flex">
+        <div className="relative w-full lg:min-h-[620px] bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/60 overflow-hidden flex">
 
           {/* ================= LEFT SIDE (LOGIN) ================= */}
           <div className={`w-full lg:w-1/2 relative z-10 ${isSignUp ? 'hidden lg:block' : 'block'}`}>
 
-            <div className={`absolute inset-0 flex flex-col items-center justify-center p-6 lg:p-10 transition-all duration-700 ease-in-out z-20
+            <div className={`absolute inset-0 hidden lg:flex flex-col items-center justify-center p-10 transition-all duration-700 ease-in-out z-20
               ${isSignUp ? 'opacity-0 pointer-events-none -translate-x-20' : 'opacity-100 pointer-events-auto translate-x-0'}`}>
               <div className="w-full max-w-md">
 
-                <div className="flex items-center justify-center lg:justify-start gap-2.5 mb-5">
+                <div className="flex items-center justify-start gap-2.5 mb-5">
                   <img src="/logo.png" alt="Data Obits Institute" className="w-9 h-9 object-contain" />
                   <div className="leading-tight">
                     <p className="text-base font-black tracking-tight text-brand-navy">Data Obits</p>
@@ -430,8 +433,8 @@ export default function Auth() {
                   </div>
                 </div>
 
-                <div className="mb-6 text-center lg:text-left">
-                  <h1 className="text-2xl lg:text-3xl font-bold text-brand-navy mb-1.5 flex items-center justify-center lg:justify-start gap-2">
+                <div className="mb-6 text-left">
+                  <h1 className="text-3xl font-bold text-brand-navy mb-1.5 flex items-center gap-2">
                     Welcome Back <span className="text-2xl">👋</span>
                   </h1>
                   <p className="text-brand-muted text-sm">Sign in to continue your learning journey.</p>
@@ -473,11 +476,6 @@ export default function Auth() {
                     <ArrowLeft size={16} /> Back to Home
                   </Link>
                 </div>
-
-                <p className="text-center lg:hidden text-sm text-brand-muted mt-4">
-                  Don't have an account?{" "}
-                  <button onClick={() => togglePanel(true)} className="text-brand-blue font-bold">Register</button>
-                </p>
               </div>
             </div>
 
@@ -497,20 +495,19 @@ export default function Auth() {
           {/* ================= RIGHT SIDE (REGISTER) ================= */}
           <div className={`w-full lg:w-1/2 relative z-10 ${!isSignUp ? 'hidden lg:block' : 'block'}`}>
 
-            <div className={`absolute inset-0 flex flex-col items-center justify-center p-4 lg:p-6 transition-all duration-700 ease-in-out z-20
+            <div className={`absolute inset-0 hidden lg:flex flex-col items-center justify-center p-6 transition-all duration-700 ease-in-out z-20
               ${isSignUp ? 'opacity-100 pointer-events-auto translate-x-0' : 'opacity-0 pointer-events-none translate-x-20'}`}>
               <div className="w-full max-w-md">
 
-                {/* Compact header — logo stays inside card */}
-                <div className="mb-3 text-center lg:text-left">
-                  <div className="flex items-center justify-center lg:justify-start gap-2 mb-2">
+                <div className="mb-3 text-left">
+                  <div className="flex items-center justify-start gap-2 mb-2">
                     <img src="/logo.png" alt="Data Obits Institute" className="w-7 h-7 object-contain" />
                     <div className="leading-tight">
                       <p className="text-sm font-black tracking-tight text-brand-navy">Data Obits</p>
                       <p className="text-[8px] font-bold uppercase tracking-[0.22em] text-brand-blue">Institute</p>
                     </div>
                   </div>
-                  <h1 className="text-xl lg:text-2xl font-bold text-brand-navy mb-0.5">Create Account</h1>
+                  <h1 className="text-2xl font-bold text-brand-navy mb-0.5">Create Account</h1>
                   <p className="text-brand-muted text-xs">Join thousands of learners today.</p>
                 </div>
 
@@ -565,11 +562,6 @@ export default function Auth() {
                     <ArrowLeft size={14} /> Back to Home
                   </Link>
                 </div>
-
-                <p className="text-center lg:hidden text-xs text-brand-muted mt-2.5 mb-2">
-                  Already have an account?{" "}
-                  <button onClick={() => togglePanel(false)} className="text-brand-blue font-bold">Sign In</button>
-                </p>
               </div>
             </div>
 
@@ -587,6 +579,152 @@ export default function Auth() {
           </div>
 
         </div>
+
+        {/* ================= MOBILE INTERACTIVE FORMS (inside card, below header) ================= */}
+        <div className="lg:hidden relative z-20 bg-white/95 backdrop-blur-xl rounded-3xl overflow-hidden">
+          {/* Mobile navy mini-header */}
+          <div className="relative bg-gradient-to-br from-[#020612] via-[#071431] to-[#0F2660] px-5 pt-5 pb-5 text-white overflow-hidden">
+            <div className="absolute -top-10 -right-10 w-32 h-32 bg-brand-blue/25 rounded-full blur-2xl"></div>
+            <div className="absolute -bottom-10 -left-10 w-28 h-28 bg-cyan-400/15 rounded-full blur-2xl"></div>
+            <div className="relative z-10 flex items-center gap-2 mb-3">
+              <img src="/logo.png" alt="Data Obits Institute" className="w-8 h-8 object-contain drop-shadow-[0_0_10px_rgba(34,211,238,0.55)]" />
+              <div className="leading-tight">
+                <p className="text-sm font-black tracking-tight text-white">Data Obits</p>
+                <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-cyan-300">Institute</p>
+              </div>
+            </div>
+            <p className="relative z-10 text-[9px] font-bold uppercase tracking-[0.25em] text-cyan-200/80 mb-2">
+              LEARN • PRACTICE • ACHIEVE
+            </p>
+            <h2 className="relative z-10 text-xl font-extrabold leading-tight">
+              <span className="text-white block">Build Skills.</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-brand-blue block">
+                Unlock Opportunities.
+              </span>
+            </h2>
+            <p className="relative z-10 text-brand-pale text-[11px] leading-relaxed mt-2">
+              Your hub for Data Analytics, Data Science and Machine Learning.
+            </p>
+          </div>
+
+          <div className="p-5">
+            {/* LOGIN FORM (mobile) */}
+            {!isSignUp ? (
+              <div>
+                <h1 className="text-xl font-bold text-brand-navy mb-1 flex items-center gap-2">
+                  Welcome Back <span className="text-lg">👋</span>
+                </h1>
+                <p className="text-brand-muted text-xs mb-4">Sign in to continue your learning journey.</p>
+
+                <form onSubmit={handleLogin} className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-medium text-brand-navy mb-1">Email Address</label>
+                    <div className="relative">
+                      <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
+                      <input type="email" className="input-field py-2.5 pl-10 text-sm" placeholder="you@example.com"
+                        value={loginData.email} onChange={e => setLoginData({ ...loginData, email: e.target.value })} required />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-brand-navy mb-1">Password</label>
+                    <div className="relative">
+                      <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
+                      <input type={showLoginPass ? "text" : "password"} className="input-field py-2.5 pl-10 pr-10 text-sm" placeholder="••••••••"
+                        value={loginData.password} onChange={e => setLoginData({ ...loginData, password: e.target.value })} required />
+                      <button type="button" onClick={() => setShowLoginPass(!showLoginPass)} className="absolute inset-y-0 right-0 flex items-center pr-3 text-brand-muted hover:text-brand-navy">
+                        {showLoginPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <label className="flex items-center gap-2 text-brand-text">
+                      <input type="checkbox" className="rounded border-brand-border text-brand-blue focus:ring-brand-blue" /> Remember me
+                    </label>
+                    <Link to="/forgot-password" className="font-medium text-brand-blue hover:underline">Forgot password?</Link>
+                  </div>
+                  <button type="submit" className="btn-primary w-full py-2.5 flex justify-center items-center gap-2 text-sm shadow-lg shadow-brand-blue/20">
+                    Sign In <ArrowRight size={16} />
+                  </button>
+                </form>
+
+                <div className="mt-4 text-center">
+                  <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-muted hover:text-brand-blue transition-colors">
+                    <ArrowLeft size={14} /> Back to Home
+                  </Link>
+                </div>
+
+                <p className="text-center text-xs text-brand-muted mt-3">
+                  Don't have an account?{" "}
+                  <button onClick={() => togglePanel(true)} className="text-brand-blue font-bold">Register</button>
+                </p>
+              </div>
+            ) : (
+              /* REGISTER FORM (mobile) */
+              <div>
+                <h1 className="text-xl font-bold text-brand-navy mb-0.5">Create Account</h1>
+                <p className="text-brand-muted text-xs mb-4">Join thousands of learners today.</p>
+
+                <form onSubmit={handleRegister} className="space-y-2.5">
+                  <div>
+                    <label className="block text-xs font-medium text-brand-navy mb-1">Full Name</label>
+                    <input type="text" className="input-field py-2 text-sm" placeholder="e.g. Michael Faraday"
+                      onChange={e => setRegisterData({ ...registerData, full_name: e.target.value })} required />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-brand-navy mb-1">Username</label>
+                    <input type="text" className="input-field py-2 text-sm" placeholder="Choose a unique username"
+                      onChange={e => setRegisterData({ ...registerData, username: e.target.value })} required />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-brand-navy mb-1">Email Address</label>
+                    <div className="relative">
+                      <Mail size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
+                      <input type="email" className="input-field py-2 text-sm pl-9" placeholder="you@example.com"
+                        onChange={e => setRegisterData({ ...registerData, email: e.target.value })} required />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-brand-navy mb-1">Password</label>
+                    <div className="relative">
+                      <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
+                      <input type={showRegPass ? "text" : "password"} className="input-field py-2 text-sm pl-9 pr-9" placeholder="Create a strong password"
+                        onChange={e => setRegisterData({ ...registerData, password: e.target.value })} required />
+                      <button type="button" onClick={() => setShowRegPass(!showRegPass)} className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-brand-muted hover:text-brand-navy">
+                        {showRegPass ? <EyeOff size={15} /> : <Eye size={15} />}
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-brand-navy mb-1">Confirm Password</label>
+                    <div className="relative">
+                      <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
+                      <input type={showConfirmPass ? "text" : "password"} className="input-field py-2 text-sm pl-9 pr-9" placeholder="Confirm your password"
+                        onChange={e => setConfirmPassword(e.target.value)} required />
+                      <button type="button" onClick={() => setShowConfirmPass(!showConfirmPass)} className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-brand-muted hover:text-brand-navy">
+                        {showConfirmPass ? <EyeOff size={15} /> : <Eye size={15} />}
+                      </button>
+                    </div>
+                  </div>
+                  <button type="submit" className="btn-primary w-full py-2.5 flex justify-center items-center gap-2 text-sm shadow-lg shadow-brand-blue/20 !mt-3">
+                    Sign Up <ArrowRight size={16} />
+                  </button>
+                </form>
+
+                <div className="mt-3 text-center">
+                  <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-muted hover:text-brand-blue transition-colors">
+                    <ArrowLeft size={14} /> Back to Home
+                  </Link>
+                </div>
+
+                <p className="text-center text-xs text-brand-muted mt-3">
+                  Already have an account?{" "}
+                  <button onClick={() => togglePanel(false)} className="text-brand-blue font-bold">Sign In</button>
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
       </div>
     </div>
   );
