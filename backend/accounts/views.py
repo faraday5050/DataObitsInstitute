@@ -5,7 +5,6 @@ from django.contrib.auth import get_user_model
 from django.db.models import Count, Q
 from django.utils import timezone
 
-from core.throttles import LoginRateThrottle, RegisterRateThrottle, PasswordResetRateThrottle
 from core.models import Enrollment, LessonProgress, ActivityEvent, AssessmentAttempt
 from core.serializers import UserAdminSerializer, EnrollmentSerializer
 from .serializers import (
@@ -22,7 +21,6 @@ from .serializers import MyTokenObtainPairSerializer
 
 class MyTokenObtainPairView(TokenObtainPairView):
     serializer_class = MyTokenObtainPairSerializer
-    throttle_classes = [LoginRateThrottle]
 
     
 User = get_user_model()
@@ -34,7 +32,6 @@ class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     permission_classes = (permissions.AllowAny,)
     serializer_class = RegisterSerializer
-    throttle_classes = [RegisterRateThrottle]
 
 
     def create(self, request, *args, **kwargs):
@@ -104,11 +101,9 @@ def change_password(request):
     return Response(serializer.errors, status=400)
 
 
-from rest_framework.decorators import throttle_classes
 
 @api_view(['POST'])
 @permission_classes([permissions.AllowAny])
-@throttle_classes([PasswordResetRateThrottle])
 def request_password_reset(request):
     serializer = PasswordResetRequestSerializer(data=request.data)
     if not serializer.is_valid():
