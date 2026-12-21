@@ -24,7 +24,9 @@ export default function AppLayout() {
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
-  }, [location.pathname]);
+    const scroller = document.querySelector("main > div.flex-1.overflow-y-auto");
+    if (scroller) (scroller as HTMLElement).scrollTop = 0;
+  }, [location.pathname]); [location.pathname]);
 
   useEffect(() => {
     if (!user) return;
@@ -120,7 +122,7 @@ export default function AppLayout() {
   const displayName = user.full_name?.split(" ")[0] || user.username;
 
   return (
-    <div className="flex h-screen bg-brand-bg overflow-hidden relative">
+    <div className="flex h-[100dvh] bg-brand-bg overflow-hidden relative">
       
       {isMobileMenuOpen && (
         <div className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm transition-opacity" onClick={() => setIsMobileMenuOpen(false)} />
