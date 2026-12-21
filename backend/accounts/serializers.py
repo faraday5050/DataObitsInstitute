@@ -30,7 +30,7 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
             
             if user:
                 # Authenticate using the actual username we just found
-                user = authenticate(username=email, password=password)
+                user = authenticate(username=user.username, password=password)
                 
                 if user:
                     if not user.is_active:
