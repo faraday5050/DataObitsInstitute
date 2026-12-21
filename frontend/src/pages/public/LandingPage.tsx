@@ -41,83 +41,6 @@ const Reveal = ({ children, delay = 0, className = "" }: { children: React.React
   );
 };
 
-/* ===================== SCROLL PROGRESS HOOK ===================== */
-const useScrollProgress = (ref: React.RefObject<HTMLElement>) => {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) { setProgress(1); return; }
-
-    const onScroll = () => {
-      if (!ref.current) return;
-      const rect = ref.current.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const start = vh * 0.95;
-      const end = vh * 0.35;
-      const p = (start - rect.top) / (start - end);
-      setProgress(Math.min(1, Math.max(0, p)));
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [ref]);
-
-  return progress;
-};
-
-/* ===================== MOBILE DIRECTIONAL CARD ===================== */
-const easeOutBack = (t: number) => {
-  const c1 = 1.70158;
-  const c3 = c1 + 1;
-  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-};
-
-const MobileDirectionalCard = ({
-  children,
-  index,
-  sectionProgress,
-  className = "",
-}: {
-  children: React.ReactNode;
-  index: number;
-  sectionProgress: number;
-  className?: string;
-}) => {
-  const start = index * 0.15;
-  const end = start + 0.45;
-  const local = Math.min(1, Math.max(0, (sectionProgress - start) / (end - start)));
-  const eased = easeOutBack(local);
-
-  // Card 1 (index 0) from RIGHT, Card 2 from LEFT, Card 3 from RIGHT, Card 4 from LEFT
-  const fromRight = index % 2 === 0;
-  const distance = 40;   // mobile distance (vw)
-  const rotation = 8;
-
-  const translateX = `${(fromRight ? 1 : -1) * (1 - eased) * distance}vw`;
-  const rotate = `${(fromRight ? 1 : -1) * (1 - eased) * rotation}deg`;
-  const scale = 0.94 + eased * 0.06;
-  const opacity = Math.min(1, local * 1.4);
-
-  return (
-    <div
-      className={className}
-      style={{
-        transform: `translate3d(${translateX}, 0, 0) rotate(${rotate}) scale(${scale})`,
-        opacity,
-        willChange: "transform, opacity",
-      }}
-    >
-      {children}
-    </div>
-  );
-};
-
 /* ===================== PARTICLE FIELD ===================== */
 const ParticleField = () => (
   <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
@@ -174,7 +97,6 @@ const FloatingIcon = ({
 
 const HeroFloatingIcons = () => (
   <>
-    {/* Desktop: 8 icons around the laptop (outside the laptop box) */}
     <div className="hidden md:block">
       <FloatingIcon className="top-[6%] left-[8%]" delay={0} duration={9}>
         <PythonMark size={22} />
@@ -201,8 +123,6 @@ const HeroFloatingIcons = () => (
         <Shield size={20} className="text-cyan-300" />
       </FloatingIcon>
     </div>
-
-    {/* Mobile: 4 compact icons above/sides of the laptop */}
     <div className="md:hidden">
       <FloatingIcon className="top-[2%] left-[4%]" delay={0} duration={9}>
         <PythonMark size={18} />
@@ -234,13 +154,11 @@ const BrandSignature = () => {
   const [phase, setPhase] = useState<"typing1" | "typing2" | "pause" | "erasing">("typing1");
   const [showCursor, setShowCursor] = useState(true);
 
-  // Blinking cursor
   useEffect(() => {
     const id = setInterval(() => setShowCursor(v => !v), 500);
     return () => clearInterval(id);
   }, []);
 
-  // Reduced motion: show first pair fully, no typing
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setLine1(BRAND_PAIRS[0].line1);
@@ -315,7 +233,6 @@ const BrandSignature = () => {
 };
 
 /* ===================== OFFICIAL TECH LOGOS (INLINE SVG) ===================== */
-/* Each entry returns a small SVG mark to sit beside the tech name. */
 const PythonLogo = () => (
   <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
     <path d="M11.9 2C8.6 2 8.7 3.4 8.7 3.4V6h6.4v1.2H6.4S2 6.5 2 10.9c0 4.4 3.8 4.3 3.8 4.3h2.3v-2.6s-.1-3.8 3.7-3.8h6.4s3.5.1 3.5-3.4C21.8 5.4 18.7 2 11.9 2ZM8.4 3.9a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z" fill="#3776AB"/>
@@ -497,8 +414,8 @@ const TechMarquee = () => (
  * HOW TO UPDATE THE INTRODUCTION VIDEO:
  * 1. Drop your video into the frontend public/videos folder using the file name below.
  *    e.g.  frontend/public/videos/doi-introduction.mp4  →  served as "/videos/doi-introduction.mp4"
- * 2. If you want to use YouTube or Vimeo instead, replace the VIDEO_URL below with
- *    the full embed URL and the component will render an <iframe>.
+ * 2. If you want to use YouTube or Vimeo instead, replace VIDEO_URL below with the
+ *    full embed URL and the component will render an <iframe>.
  * 3. Optional: change POSTER_URL to your thumbnail image path.
  */
 const VIDEO_URL = "/videos/doi-introduction.mp4";
@@ -688,9 +605,6 @@ export default function LandingPage() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
 
-  const whySectionRef = useRef<HTMLDivElement>(null);
-  const whyProgress = useScrollProgress(whySectionRef);
-
   const scrollToSection = (hash: string) => {
     const el = document.querySelector(hash);
     if (!el) return;
@@ -822,42 +736,42 @@ export default function LandingPage() {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(7,23,53,0.9)_100%)]"></div>
         </div>
 
-        <div className="relative z-20 mx-auto max-w-7xl w-full px-4 md:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center py-12 md:py-20">
-          <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur border border-cyan-300/30 px-3 md:px-4 py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-widest text-cyan-300 mb-5 shadow-[0_0_18px_rgba(34,211,238,0.25)]">
-              <GraduationCap size={14} /> Learn • Practice • Achieve
+        <div className="relative z-20 mx-auto max-w-7xl w-full px-4 md:px-8 py-12 md:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+            <div className="max-w-xl">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur border border-cyan-300/30 px-3 md:px-4 py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-widest text-cyan-300 mb-5 shadow-[0_0_18px_rgba(34,211,238,0.25)]">
+                <GraduationCap size={14} /> Learn • Practice • Achieve
+              </div>
+              <h1 className="text-4xl md:text-6xl font-extrabold leading-[1.05] mb-5">
+                <span className="text-white block">Build Skills.</span>
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-brand-blue block">Unlock Opportunities.</span>
+              </h1>
+              <p className="text-brand-pale text-sm md:text-lg leading-relaxed mb-8">
+                Your hub for Data Analytics, Data Science and Machine Learning.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 mb-10">
+                <Link to="/register" className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white bg-brand-blue rounded-xl shadow-[0_0_25px_rgba(48,72,245,0.5)] hover:bg-blue-600 hover:scale-105 transition-all">
+                  Explore Courses <ArrowRight size={18} className="ml-2" />
+                </Link>
+                <button onClick={() => scrollToSection("#intro-video")} className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white border border-white/25 rounded-xl hover:bg-white/10 transition-all">
+                  <PlayCircle size={18} className="mr-2" /> Watch Introduction
+                </button>
+              </div>
             </div>
-            <h1 className="text-4xl md:text-6xl font-extrabold leading-[1.05] mb-5">
-              <span className="text-white block">Build Skills.</span>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-brand-blue block">Unlock Opportunities.</span>
-            </h1>
-            <p className="text-brand-pale text-sm md:text-lg leading-relaxed mb-8">
-              Your hub for Data Analytics, Data Science and Machine Learning.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 mb-10">
-              <Link to="/register" className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white bg-brand-blue rounded-xl shadow-[0_0_25px_rgba(48,72,245,0.5)] hover:bg-blue-600 hover:scale-105 transition-all">
-                Explore Courses <ArrowRight size={18} className="ml-2" />
-              </Link>
-              <button onClick={() => scrollToSection("#intro-video")} className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white border border-white/25 rounded-xl hover:bg-white/10 transition-all">
-                <PlayCircle size={18} className="mr-2" /> Watch Introduction
-              </button>
+
+            <div className="relative h-[320px] md:h-[440px] flex items-center justify-center">
+              <div className="absolute w-[110%] h-[75%] rounded-[50%] border-2 border-cyan-400/40 rotate-[-12deg] shadow-[0_0_30px_rgba(34,211,238,0.4)] z-0"></div>
+              <div className="absolute w-[95%] h-[60%] rounded-[50%] border border-brand-blue/50 rotate-[18deg] z-0"></div>
+
+              <HeroFloatingIcons />
+
+              <div className="relative z-20 w-full flex items-center justify-center animate-[heroFloat_6s_ease-in-out_infinite]">
+                <img src="/images/doi-hero-dashboard.png" alt="Data Obits Institute student dashboard on a laptop" className="w-full max-w-[520px] h-auto object-contain drop-shadow-[0_30px_60px_rgba(0,0,0,0.65)]" />
+              </div>
             </div>
           </div>
 
-          <div className="relative h-[320px] md:h-[440px] flex items-center justify-center">
-            <div className="absolute w-[110%] h-[75%] rounded-[50%] border-2 border-cyan-400/40 rotate-[-12deg] shadow-[0_0_30px_rgba(34,211,238,0.4)] z-0"></div>
-            <div className="absolute w-[95%] h-[60%] rounded-[50%] border border-brand-blue/50 rotate-[18deg] z-0"></div>
-
-            <HeroFloatingIcons />
-
-            <div className="relative z-20 w-full flex items-center justify-center animate-[heroFloat_6s_ease-in-out_infinite]">
-              <img src="/images/doi-hero-dashboard.png" alt="Data Obits Institute student dashboard on a laptop" className="w-full max-w-[520px] h-auto object-contain drop-shadow-[0_30px_60px_rgba(0,0,0,0.65)]" />
-            </div>
-          </div>
-        </div>
-
-        {/* Brand signature inside the hero, below the laptop illustration */}
-        <div className="relative z-20 w-full pb-10 md:pb-14 px-4">
+          {/* Brand signature — full-width row BELOW the hero content (under the hero image) */}
           <BrandSignature />
         </div>
       </section>
@@ -874,8 +788,8 @@ export default function LandingPage() {
       {/* ============ TECH MARQUEE ============ */}
       <TechMarquee />
 
-      {/* ============ WHY DOI — DESKTOP MARQUEE / MOBILE DIRECTIONAL ============ */}
-      <section ref={whySectionRef} className="relative mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 overflow-hidden">
+      {/* ============ WHY DOI — DESKTOP MARQUEE / MOBILE REVEAL ============ */}
+      <section className="relative mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-10 left-10 w-80 h-80 bg-brand-blue/10 rounded-full blur-3xl"></div>
           <div className="absolute bottom-10 right-10 w-96 h-96 bg-cyan-400/10 rounded-full blur-3xl"></div>
@@ -896,21 +810,14 @@ export default function LandingPage() {
         {/* DESKTOP: infinite horizontal marquee */}
         <div className="hidden md:block relative z-10 overflow-hidden">
           <div className="flex whitespace-nowrap gap-6">
-            <div
-              className="flex gap-6 shrink-0"
-              style={{ animation: `marquee-normal 36s linear infinite` }}
-            >
+            <div className="flex gap-6 shrink-0" style={{ animation: `marquee-normal 36s linear infinite` }}>
               {[...WHY_CARDS, ...WHY_CARDS].map((f, i) => (
                 <div key={`${f.title}-desk-${i}`} className="w-[280px] shrink-0">
                   <WhyCard f={f} />
                 </div>
               ))}
             </div>
-            <div
-              className="flex gap-6 shrink-0"
-              style={{ animation: `marquee-normal 36s linear infinite` }}
-              aria-hidden="true"
-            >
+            <div className="flex gap-6 shrink-0" style={{ animation: `marquee-normal 36s linear infinite` }} aria-hidden="true">
               {[...WHY_CARDS, ...WHY_CARDS].map((f, i) => (
                 <div key={`${f.title}-desk-dup-${i}`} className="w-[280px] shrink-0">
                   <WhyCard f={f} />
@@ -920,12 +827,12 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* MOBILE: alternating directional entrance (R, L, R, L) */}
-        <div className="md:hidden relative z-10 grid grid-cols-1 gap-6 overflow-hidden">
+        {/* MOBILE: Reveal (reliable, scrolls into view) */}
+        <div className="md:hidden relative z-10 grid grid-cols-1 gap-6">
           {WHY_CARDS.map((f, i) => (
-            <MobileDirectionalCard key={f.title} index={i} sectionProgress={whyProgress}>
+            <Reveal key={f.title} delay={i * 120}>
               <WhyCard f={f} />
-            </MobileDirectionalCard>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -1030,9 +937,9 @@ export default function LandingPage() {
           </Reveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Featured panel */}
+            {/* Featured panel — Interactive Lessons (NO rotating border) */}
             <Reveal className="lg:col-span-6">
-              <div className="neon-perimeter relative h-full min-h-[320px] rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#071735] via-[#0B1B3A] to-[#0F2660] p-8 flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300 shadow-[0_20px_60px_rgba(7,23,53,0.35)]" tabIndex={0}>
+              <div className="relative h-full min-h-[320px] rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#071735] via-[#0B1B3A] to-[#0F2660] p-8 flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300 shadow-[0_20px_60px_rgba(7,23,53,0.35)]">
                 <div className="absolute inset-0 opacity-40 pointer-events-none">
                   <div className="absolute top-0 right-0 w-72 h-72 bg-cyan-400/20 rounded-full blur-3xl group-hover:bg-cyan-400/30 transition-colors"></div>
                   <div className="absolute bottom-0 left-0 w-72 h-72 bg-brand-blue/25 rounded-full blur-3xl"></div>
@@ -1052,16 +959,19 @@ export default function LandingPage() {
               </div>
             </Reveal>
 
-            {/* Supporting cards */}
+            {/* Supporting cards — 4 cards with always-on rotating neon borders */}
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
               {[
-                { icon: <BarChart3 size={22} />, title: "Progress Dashboard", desc: "Track completion, milestones and pathway analytics at a glance.", from: "from-blue-500/15", to: "to-cyan-400/10", text: "text-blue-600" },
-                { icon: <CheckCircle size={22} />, title: "Rigorous Assessments", desc: "Pass assessments to unlock the next module. No skipping.", from: "from-indigo-500/15", to: "to-blue-500/10", text: "text-indigo-600" },
-                { icon: <Briefcase size={22} />, title: "Capstone Projects", desc: "Submit real projects and receive grades to unlock certificates.", from: "from-purple-500/15", to: "to-blue-500/10", text: "text-purple-600" },
-                { icon: <Layers size={22} />, title: "Resource Library", desc: "Downloadable materials, references and supplementary assets.", from: "from-cyan-500/15", to: "to-indigo-500/10", text: "text-cyan-600" },
+                { icon: <BarChart3 size={22} />, title: "Progress Dashboard", desc: "Track completion, milestones and pathway analytics at a glance.", from: "from-blue-500/15", to: "to-cyan-400/10", text: "text-blue-600", accent: "#3b82f6" },
+                { icon: <CheckCircle size={22} />, title: "Rigorous Assessments", desc: "Pass assessments to unlock the next module. No skipping.", from: "from-indigo-500/15", to: "to-blue-500/10", text: "text-indigo-600", accent: "#22d3ee" },
+                { icon: <Briefcase size={22} />, title: "Capstone Projects", desc: "Submit real projects and receive grades to unlock certificates.", from: "from-purple-500/15", to: "to-blue-500/10", text: "text-purple-600", accent: "#a78bfa" },
+                { icon: <Layers size={22} />, title: "Resource Library", desc: "Downloadable materials, references and supplementary assets.", from: "from-cyan-500/15", to: "to-indigo-500/10", text: "text-cyan-600", accent: "#3048f5" },
               ].map((s, i) => (
                 <Reveal key={s.title} delay={i * 100}>
-                  <div className="neon-perimeter relative h-full rounded-2xl p-6 bg-white border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_18px_50px_rgba(48,72,245,0.16)] hover:-translate-y-1 transition-all duration-300 overflow-hidden group" tabIndex={0}>
+                  <div
+                    className="auto-neon-border relative h-full rounded-2xl p-6 bg-white border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_18px_50px_rgba(48,72,245,0.16)] hover:-translate-y-1 transition-all duration-300 overflow-hidden group"
+                    style={{ ["--accent" as any]: s.accent }}
+                  >
                     <div className={`absolute inset-0 bg-gradient-to-br ${s.from} ${s.to} opacity-70 group-hover:opacity-100 transition-opacity pointer-events-none`}></div>
                     <div className="relative z-10">
                       <div className={`w-11 h-11 rounded-xl bg-brand-pale ${s.text} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
