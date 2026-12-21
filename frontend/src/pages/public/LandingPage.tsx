@@ -419,7 +419,11 @@ const TechMarquee = () => (
  * 3. Optional: change POSTER_URL to your thumbnail image path.
  */
 const VIDEO_URL = "/videos/doi-introduction.mp4";
-const POSTER_URL = ""; // e.g. "/images/doi-video-poster.png"
+
+/* Thumbnail shown before the video plays.
+ * To use your own image, drop it at  frontend/public/images/doi-video-poster.png
+ * and change this to:  "/images/doi-video-poster.png"
+ */const POSTER_URL = "/images/doi-video-poster.png";
 
 const IntroVideoSection = () => {
   const [showVideo, setShowVideo] = useState(false);
@@ -468,7 +472,7 @@ const IntroVideoSection = () => {
                 ) : (
                   <video
                     src={VIDEO_URL}
-                    poster={POSTER_URL || undefined}
+                    poster={POSTER_URL}
                     controls
                     autoPlay
                     preload="metadata"
@@ -476,20 +480,26 @@ const IntroVideoSection = () => {
                   />
                 )
               ) : (
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
-                  <button
-                    onClick={() => setShowVideo(true)}
-                    aria-label="Play introduction video"
-                    className="w-20 h-20 rounded-full flex items-center justify-center mb-4 transition-all bg-brand-blue hover:bg-blue-600 hover:scale-110 shadow-[0_0_40px_rgba(48,72,245,0.7)]"
-                  >
-                    <PlayCircle size={40} className="text-white" />
-                  </button>
-                  <h3 className="text-white font-bold text-lg md:text-xl mb-1">Play the DOI Introduction</h3>
-                  <p className="text-brand-pale text-xs md:text-sm max-w-md">
-                    {isDirectFile
-                      ? "Click play to watch. Drop your video at public/videos/doi-introduction.mp4 to update it."
-                      : "Click play to watch."}
-                  </p>
+                <div className="absolute inset-0">
+                  {/* Thumbnail image */}
+                  <img
+                    src={POSTER_URL}
+                    alt="Data Obits Institute introduction thumbnail"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                  {/* Dark overlay so the play button stands out */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#071735]/85 via-[#071735]/40 to-[#071735]/30"></div>
+
+                  <div className="relative z-10 w-full h-full flex flex-col items-center justify-center text-center p-6">
+                    <button
+                      onClick={() => setShowVideo(true)}
+                      aria-label="Play introduction video"
+                      className="w-20 h-20 rounded-full flex items-center justify-center mb-4 transition-all bg-brand-blue hover:bg-blue-600 hover:scale-110 shadow-[0_0_40px_rgba(48,72,245,0.7)]"
+                    >
+                      <PlayCircle size={40} className="text-white" />
+                    </button>
+                    <h3 className="text-white font-bold text-lg md:text-xl">Play the DOI Introduction</h3>
+                  </div>
                 </div>
               )}
             </div>
