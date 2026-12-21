@@ -3,7 +3,7 @@ import {
   GraduationCap, ArrowRight, Star, Users, BookOpen,
   CheckCircle, Loader2, Lock, X, ShieldCheck, Quote,
   Target, Zap, Briefcase, Award, TrendingUp, Code2,
-  Database, PlayCircle, Menu, Rocket, BarChart3, Cpu, Layers,
+  Database, PlayCircle, PauseCircle, Menu, Rocket, BarChart3, Cpu, Layers,
   Brain, Network, Cloud, Shield, Server, Terminal
 } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
@@ -427,6 +427,7 @@ const VIDEO_URL = "/videos/doi-introduction.mp4";
 
 const IntroVideoSection = () => {
   const [showVideo, setShowVideo] = useState(false);
+  const [playing, setPlaying] = useState(false); 
   const hasVideo = Boolean(VIDEO_URL);
   const isEmbed = VIDEO_URL.includes("youtube") || VIDEO_URL.includes("vimeo");
   const isDirectFile = hasVideo && !isEmbed;
@@ -452,14 +453,22 @@ const IntroVideoSection = () => {
 
         <Reveal delay={150}>
           <div className="relative rounded-3xl overflow-hidden border border-brand-border bg-[#071735] shadow-[0_30px_80px_rgba(7,23,53,0.35)]">
-            <div className="relative aspect-video w-full">
+            <div
+              className="relative aspect-video w-full select-none"
+              onContextMenu={(e) => e.preventDefault()}
+            >
               {!POSTER_URL && (
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(48,72,245,0.4),transparent_60%),radial-gradient(circle_at_70%_70%,rgba(34,211,238,0.3),transparent_60%),#071735]"></div>
               )}
               {POSTER_URL && (
-                <img src={POSTER_URL} alt="Data Obits Institute introduction poster" className="absolute inset-0 w-full h-full object-cover" />
+                <img
+                  src={POSTER_URL}
+                  alt="Data Obits Institute introduction poster"
+                  className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                  draggable={false}
+                />
               )}
-
+            
               {showVideo && hasVideo ? (
                 isEmbed ? (
                   <iframe
@@ -470,26 +479,55 @@ const IntroVideoSection = () => {
                     allowFullScreen
                   />
                 ) : (
-                  <video
-                    src={VIDEO_URL}
-                    poster={POSTER_URL}
-                    controls
-                    autoPlay
-                    preload="metadata"
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
+                  <>
+                    {/* Native video: hidden controls, disabled download-related browser UI */}
+                    <video
+                      id="doi-intro-video"
+                      src={VIDEO_URL}
+                      poster={POSTER_URL || undefined}
+                      autoPlay
+                      playsInline
+                      preload="metadata"
+                      controls={false}
+                      controlsList="nodownload noplaybackrate noremoteplayback"
+                      disablePictureInPicture
+                      onContextMenu={(e) => e.preventDefault()}
+                      onEnded={() => setPlaying(false)}   
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                    {/* Custom play/pause button — the only visible control */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const v = document.getElementById("doi-intro-video") as HTMLVideoElement | null;
+                        if (!v) return;
+                        if (v.paused) {
+                          v.play();
+                          setPlaying(true);
+                        } else {
+                          v.pause();
+                          setPlaying(false);
+                        }
+                      }}
+                      aria-label={playing ? "Pause video" : "Play video"}
+                      className="absolute bottom-4 left-4 z-20 w-12 h-12 rounded-full bg-black/60 backdrop-blur-md border border-white/30 flex items-center justify-center text-white hover:bg-black/80 transition-colors"
+                    >
+                      {playing ? <PauseCircle size={22} /> : <PlayCircle size={22} />}
+                    </button>
+                  </>
                 )
               ) : (
                 <div className="absolute inset-0">
-                  {/* Thumbnail image */}
-                  <img
-                    src={POSTER_URL}
-                    alt="Data Obits Institute introduction thumbnail"
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                  {/* Dark overlay so the play button stands out */}
+                  {POSTER_URL && (
+                    <img
+                      src={POSTER_URL}
+                      alt="Data Obits Institute introduction thumbnail"
+                      className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                      draggable={false}
+                    />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#071735]/85 via-[#071735]/40 to-[#071735]/30"></div>
-
+            
                   <div className="relative z-10 w-full h-full flex flex-col items-center justify-center text-center p-6">
                     <button
                       onClick={() => setShowVideo(true)}
