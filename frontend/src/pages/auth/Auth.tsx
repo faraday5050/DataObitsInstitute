@@ -3,8 +3,8 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import api from "../../lib/api";
 import {
   ArrowRight, Eye, EyeOff, GraduationCap, ArrowLeft,
-  BarChart3, Code2, Trophy, Rocket, Database, TrendingUp,
-  Mail, Lock, Brain, Network, Cloud, Shield, Cpu
+  BarChart3, Code2, Trophy, Rocket,
+  Mail, Lock
 } from "lucide-react";
 
 export default function Auth() {
@@ -64,15 +64,6 @@ export default function Auth() {
     }
   };
 
-  // ================= PYTHON MARK (inline SVG) =================
-  const PythonMark = ({ size = 20 }: { size?: number }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M11.9 2C8.6 2 8.7 3.4 8.7 3.4V6h6.4v1.2H6.4S2 6.5 2 10.9c0 4.4 3.8 4.3 3.8 4.3h2.3v-2.6s-.1-3.8 3.7-3.8h6.4s3.5.1 3.5-3.4C21.8 5.4 18.7 2 11.9 2ZM8.4 3.9a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z" fill="#3776AB"/>
-      <path d="M12.1 22c3.3 0 3.2-1.4 3.2-1.4V18h-6.4v-1.2h8.7S22 17.5 22 13.1c0-4.4-3.8-4.3-3.8-4.3h-2.3v2.6s.1 3.8-3.7 3.8H5.8S2.3 15.1 2.3 18.6C2.3 18.6 2.2 22 9 22h3.1Zm3.5-1.9a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" fill="#FFD343"/>
-    </svg>
-  );
-
- 
   // ================= NAVY PANEL CONTENT (desktop) =================
   const NavyPanelContent = () => (
     <div className="relative w-full h-full flex flex-col justify-between p-6 md:p-7 text-white overflow-hidden select-none">
@@ -127,37 +118,11 @@ export default function Auth() {
             ))}
           </div>
 
-          {/* HERO IMAGE + ORBITAL RINGS + FLOATING ICONS */}
+          {/* HERO IMAGE + ORBITAL RINGS */}
           <div className="sm:col-span-7 relative h-40 xl:h-44 flex items-center justify-center">
             {/* Orbital rings */}
             <div className="absolute w-[118%] h-[80px] rounded-[50%] -rotate-12 border-2 border-cyan-400/45 shadow-[0_0_25px_rgba(34,211,238,0.55),inset_0_0_18px_rgba(48,72,245,0.35)] z-10"></div>
             <div className="absolute w-[100%] h-[60px] rounded-[50%] rotate-[18deg] border border-brand-blue/50 z-10"></div>
-
-            {/* Floating icons around the hero image */}
-            <FloatingIcon className="-top-1 left-0" delay={0} duration={9}>
-              <PythonMark size={13} />
-            </FloatingIcon>
-            <FloatingIcon className="top-1 right-0" delay={1.2} duration={11}>
-              <Database size={12} className="text-cyan-300" />
-            </FloatingIcon>
-            <FloatingIcon className="top-[40%] -left-2" delay={2.2} duration={10}>
-              <Brain size={12} className="text-blue-300" />
-            </FloatingIcon>
-            <FloatingIcon className="top-[45%] -right-2" delay={0.8} duration={12}>
-              <BarChart3 size={12} className="text-cyan-300" />
-            </FloatingIcon>
-            <FloatingIcon className="bottom-0 left-[20%]" delay={1.8} duration={11}>
-              <Network size={12} className="text-indigo-300" />
-            </FloatingIcon>
-            <FloatingIcon className="bottom-0 right-[20%]" delay={2.8} duration={9}>
-              <Cloud size={12} className="text-cyan-300" />
-            </FloatingIcon>
-            <FloatingIcon className="-bottom-1 left-1/2 -translate-x-1/2" delay={3.4} duration={13}>
-              <Cpu size={12} className="text-blue-300" />
-            </FloatingIcon>
-            <FloatingIcon className="top-[15%] left-[25%]" delay={4.0} duration={10}>
-              <Shield size={12} className="text-cyan-300" />
-            </FloatingIcon>
 
             {/* The actual hero image from the landing page */}
             <div className="relative z-20 w-full flex items-center justify-center animate-[heroFloat_6s_ease-in-out_infinite]">
