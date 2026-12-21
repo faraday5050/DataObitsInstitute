@@ -244,14 +244,14 @@ export default function Auth() {
     </div>
   );
 
-  // ================= EXPANDED NON-RECTANGLE NAVY SHAPE =================
-  // Widened so the curved form-facing edge stays well clear of the content
-  // (content stays inside the navy panel on both Login and Register states).
+  // ================= CURVED NON-RECTANGLE NAVY SHAPE =================
+  // Preserves the bent/curved profile and extends the form-facing edge
+  // to reach exactly the center divider (x=600 on left / x=0 on right).
   const NavyShape = ({ side }: { side: "left" | "right" }) => {
     const leftPath =
-      "M0,0 L590,0 C620,140 590,280 570,380 C550,490 590,600 570,700 L0,700 Z";
+      "M0,0 L520,0 C560,120 600,260 600,350 C600,450 560,580 520,700 L0,700 Z";
     const rightPath =
-      "M600,0 L10,0 C-20,140 10,280 30,380 C50,490 10,600 30,700 L600,700 Z";
+      "M600,0 L80,0 C40,120 0,260 0,350 C0,450 40,580 80,700 L600,700 Z";
 
     return (
       <svg
@@ -273,8 +273,8 @@ export default function Auth() {
         <path
           d={
             side === "left"
-              ? "M590,0 C620,140 590,280 570,380 C550,490 590,600 570,700"
-              : "M10,0 C-20,140 10,280 30,380 C50,490 10,600 30,700"
+              ? "M520,0 C560,120 600,260 600,350 C600,450 560,580 520,700"
+              : "M80,0 C40,120 0,260 0,350 C0,450 40,580 80,700"
           }
           fill="none"
           stroke="#22D3EE"
@@ -288,13 +288,9 @@ export default function Auth() {
   // ================= ICE-LEVEL GRID + ICE SHARDS BACKGROUND =================
   const IcePatternBackground = () => (
     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-      {/* Base cool ice-mist gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-[#EAF4FF] via-[#DCEEFF] to-[#EEF6FF]" />
-
-      {/* Frosted floor sheen */}
       <div className="absolute bottom-0 left-0 right-0 h-[55%] bg-gradient-to-t from-white/80 via-cyan-50/40 to-transparent" />
 
-      {/* ICE GRID LAYER — perspective grid lines glowing on the ice floor */}
       <svg
         className="absolute inset-0 w-full h-full"
         viewBox="0 0 1440 900"
@@ -329,17 +325,13 @@ export default function Auth() {
           </filter>
         </defs>
 
-        {/* ICE GRID: perspective floor grid converging upward */}
         <g stroke="url(#iceGridStroke)" strokeWidth="1.2" fill="none">
-          {/* horizontal grid lines (wider near bottom, closer near horizon) */}
           <line x1="0" y1="440" x2="1440" y2="440" opacity="0.35" />
           <line x1="0" y1="500" x2="1440" y2="500" opacity="0.45" />
           <line x1="0" y1="570" x2="1440" y2="570" opacity="0.55" />
           <line x1="0" y1="650" x2="1440" y2="650" opacity="0.65" />
           <line x1="0" y1="740" x2="1440" y2="740" opacity="0.75" />
           <line x1="0" y1="830" x2="1440" y2="830" opacity="0.85" />
-
-          {/* vertical grid lines converging toward center-top (perspective) */}
           <line x1="720" y1="440" x2="720" y2="900" />
           <line x1="600" y1="440" x2="520" y2="900" />
           <line x1="840" y1="440" x2="920" y2="900" />
@@ -351,14 +343,12 @@ export default function Auth() {
           <line x1="1200" y1="440" x2="1520" y2="900" />
         </g>
 
-        {/* Frost haze patches */}
         <ellipse cx="260" cy="760" rx="220" ry="60" fill="#E0F7FF" opacity="0.55" filter="url(#iceSoftGlow)" />
         <ellipse cx="1150" cy="720" rx="260" ry="70" fill="#CFFAFE" opacity="0.5" filter="url(#iceSoftGlow)" />
         <ellipse cx="760" cy="840" rx="300" ry="70" fill="#DBEAFE" opacity="0.55" filter="url(#iceSoftGlow)" />
         <ellipse cx="130" cy="210" rx="160" ry="46" fill="#E0F7FF" opacity="0.45" filter="url(#iceSoftGlow)" />
         <ellipse cx="1320" cy="240" rx="170" ry="48" fill="#CFFAFE" opacity="0.4" filter="url(#iceSoftGlow)" />
 
-        {/* Large ice shards */}
         <g filter="url(#iceBlur)">
           <path d="M90 690 L170 640 L230 700 L160 760 Z" fill="url(#iceA)" />
           <path d="M170 640 L230 700 L210 672 Z" fill="#FFFFFF" opacity="0.7" />
@@ -380,7 +370,6 @@ export default function Auth() {
           <path d="M340 180 L370 158 L392 184 L362 206 Z" fill="url(#iceC)" opacity="0.8" />
         </g>
 
-        {/* Bright refraction highlights */}
         <g opacity="0.75">
           <path d="M170 640 L210 672" stroke="#FFFFFF" strokeWidth="2.5" />
           <path d="M610 580 L640 632" stroke="#FFFFFF" strokeWidth="2.5" />
@@ -396,7 +385,7 @@ export default function Auth() {
     <div className="min-h-screen flex items-center justify-center p-3 sm:p-4 lg:p-0 font-sans relative overflow-hidden">
       <IcePatternBackground />
 
-      {/* ===== MOBILE TABS (interactive switcher) ===== */}
+      {/* ===== MOBILE TABS ===== */}
       <div className="lg:hidden fixed top-0 left-0 right-0 bg-white/85 backdrop-blur-md border-b border-brand-border z-40 flex shadow-sm">
         <button
           onClick={() => togglePanel(false)}
@@ -479,7 +468,7 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* EXPANDED NON-RECTANGLE SLIDING NAVY PANEL (left side) */}
+            {/* CURVED SLIDING NAVY PANEL (left side) */}
             <div
               className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
               ${isSignUp ? 'translate-x-0' : '-translate-x-full'}`}
@@ -565,7 +554,7 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* EXPANDED NON-RECTANGLE SLIDING NAVY PANEL (right side, mirrored) */}
+            {/* CURVED SLIDING NAVY PANEL (right side, mirrored) */}
             <div
               className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
               ${isSignUp ? 'translate-x-full' : 'translate-x-0'}`}
@@ -580,9 +569,8 @@ export default function Auth() {
 
         </div>
 
-        {/* ================= MOBILE INTERACTIVE FORMS (inside card, below header) ================= */}
+        {/* ================= MOBILE INTERACTIVE FORMS (UNTOUCHED) ================= */}
         <div className="lg:hidden relative z-20 bg-white/95 backdrop-blur-xl rounded-3xl overflow-hidden">
-          {/* Mobile navy mini-header */}
           <div className="relative bg-gradient-to-br from-[#020612] via-[#071431] to-[#0F2660] px-5 pt-5 pb-5 text-white overflow-hidden">
             <div className="absolute -top-10 -right-10 w-32 h-32 bg-brand-blue/25 rounded-full blur-2xl"></div>
             <div className="absolute -bottom-10 -left-10 w-28 h-28 bg-cyan-400/15 rounded-full blur-2xl"></div>
@@ -608,7 +596,6 @@ export default function Auth() {
           </div>
 
           <div className="p-5">
-            {/* LOGIN FORM (mobile) */}
             {!isSignUp ? (
               <div>
                 <h1 className="text-xl font-bold text-brand-navy mb-1 flex items-center gap-2">
@@ -659,7 +646,6 @@ export default function Auth() {
                 </p>
               </div>
             ) : (
-              /* REGISTER FORM (mobile) */
               <div>
                 <h1 className="text-xl font-bold text-brand-navy mb-0.5">Create Account</h1>
                 <p className="text-brand-muted text-xs mb-4">Join thousands of learners today.</p>
