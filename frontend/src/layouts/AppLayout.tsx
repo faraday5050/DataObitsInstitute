@@ -124,66 +124,130 @@ export default function AppLayout() {
   return (
     <div className="flex h-[100dvh] bg-brand-bg overflow-hidden relative">
       
+      {/* Mobile drawer backdrop */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm transition-opacity" onClick={() => setIsMobileMenuOpen(false)} />
+        <div
+          className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm transition-opacity"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
       )}
 
-      <aside className={`
-        fixed inset-y-0 left-0 z-50 bg-brand-deepNavy border-r border-brand-navy flex flex-col transition-all duration-300 ease-in-out shadow-2xl
-        md:relative md:translate-x-0
-        ${isMobileMenuOpen ? 'translate-x-0 w-64' : '-translate-x-full w-64'}
-        ${!isMobileMenuOpen ? 'md:w-20 md:hover:w-64' : 'md:w-64'}
-        group
-      `}>
-        
-        {/* HEADER WITH FIXED LOGO POSITIONING */}
-        <div className="h-16 flex items-center border-b border-brand-navy bg-brand-navy/30 overflow-hidden">
-          
-          {/* Mobile Header (Untouched) */}
+      {/* ===================== SIDEBAR ===================== */}
+      <aside
+        className={`
+          fixed inset-y-0 left-0 z-50 flex flex-col
+          bg-gradient-to-b from-[#071735] via-[#0A1D45] to-[#0B1B3A]
+          border-r border-[#1E3252]
+          transition-all duration-300 ease-in-out shadow-[4px_0_40px_rgba(7,23,53,0.4)]
+          md:relative md:translate-x-0
+          ${isMobileMenuOpen ? 'translate-x-0 w-64' : '-translate-x-full w-64'}
+          ${!isMobileMenuOpen ? 'md:w-20 md:hover:w-64' : 'md:w-64'}
+          group overflow-hidden
+        `}
+      >
+        {/* Cyan→blue vertical accent on the right edge */}
+        <div className="pointer-events-none absolute top-0 right-0 w-[2px] h-full bg-gradient-to-b from-cyan-400/60 via-brand-blue/60 to-transparent"></div>
+        {/* Subtle radial glow behind the logo area */}
+        <div className="pointer-events-none absolute -top-24 -left-16 w-64 h-64 bg-cyan-400/10 rounded-full blur-3xl"></div>
+
+        {/* ===================== LOGO HEADER ===================== */}
+        <div className="relative h-16 flex items-center border-b border-[#1E3252] bg-gradient-to-r from-[#0B1B3A] to-[#0A1D45] overflow-hidden shrink-0">
+
+          {/* Mobile header */}
           <div className="flex md:hidden items-center justify-between w-full px-4">
             <div className="flex items-center gap-2">
-              <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain flex-shrink-0" />
-              <span className="text-lg font-bold text-white">Data Obits Institute</span>
+              <img
+                src="/logo.png"
+                alt="Data Obits Institute"
+                className="w-8 h-8 object-contain flex-shrink-0 drop-shadow-[0_0_8px_rgba(34,211,238,0.5)]"
+              />
+              <div className="leading-tight">
+                <p className="text-sm font-black tracking-tight text-white">Data Obits</p>
+                <p className="text-[8px] font-bold uppercase tracking-[0.22em] text-cyan-300">Institute</p>
+              </div>
             </div>
-            <button className="text-brand-pale hover:text-white" onClick={() => setIsMobileMenuOpen(false)}>
-              <X size={24} />
+            <button
+              className="text-brand-pale hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              <X size={22} />
             </button>
           </div>
 
-          {/* Desktop Header */}
-          <div className="hidden md:flex w-full h-full items-center justify-center group-hover:justify-start group-hover:px-6 transition-all duration-300">
-            
-            {/* Logo Container - ALWAYS perfectly centered in the 80px collapsed width */}
+          {/* Desktop header */}
+          <div className="hidden md:flex w-full h-full items-center justify-center group-hover:justify-start group-hover:px-5 transition-all duration-300">
             <div className="w-[80px] flex-shrink-0 flex items-center justify-center group-hover:w-auto group-hover:justify-start">
-              <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
+              <div className="relative">
+                <img
+                  src="/logo.png"
+                  alt="Data Obits Institute"
+                  className="w-9 h-9 object-contain drop-shadow-[0_0_10px_rgba(34,211,238,0.55)]"
+                />
+              </div>
             </div>
-            
-            {/* Text Container - Completely hidden when collapsed, appears on hover */}
-            <span className="text-lg font-bold text-white hidden group-hover:block whitespace-nowrap transition-all duration-300 ml-2">
-              Data Obits Institute
-            </span>
-            
+            <div className="hidden group-hover:flex flex-col leading-tight ml-2 whitespace-nowrap">
+              <span className="text-sm font-black tracking-tight text-white">Data Obits</span>
+              <span className="text-[8px] font-bold uppercase tracking-[0.22em] text-cyan-300">Institute</span>
+            </div>
           </div>
         </div>
-        
-        <nav className="flex-1 p-3 space-y-6 overflow-y-auto overflow-x-hidden custom-scrollbar">
+
+        {/* ===================== NAV GROUPS ===================== */}
+        <nav className="relative flex-1 p-3 space-y-6 overflow-y-auto overflow-x-hidden custom-scrollbar">
           {navGroups.map((group, idx) => (
             <div key={idx}>
-              <p className={`text-[10px] font-bold uppercase tracking-wider mb-2 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-300 pl-3 whitespace-nowrap ${group.title === 'Admin Area' ? 'text-brand-blue' : 'text-red-400'}`}>{group.title}</p>
+              <p
+                className={`
+                  flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] mb-2 pl-3 whitespace-nowrap
+                  opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-300
+                  ${group.title === 'Admin Area' ? 'text-cyan-300' : 'text-rose-400'}
+                `}
+              >
+                <span
+                  className={`inline-block w-1.5 h-1.5 rounded-full ${
+                    group.title === 'Admin Area' ? 'bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.9)]' : 'bg-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.8)]'
+                  }`}
+                ></span>
+                {group.title}
+              </p>
+
               <div className="space-y-1">
                 {group.items.map((item) => {
-                  const isActive = location.pathname === item.path || (item.path !== '/app/dashboard' && location.pathname.startsWith(item.path));
+                  const isActive =
+                    location.pathname === item.path ||
+                    (item.path !== '/app/dashboard' && location.pathname.startsWith(item.path));
+
                   return (
                     <Link
                       key={item.name}
                       to={item.path}
-                      className={`flex items-center gap-4 rounded-lg p-3 text-sm font-medium transition-colors ${
-                        isActive ? 'bg-brand-blue text-white shadow-md' : 'text-brand-pale hover:bg-white/10 hover:text-white'
-                      }`}
                       title={item.name}
+                      className={`
+                        relative flex items-center gap-4 rounded-xl p-3 text-sm font-medium
+                        transition-all duration-300 overflow-hidden group/item
+                        ${isActive
+                          ? 'bg-gradient-to-r from-brand-blue to-[#1a7ffb] text-white shadow-[0_0_20px_rgba(48,72,245,0.45)]'
+                          : 'text-brand-pale hover:bg-white/5 hover:text-white'}
+                      `}
                     >
-                      <div className="flex-shrink-0">{item.icon}</div>
-                      <span className="opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">{item.name}</span>
+                      {/* active left accent bar */}
+                      {isActive && (
+                        <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.9)]"></span>
+                      )}
+                      {/* hover radial highlight */}
+                      <span className="pointer-events-none absolute inset-0 opacity-0 group-hover/item:opacity-100 transition-opacity duration-300 bg-[radial-gradient(circle_at_20%_50%,rgba(34,211,238,0.18),transparent_60%)]"></span>
+
+                      <div
+                        className={`
+                          relative flex-shrink-0 transition-transform duration-300
+                          ${isActive ? 'scale-110 drop-shadow-[0_0_6px_rgba(34,211,238,0.7)]' : 'group-hover/item:scale-110'}
+                        `}
+                      >
+                        {item.icon}
+                      </div>
+                      <span className="relative opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
+                        {item.name}
+                      </span>
                     </Link>
                   );
                 })}
@@ -192,14 +256,25 @@ export default function AppLayout() {
           ))}
         </nav>
 
-        <div className="p-3 border-t border-brand-navy">
-          <button onClick={handleLogout} className="flex items-center gap-4 w-full rounded-lg p-3 text-sm font-medium text-red-400 hover:bg-red-500/20 hover:text-red-300 transition-colors" title="Sign Out">
-            <LogOut size={20} className="flex-shrink-0" />
-            <span className="opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Sign Out</span>
+        {/* ===================== SIGN OUT ===================== */}
+        <div className="relative p-3 border-t border-[#1E3252] bg-[#0A1D45]/60 backdrop-blur-sm">
+          <button
+            onClick={handleLogout}
+            title="Sign Out"
+            className="flex items-center gap-4 w-full rounded-xl p-3 text-sm font-medium text-rose-300 hover:bg-rose-500/15 hover:text-rose-200 transition-all duration-300 group/logout"
+          >
+            <LogOut
+              size={20}
+              className="flex-shrink-0 transition-transform duration-300 group-hover/logout:scale-110"
+            />
+            <span className="opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
+              Sign Out
+            </span>
           </button>
         </div>
       </aside>
 
+      {/* ===================== MAIN ===================== */}
       <main className="flex-1 flex flex-col overflow-hidden relative w-full">
         <header className="h-16 bg-white border-b border-brand-border flex items-center justify-between px-4 md:px-8 z-30 shadow-sm w-full">
           <div className="flex items-center gap-3">
@@ -207,7 +282,7 @@ export default function AppLayout() {
               <Menu size={24} />
             </button>
             <div className="hidden md:block p-2 bg-blue-50 text-brand-blue rounded-lg">
-               <LayoutDashboard size={20} />
+              <LayoutDashboard size={20} />
             </div>
             <h1 className="text-lg md:text-xl font-black text-brand-navy tracking-tight truncate max-w-[200px] md:max-w-none">{pageTitle}</h1>
           </div>
