@@ -8,7 +8,7 @@ import {
 import { useEffect, useState, useRef } from "react";
 import api from "../../lib/api";
 
-/* ===================== REVEAL (IntersectionObserver) ===================== */
+/* ===================== REVEAL ===================== */
 const Reveal = ({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) => {
   const [isVisible, setIsVisible] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -40,68 +40,77 @@ const Reveal = ({ children, delay = 0, className = "" }: { children: React.React
   );
 };
 
-/* ===================== DIRECTIONAL SPRING CARD ===================== */
-/* Lightweight spring-based directional entrance, no external dependency */
-type Dir = "top-left" | "right" | "bottom-left" | "top-right";
-
-const SpringCard = ({
-  children,
-  dir,
-  delay = 0,
-  className = "",
-}: {
-  children: React.ReactNode;
-  dir: Dir;
-  delay?: number;
-  className?: string;
-}) => {
-  const [state, setState] = useState<"idle" | "spring" | "settled">("idle");
-  const ref = useRef<HTMLDivElement>(null);
+/* ===================== SCROLL PROGRESS HOOK ===================== */
+const useScrollProgress = (ref: React.RefObject<HTMLElement>) => {
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) { setState("settled"); return; }
+    if (reduced) { setProgress(1); return; }
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => setState("spring"), delay);
-          setTimeout(() => setState("settled"), delay + 1000);
-          observer.unobserve(entry.target);
-        }
-      },
-      { threshold: 0.15 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [delay]);
+    const onScroll = () => {
+      if (!ref.current) return;
+      const rect = ref.current.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const start = vh * 0.95;
+      const end = vh * 0.35;
+      const p = (start - rect.top) / (start - end);
+      setProgress(Math.min(1, Math.max(0, p)));
+    };
 
-  const start: Record<Dir, string> = {
-    "top-left": "translate(-90vw, -70vh) rotate(-14deg)",
-    "right": "translate(90vw, 15vh) rotate(11deg)",
-    "bottom-left": "translate(-80vw, 70vh) rotate(9deg)",
-    "top-right": "translate(80vw, -65vh) rotate(-12deg)",
-  };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [ref]);
 
-  const transform =
-    state === "idle"
-      ? start[dir]
-      : state === "spring"
-      ? "translate(0, 0) rotate(0deg)"
-      : "translate(0, 0) rotate(0deg)";
+  return progress;
+};
 
-  const transition =
-    state === "spring"
-      ? `transform 900ms cubic-bezier(0.34, 1.56, 0.64, 1)` // overshoot + settle
-      : state === "idle"
-      ? "none"
-      : "transform 400ms ease-out";
+/* ===================== SCROLL-DRIVEN CARD ===================== */
+const easeOutBack = (t: number) => {
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+};
+
+const ScrollCard = ({
+  children,
+  index,
+  sectionProgress,
+  className = "",
+}: {
+  children: React.ReactNode;
+  index: number;
+  sectionProgress: number;
+  className?: string;
+}) => {
+  const start = index * 0.15;
+  const end = start + 0.45;
+  const local = Math.min(1, Math.max(0, (sectionProgress - start) / (end - start)));
+  const eased = easeOutBack(local);
+
+  const fromLeft = index % 2 === 0;
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+  const distance = isMobile ? 40 : 60;
+  const rotation = isMobile ? 8 : 12;
+
+  const translateX = `${(fromLeft ? -1 : 1) * (1 - eased) * distance}vw`;
+  const rotate = `${(fromLeft ? -1 : 1) * (1 - eased) * rotation}deg`;
+  const scale = 0.94 + eased * 0.06;
+  const opacity = Math.min(1, local * 1.4);
 
   return (
     <div
-      ref={ref}
-      style={{ transform, transition, willChange: "transform" }}
-      className={`${className}`}
+      className={className}
+      style={{
+        transform: `translate3d(${translateX}, 0, 0) rotate(${rotate}) scale(${scale})`,
+        opacity,
+        willChange: "transform, opacity",
+      }}
     >
       {children}
     </div>
@@ -168,8 +177,7 @@ const TechMarquee = () => (
 );
 
 /* ===================== INTRO VIDEO ===================== */
-/* Replace VIDEO_URL with the real DOI introduction video when supplied. */
-const VIDEO_URL = ""; // <-- TODO: add official DOI intro video URL (mp4 or embed)
+const VIDEO_URL = "";
 
 const IntroVideoSection = () => {
   const [showVideo, setShowVideo] = useState(false);
@@ -187,9 +195,7 @@ const IntroVideoSection = () => {
             <div className="inline-flex items-center gap-2 bg-blue-50 text-brand-blue px-3 py-1 rounded-full text-xs font-bold mb-4">
               <PlayCircle size={14} /> Watch Introduction
             </div>
-            <h2 className="font-display text-3xl md:text-5xl font-bold text-brand-navy mb-4">
-              Meet Data Obits Institute
-            </h2>
+            <h2 className="font-display text-3xl md:text-5xl font-bold text-brand-navy mb-4">Meet Data Obits Institute</h2>
             <p className="text-brand-muted max-w-2xl mx-auto">
               A quick look at how DOI works — structured pathways, hands-on practice, assessments and capstones.
             </p>
@@ -199,18 +205,11 @@ const IntroVideoSection = () => {
         <Reveal delay={150}>
           <div className="relative rounded-3xl overflow-hidden border border-brand-border bg-[#071735] shadow-[0_30px_80px_rgba(7,23,53,0.35)]">
             <div className="relative aspect-video w-full">
-              {/* Poster / ambient background */}
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(48,72,245,0.4),transparent_60%),radial-gradient(circle_at_70%_70%,rgba(34,211,238,0.3),transparent_60%),#071735]"></div>
 
               {showVideo && hasVideo ? (
                 VIDEO_URL.includes("youtube") || VIDEO_URL.includes("vimeo") ? (
-                  <iframe
-                    src={VIDEO_URL}
-                    title="Data Obits Institute Introduction"
-                    className="absolute inset-0 w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
+                  <iframe src={VIDEO_URL} title="Data Obits Institute Introduction" className="absolute inset-0 w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
                 ) : (
                   <video src={VIDEO_URL} controls autoPlay className="absolute inset-0 w-full h-full object-cover" />
                 )
@@ -220,9 +219,7 @@ const IntroVideoSection = () => {
                     onClick={() => hasVideo && setShowVideo(true)}
                     aria-label="Play introduction video"
                     className={`w-20 h-20 rounded-full flex items-center justify-center mb-4 transition-all ${
-                      hasVideo
-                        ? "bg-brand-blue hover:bg-blue-600 hover:scale-110 shadow-[0_0_40px_rgba(48,72,245,0.7)]"
-                        : "bg-white/10 border border-white/20 cursor-default"
+                      hasVideo ? "bg-brand-blue hover:bg-blue-600 hover:scale-110 shadow-[0_0_40px_rgba(48,72,245,0.7)]" : "bg-white/10 border border-white/20 cursor-default"
                     }`}
                   >
                     <PlayCircle size={40} className="text-white" />
@@ -231,9 +228,7 @@ const IntroVideoSection = () => {
                     {hasVideo ? "Play the DOI Introduction" : "DOI Introduction Video"}
                   </h3>
                   <p className="text-brand-pale text-xs md:text-sm max-w-md">
-                    {hasVideo
-                      ? "Click play to watch."
-                      : "The official introduction video will be available here shortly."}
+                    {hasVideo ? "Click play to watch." : "The official introduction video will be available here shortly."}
                   </p>
                 </div>
               )}
@@ -304,6 +299,19 @@ export default function LandingPage() {
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
+
+  const whySectionRef = useRef<HTMLDivElement>(null);
+  const whyProgress = useScrollProgress(whySectionRef);
+
+  /* Smooth scroll with sticky-nav offset */
+  const scrollToSection = (hash: string) => {
+    const el = document.querySelector(hash);
+    if (!el) return;
+    const navOffset = scrolled ? 72 : 84;
+    const top = (el as HTMLElement).getBoundingClientRect().top + window.scrollY - navOffset;
+    window.scrollTo({ top, behavior: "smooth" });
+    setMobileMenu(false);
+  };
 
   useEffect(() => {
     api.get("/public-courses/")
@@ -385,10 +393,10 @@ export default function LandingPage() {
           </Link>
 
           <div className="hidden md:flex gap-8 text-sm font-medium text-white/90">
-            <a href="#hero" className="text-cyan-300 border-b-2 border-cyan-300 pb-1">Home</a>
-            <a href="#courses" className="hover:text-cyan-300 transition-colors">Courses</a>
-            <a href="#how-it-works" className="hover:text-cyan-300 transition-colors">How It Works</a>
-            <a href="#about" className="hover:text-cyan-300 transition-colors">Why Us</a>
+            <button onClick={() => scrollToSection("#hero")} className="text-cyan-300 border-b-2 border-cyan-300 pb-1">Home</button>
+            <button onClick={() => scrollToSection("#courses")} className="hover:text-cyan-300 transition-colors">Courses</button>
+            <button onClick={() => scrollToSection("#how-it-works")} className="hover:text-cyan-300 transition-colors">How It Works</button>
+            <button onClick={() => scrollToSection("#about")} className="hover:text-cyan-300 transition-colors">Why Us</button>
           </div>
 
           <div className="hidden md:flex items-center gap-3">
@@ -404,11 +412,11 @@ export default function LandingPage() {
         {mobileMenu && (
           <div className="md:hidden bg-[#071735]/95 backdrop-blur-xl border-b border-cyan-400/20 px-4 pb-4">
             <div className="flex flex-col gap-3 py-3 text-sm font-medium text-white">
-              <a href="#hero" onClick={() => setMobileMenu(false)} className="py-2">Home</a>
-              <a href="#courses" onClick={() => setMobileMenu(false)} className="py-2">Courses</a>
-              <a href="#how-it-works" onClick={() => setMobileMenu(false)} className="py-2">How It Works</a>
-              <a href="#about" onClick={() => setMobileMenu(false)} className="py-2">Why Us</a>
-              <a href="#intro-video" onClick={() => setMobileMenu(false)} className="py-2">Watch Introduction</a>
+              <button onClick={() => scrollToSection("#hero")} className="py-2 text-left">Home</button>
+              <button onClick={() => scrollToSection("#courses")} className="py-2 text-left">Courses</button>
+              <button onClick={() => scrollToSection("#how-it-works")} className="py-2 text-left">How It Works</button>
+              <button onClick={() => scrollToSection("#about")} className="py-2 text-left">Why Us</button>
+              <button onClick={() => scrollToSection("#intro-video")} className="py-2 text-left">Watch Introduction</button>
             </div>
             <div className="flex gap-3 pt-2">
               <Link to="/login" className="flex-1 text-center py-2.5 text-sm font-medium text-white border border-white/25 rounded-lg">Login</Link>
@@ -419,7 +427,7 @@ export default function LandingPage() {
       </nav>
 
       {/* ============ HERO ============ */}
-      <section id="hero" className="relative w-full min-h-[620px] md:min-h-[780px] flex items-center bg-[#071735] overflow-hidden pt-20">
+      <section id="hero" className="relative w-full min-h-[620px] md:min-h-[780px] flex items-center bg-[#071735] overflow-hidden pt-20 scroll-mt-24">
         <ParticleField />
         <div className="absolute inset-0 z-0">
           <div className="absolute top-1/4 left-1/4 w-[40rem] h-[40rem] bg-brand-blue/20 rounded-full blur-3xl animate-pulse"></div>
@@ -443,23 +451,18 @@ export default function LandingPage() {
               <Link to="/register" className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white bg-brand-blue rounded-xl shadow-[0_0_25px_rgba(48,72,245,0.5)] hover:bg-blue-600 hover:scale-105 transition-all">
                 Explore Courses <ArrowRight size={18} className="ml-2" />
               </Link>
-              <a href="#intro-video" className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white border border-white/25 rounded-xl hover:bg-white/10 transition-all">
+              <button onClick={() => scrollToSection("#intro-video")} className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white border border-white/25 rounded-xl hover:bg-white/10 transition-all">
                 <PlayCircle size={18} className="mr-2" /> Watch Introduction
-              </a>
+              </button>
             </div>
           </div>
 
-          {/* Supplied DOI hero illustration */}
           <div className="relative h-[320px] md:h-[440px] flex items-center justify-center">
             <div className="absolute w-[110%] h-[75%] rounded-[50%] border-2 border-cyan-400/40 rotate-[-12deg] shadow-[0_0_30px_rgba(34,211,238,0.4)] z-0"></div>
             <div className="absolute w-[95%] h-[60%] rounded-[50%] border border-brand-blue/50 rotate-[18deg] z-0"></div>
 
             <div className="relative z-20 w-full flex items-center justify-center animate-[heroFloat_6s_ease-in-out_infinite]">
-              <img
-                src="/images/doi-hero-dashboard.png"
-                alt="Data Obits Institute student dashboard on a laptop"
-                className="w-full max-w-[520px] h-auto object-contain drop-shadow-[0_30px_60px_rgba(0,0,0,0.65)]"
-              />
+              <img src="/images/doi-hero-dashboard.png" alt="Data Obits Institute student dashboard on a laptop" className="w-full max-w-[520px] h-auto object-contain drop-shadow-[0_30px_60px_rgba(0,0,0,0.65)]" />
             </div>
           </div>
         </div>
@@ -477,8 +480,8 @@ export default function LandingPage() {
       {/* ============ TECH MARQUEE ============ */}
       <TechMarquee />
 
-      {/* ============ WHY DOI — REDESIGNED + DIRECTIONAL SPRING CARDS ============ */}
-      <section className="relative mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 overflow-hidden">
+      {/* ============ WHY DOI — SCROLL-DRIVEN DIRECTIONAL CARDS ============ */}
+      <section ref={whySectionRef} className="relative mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-10 left-10 w-80 h-80 bg-brand-blue/10 rounded-full blur-3xl"></div>
           <div className="absolute bottom-10 right-10 w-96 h-96 bg-cyan-400/10 rounded-full blur-3xl"></div>
@@ -496,10 +499,9 @@ export default function LandingPage() {
           </div>
         </Reveal>
 
-        <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 overflow-hidden">
           {[
             {
-              dir: "top-left" as Dir,
               icon: <BookOpen size={24} />,
               title: "Expert-Led Courses",
               desc: "Sequential, industry-aligned pathways taught by practitioners.",
@@ -507,7 +509,6 @@ export default function LandingPage() {
               accent: "text-blue-600",
             },
             {
-              dir: "right" as Dir,
               icon: <Code2 size={24} />,
               title: "Hands-On Practice",
               desc: "Interactive labs and practical exercises that build real muscle memory.",
@@ -515,7 +516,6 @@ export default function LandingPage() {
               accent: "text-cyan-600",
             },
             {
-              dir: "bottom-left" as Dir,
               icon: <Award size={24} />,
               title: "Certifications",
               desc: "Verified certificates earned only after you prove real competence.",
@@ -523,7 +523,6 @@ export default function LandingPage() {
               accent: "text-indigo-600",
             },
             {
-              dir: "top-right" as Dir,
               icon: <Rocket size={24} />,
               title: "Real-World Projects",
               desc: "Build a portfolio of capstones you can defend in any interview.",
@@ -531,8 +530,8 @@ export default function LandingPage() {
               accent: "text-purple-600",
             },
           ].map((f, i) => (
-            <SpringCard key={f.title} dir={f.dir} delay={i * 140}>
-              <div className={`group relative bg-white rounded-2xl p-6 h-full border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_18px_50px_rgba(48,72,245,0.18)] hover:-translate-y-1 transition-all duration-300 overflow-hidden`}>
+            <ScrollCard key={f.title} index={i} sectionProgress={whyProgress}>
+              <div className="group relative bg-white rounded-2xl p-6 h-full border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_18px_50px_rgba(48,72,245,0.18)] hover:-translate-y-1 transition-all duration-300 overflow-hidden">
                 <div className={`absolute inset-0 bg-gradient-to-br ${f.glow} opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none`}></div>
                 <div className="relative z-10">
                   <div className={`w-12 h-12 rounded-xl bg-brand-pale ${f.accent} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
@@ -542,16 +541,16 @@ export default function LandingPage() {
                   <p className="text-sm text-brand-muted leading-relaxed">{f.desc}</p>
                 </div>
               </div>
-            </SpringCard>
+            </ScrollCard>
           ))}
         </div>
       </section>
 
-      {/* ============ INTRO VIDEO SECTION ============ */}
+      {/* ============ INTRO VIDEO ============ */}
       <IntroVideoSection />
 
-      {/* ============ LEARNING PATHWAYS (PRESERVED) ============ */}
-      <section id="how-it-works" className="bg-white py-16 md:py-24 relative z-20">
+      {/* ============ LEARNING PATHWAYS ============ */}
+      <section id="how-it-works" className="bg-white py-16 md:py-24 relative z-20 scroll-mt-24">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
           <Reveal>
             <div className="text-center mb-12 md:mb-16">
@@ -610,7 +609,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ============ ROADMAP TO COMPETENCE (PRESERVED) ============ */}
+      {/* ============ ROADMAP ============ */}
       <section className="bg-[#071735] py-16 md:py-24 relative z-20 overflow-hidden">
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-brand-blue/15 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
         <div className="mx-auto max-w-7xl px-4 md:px-8 relative z-10">
@@ -626,7 +625,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ============ INSIDE THE PLATFORM — ASYMMETRIC REDESIGN, SQL LAB REMOVED ============ */}
+      {/* ============ INSIDE THE PLATFORM — NEON PERIMETER ON HOVER ============ */}
       <section className="relative bg-white py-16 md:py-24 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-20 right-10 w-96 h-96 bg-cyan-400/10 rounded-full blur-3xl"></div>
@@ -646,11 +645,10 @@ export default function LandingPage() {
             </div>
           </Reveal>
 
-          {/* Asymmetric editorial layout */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Featured panel */}
             <Reveal className="lg:col-span-6">
-              <div className="relative h-full min-h-[320px] rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#071735] via-[#0B1B3A] to-[#0F2660] p-8 flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300 shadow-[0_20px_60px_rgba(7,23,53,0.35)]">
+              <div className="neon-perimeter relative h-full min-h-[320px] rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#071735] via-[#0B1B3A] to-[#0F2660] p-8 flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300 shadow-[0_20px_60px_rgba(7,23,53,0.35)]" tabIndex={0}>
                 <div className="absolute inset-0 opacity-40 pointer-events-none">
                   <div className="absolute top-0 right-0 w-72 h-72 bg-cyan-400/20 rounded-full blur-3xl group-hover:bg-cyan-400/30 transition-colors"></div>
                   <div className="absolute bottom-0 left-0 w-72 h-72 bg-brand-blue/25 rounded-full blur-3xl"></div>
@@ -679,7 +677,7 @@ export default function LandingPage() {
                 { icon: <Layers size={22} />, title: "Resource Library", desc: "Downloadable materials, references and supplementary assets.", from: "from-cyan-500/15", to: "to-indigo-500/10", text: "text-cyan-600" },
               ].map((s, i) => (
                 <Reveal key={s.title} delay={i * 100}>
-                  <div className={`relative h-full rounded-2xl p-6 bg-white border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_18px_50px_rgba(48,72,245,0.16)] hover:-translate-y-1 transition-all duration-300 overflow-hidden group`}>
+                  <div className="neon-perimeter relative h-full rounded-2xl p-6 bg-white border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_18px_50px_rgba(48,72,245,0.16)] hover:-translate-y-1 transition-all duration-300 overflow-hidden group" tabIndex={0}>
                     <div className={`absolute inset-0 bg-gradient-to-br ${s.from} ${s.to} opacity-70 group-hover:opacity-100 transition-opacity pointer-events-none`}></div>
                     <div className="relative z-10">
                       <div className={`w-11 h-11 rounded-xl bg-brand-pale ${s.text} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
@@ -696,8 +694,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ============ FEATURED PATHWAYS — MODERNISED ============ */}
-      <section id="courses" className="relative mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 overflow-hidden">
+      {/* ============ FEATURED PATHWAYS ============ */}
+      <section id="courses" className="relative mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 overflow-hidden scroll-mt-24">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-0 left-1/4 w-96 h-96 bg-brand-blue/10 rounded-full blur-3xl"></div>
           <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-cyan-400/10 rounded-full blur-3xl"></div>
@@ -728,17 +726,11 @@ export default function LandingPage() {
                   className="card group cursor-pointer hover:-translate-y-2 transition-all duration-300 border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_20px_55px_rgba(48,72,245,0.18)] bg-white p-0 flex flex-col overflow-hidden h-full"
                 >
                   <div className="h-48 relative overflow-hidden bg-gray-200">
-                    <img
-                      src={getImageUrl(course, idx)}
-                      alt={course.title}
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-                    />
+                    <img src={getImageUrl(course, idx)} alt={course.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out" />
                     <div className="absolute inset-0 bg-gradient-to-t from-brand-deepNavy/60 via-transparent to-transparent opacity-80"></div>
                   </div>
                   <div className="p-6 flex flex-col flex-1">
-                    <h3 className="text-xl font-bold text-brand-navy mb-3 line-clamp-2 group-hover:text-brand-blue transition-colors">
-                      {course.title}
-                    </h3>
+                    <h3 className="text-xl font-bold text-brand-navy mb-3 line-clamp-2 group-hover:text-brand-blue transition-colors">{course.title}</h3>
                     <p className="text-sm text-brand-text mb-6 leading-relaxed line-clamp-3 flex-1">
                       {course.description || "Start this course to learn practical skills and master the concepts required for real-world application."}
                     </p>
@@ -758,12 +750,8 @@ export default function LandingPage() {
           </div>
         )}
 
-        {/* Centered View All Courses card-style button */}
         <div className="relative z-10 flex justify-center mt-10 md:mt-14">
-          <Link
-            to="/login"
-            className="group inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.08)] hover:border-brand-blue/50 hover:shadow-[0_16px_45px_rgba(48,72,245,0.2)] hover:-translate-y-0.5 transition-all"
-          >
+          <Link to="/login" className="group inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.08)] hover:border-brand-blue/50 hover:shadow-[0_16px_45px_rgba(48,72,245,0.2)] hover:-translate-y-0.5 transition-all">
             <span className="text-sm font-bold text-brand-navy group-hover:text-brand-blue transition-colors">View All Courses</span>
             <span className="w-8 h-8 rounded-full bg-brand-pale text-brand-blue flex items-center justify-center group-hover:translate-x-1 transition-transform">
               <ArrowRight size={16} />
@@ -772,8 +760,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ============ ABOUT / WHY US (PRESERVED) ============ */}
-      <section id="about" className="bg-[#071735] py-16 md:py-24 relative z-20 overflow-hidden">
+      {/* ============ ABOUT ============ */}
+      <section id="about" className="bg-[#071735] py-16 md:py-24 relative z-20 overflow-hidden scroll-mt-24">
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-brand-blue/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
         <div className="mx-auto max-w-7xl px-4 md:px-8 relative z-10">
           <Reveal>
@@ -805,7 +793,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ============ TESTIMONIALS (PRESERVED) ============ */}
+      {/* ============ TESTIMONIALS ============ */}
       <section className="mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 bg-white relative z-20">
         <Reveal>
           <div className="text-center mb-12 md:mb-16">
@@ -863,7 +851,7 @@ export default function LandingPage() {
         </Reveal>
       </section>
 
-      {/* ============ FOOTER (PRESERVED) ============ */}
+      {/* ============ FOOTER ============ */}
       <footer className="bg-brand-deepNavy pt-16 pb-8 relative z-20 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 md:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
@@ -954,6 +942,7 @@ export default function LandingPage() {
           0%, 100% { transform: translateY(0); }
           50% { transform: translateY(-10px); }
         }
+        html { scroll-behavior: smooth; }
         @media (prefers-reduced-motion: reduce) {
           *, *::before, *::after {
             animation-duration: 0.001ms !important;
