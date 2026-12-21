@@ -72,32 +72,7 @@ export default function Auth() {
     </svg>
   );
 
-  // ================= FLOATING ICON (around the hero image inside navy panel) =================
-  const FloatingIcon = ({
-    children,
-    className = "",
-    delay = 0,
-    duration = 8,
-  }: {
-    children: React.ReactNode;
-    className?: string;
-    delay?: number;
-    duration?: number;
-  }) => (
-    <div
-      className={`absolute z-30 pointer-events-none ${className}`}
-      style={{
-        animation: `iconFloat ${duration}s ease-in-out infinite`,
-        animationDelay: `${delay}s`,
-      }}
-    >
-      <div className="relative p-1.5 rounded-lg bg-white/10 border border-cyan-300/40 backdrop-blur-md shadow-[0_0_16px_rgba(34,211,238,0.45)]">
-        <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-cyan-400/25 to-brand-blue/25 opacity-70"></div>
-        <div className="relative z-10">{children}</div>
-      </div>
-    </div>
-  );
-
+ 
   // ================= NAVY PANEL CONTENT (desktop) =================
   const NavyPanelContent = () => (
     <div className="relative w-full h-full flex flex-col justify-between p-6 md:p-7 text-white overflow-hidden select-none">
