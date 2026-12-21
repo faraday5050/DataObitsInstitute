@@ -69,63 +69,50 @@ export default function Auth() {
     <div className="relative z-20 w-full max-w-[230px] mx-auto drop-shadow-[0_20px_35px_rgba(0,0,0,0.65)]">
       <svg viewBox="0 0 320 210" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-auto">
         <defs>
-          {/* Metallic lid */}
           <linearGradient id="lidMetal" x1="30" y1="10" x2="290" y2="150" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#E2E8F0" />
             <stop offset="35%" stopColor="#94A3B8" />
             <stop offset="70%" stopColor="#64748B" />
             <stop offset="100%" stopColor="#334155" />
           </linearGradient>
-          {/* Metallic base */}
           <linearGradient id="baseMetal" x1="20" y1="160" x2="300" y2="200" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#94A3B8" />
             <stop offset="45%" stopColor="#E2E8F0" />
             <stop offset="100%" stopColor="#475569" />
           </linearGradient>
-          {/* Dark analytics screen */}
           <linearGradient id="screenDark" x1="50" y1="25" x2="265" y2="145" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#07122B" />
             <stop offset="55%" stopColor="#0E204D" />
             <stop offset="100%" stopColor="#1B3575" />
           </linearGradient>
-          {/* Bar gradient */}
           <linearGradient id="barCyan" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#22D3EE" />
             <stop offset="100%" stopColor="#3048F5" />
           </linearGradient>
-          {/* Line glow */}
           <linearGradient id="lineCyan" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#22D3EE" />
             <stop offset="100%" stopColor="#60A5FA" />
           </linearGradient>
-          {/* Screen glow */}
           <filter id="screenGlow" x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation="6" result="blur" />
             <feComposite in="SourceGraphic" in2="blur" operator="over" />
           </filter>
         </defs>
 
-        {/* Lid outer body (3/4 perspective trapezoid) */}
         <path d="M58 16 L256 8 L278 138 L36 150 Z" fill="url(#lidMetal)" />
-        {/* Display bezel */}
         <path d="M64 23 L250 16 L269 131 L44 142 Z" fill="#0B1220" />
-        {/* Screen */}
         <path d="M69 28 L245 21 L262 125 L50 135 Z" fill="url(#screenDark)" />
         <path d="M69 28 L245 21 L262 125 L50 135 Z" stroke="#22D3EE" strokeOpacity="0.4" strokeWidth="1.2" />
 
-        {/* --- Dashboard UI inside screen --- */}
-        {/* Top bar dots + mini title */}
         <circle cx="78" cy="38" r="2.2" fill="#22D3EE" />
         <circle cx="86" cy="38" r="2.2" fill="#3048F5" />
         <circle cx="94" cy="38" r="2.2" fill="#64748B" />
         <rect x="130" y="34" width="60" height="4" rx="2" fill="#1E3A8A" opacity="0.8" />
 
-        {/* KPI cards top */}
         <rect x="72" y="48" width="46" height="20" rx="3" fill="#122B66" stroke="#3048F5" strokeOpacity="0.5" />
         <rect x="124" y="47" width="46" height="20" rx="3" fill="#122B66" stroke="#22D3EE" strokeOpacity="0.45" />
         <rect x="176" y="45" width="46" height="20" rx="3" fill="#122B66" stroke="#60A5FA" strokeOpacity="0.4" />
 
-        {/* Rising bar chart (perspective-skewed via group transform) */}
         <g transform="translate(68, 92) skewY(-4)">
           <rect x="0" y="18" width="8" height="16" rx="1.5" fill="url(#barCyan)" />
           <rect x="12" y="10" width="8" height="24" rx="1.5" fill="url(#barCyan)" />
@@ -134,7 +121,6 @@ export default function Auth() {
           <rect x="48" y="-14" width="8" height="48" rx="1.5" fill="#60A5FA" />
         </g>
 
-        {/* Rising trend line graph */}
         <polyline
           points="126,106 142,96 156,100 172,82 188,86 206,62"
           fill="none" stroke="url(#lineCyan)" strokeWidth="2.6"
@@ -143,31 +129,23 @@ export default function Auth() {
         <circle cx="206" cy="62" r="3" fill="#22D3EE" />
         <circle cx="172" cy="82" r="2.2" fill="#60A5FA" />
 
-        {/* Donut / Pie chart */}
         <g transform="translate(228, 96)">
           <circle cx="0" cy="0" r="13" stroke="#1E3A8A" strokeWidth="4.5" fill="none" />
           <circle cx="0" cy="0" r="13" stroke="#22D3EE" strokeWidth="4.5" strokeDasharray="52 30" fill="none" />
           <circle cx="0" cy="0" r="13" stroke="#3048F5" strokeWidth="4.5" strokeDasharray="20 62" strokeDashoffset="-52" fill="none" />
         </g>
 
-        {/* Bottom axis micro-lines */}
         <line x1="68" y1="122" x2="250" y2="114" stroke="#1E3A8A" strokeOpacity="0.6" strokeWidth="1" />
 
-        {/* Laptop base / keyboard deck with perspective */}
         <path d="M28 156 L292 144 L312 172 L282 194 L24 202 L4 178 Z" fill="url(#baseMetal)" />
-        {/* Keyboard recessed area */}
         <path d="M48 160 L276 150 L290 170 L56 182 Z" fill="#111827" opacity="0.82" />
-        {/* Key rows */}
         <g stroke="#334155" strokeWidth="1" opacity="0.7">
           <line x1="60" y1="166" x2="274" y2="156" />
           <line x1="62" y1="172" x2="278" y2="162" />
           <line x1="64" y1="178" x2="282" y2="168" />
         </g>
-        {/* Trackpad */}
         <path d="M128 178 L220 173 L224 184 L130 189 Z" fill="#475569" opacity="0.7" />
-        {/* Front edge cyan glow */}
         <path d="M24 202 L282 194" stroke="#22D3EE" strokeOpacity="0.65" strokeWidth="2" />
-        {/* Soft reflection under base */}
         <ellipse cx="164" cy="199" rx="130" ry="9" fill="#22D3EE" opacity="0.12" filter="url(#screenGlow)" />
       </svg>
     </div>
@@ -176,15 +154,13 @@ export default function Auth() {
   // ================= NAVY PANEL CONTENT =================
   const NavyPanelContent = () => (
     <div className="relative w-full h-full flex flex-col justify-between p-8 md:p-9 text-white overflow-hidden select-none">
-      {/* Ambient glow orbs */}
       <div className="glow-orb glow-orb-1"></div>
       <div className="glow-orb glow-orb-2"></div>
       <div className="glow-orb glow-orb-3"></div>
 
-      {/* Darker upper diagonal gradient overlay + unique curved top-right shape */}
+      {/* Darker upper diagonal gradient + unique curved wedge */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-gradient-to-br from-[#030816] via-[#081431] to-[#0E2358] opacity-95"></div>
-        {/* Unique curved dark diagonal wedge at top */}
         <svg className="absolute top-0 left-0 w-full h-44" viewBox="0 0 500 180" preserveAspectRatio="none">
           <path d="M0,0 L500,0 L500,40 C390,90 250,120 0,150 Z" fill="#020612" opacity="0.88" />
         </svg>
@@ -192,7 +168,7 @@ export default function Auth() {
         <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-cyan-400/10 rounded-full blur-3xl"></div>
       </div>
 
-      {/* 1. TOP EYEBROW + LOGO */}
+      {/* TOP: Logo + Bold name + eyebrow */}
       <div className="relative z-10">
         <div className="flex items-center justify-center gap-2.5 mb-3">
           <img src="/logo.png" alt="Data Obits Institute" className="w-9 h-9 object-contain drop-shadow-[0_0_10px_rgba(34,211,238,0.55)]" />
@@ -206,7 +182,7 @@ export default function Auth() {
         </p>
       </div>
 
-      {/* 2–7. MAIN CONTENT */}
+      {/* MAIN */}
       <div className="relative z-10 my-3">
         <div className="max-w-[280px] xl:max-w-[320px]">
           <h2 className="text-3xl xl:text-[34px] font-extrabold leading-[1.12] tracking-tight mb-3">
@@ -220,9 +196,8 @@ export default function Auth() {
           </p>
         </div>
 
-        {/* Feature list + Laptop composition */}
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mt-5 items-center">
-          {/* LEFT: 4 Feature Highlights */}
+          {/* 4 features */}
           <div className="sm:col-span-6 space-y-2.5 relative z-20">
             {[
               { icon: <BarChart3 size={14} />, label: "Expert-Led Courses" },
@@ -241,12 +216,10 @@ export default function Auth() {
             ))}
           </div>
 
-          {/* RIGHT: Laptop + Floating Tiles + Orbital Neon Ring */}
+          {/* Laptop + orbital */}
           <div className="sm:col-span-6 relative h-44 xl:h-48 flex items-center justify-center">
-            {/* Orbital neon ring — BACK half */}
             <div className="absolute w-[118%] h-[86px] rounded-[50%] -rotate-12 border-2 border-cyan-400/45 shadow-[0_0_25px_rgba(34,211,238,0.55),inset_0_0_18px_rgba(48,72,245,0.35)] z-10"></div>
 
-            {/* Floating glass tiles */}
             <div className="absolute -top-1 left-0 z-30 p-1.5 rounded-lg bg-white/10 border border-cyan-300/45 backdrop-blur-md shadow-[0_0_16px_rgba(34,211,238,0.45)] animate-float-slow">
               <Database size={14} className="text-cyan-300" />
             </div>
@@ -256,13 +229,12 @@ export default function Auth() {
 
             <RealisticLaptop />
 
-            {/* Orbital neon ring — FRONT half */}
             <div className="absolute w-[118%] h-[86px] rounded-[50%] -rotate-12 border-2 border-transparent border-b-cyan-300/85 border-l-cyan-400/70 shadow-[0_0_22px_rgba(34,211,238,0.65)] z-30 pointer-events-none"></div>
           </div>
         </div>
       </div>
 
-      {/* 8. BOTTOM COMMUNITY BANNER */}
+      {/* COMMUNITY BANNER */}
       <div className="relative z-10 rounded-2xl bg-gradient-to-r from-brand-blue/30 via-brand-blue/20 to-cyan-400/15 border border-cyan-300/30 backdrop-blur-md p-3.5 flex items-center justify-between gap-3 shadow-[0_0_25px_rgba(48,72,245,0.2)]">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-cyan-400/20 border border-cyan-300/50 flex items-center justify-center text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.45)] shrink-0">
@@ -276,12 +248,40 @@ export default function Auth() {
         <button
           onClick={() => togglePanel(!isSignUp)}
           aria-label="Switch authentication mode"
-          className="w-8 h-8 rounded-full bg-brand-blue hover:bg-cyan-400 hover:text-brand-navy text-white flex items-center justify-center shadow-[0_0_15px_rgba(48,72,245,0.6)] transition-colors shrink-0"
+          className="w-8 h-8 rounded-full bg-brand-blue hover:bg-cyan-400 hover:text-brand-navy text-white flex items-center justify-center shadow-[0_0_15px_rgba(48,72,245,0.6)] transition-all duration-300 hover:scale-110 active:scale-95 shrink-0"
         >
           <ArrowRight size={15} />
         </button>
       </div>
     </div>
+  );
+
+  // ================= CUSTOM NON-RECTANGLE NAVY SHAPE =================
+  const NavyShape = ({ flip = false }: { flip?: boolean }) => (
+    <svg
+      className="absolute inset-0 w-full h-full pointer-events-none"
+      viewBox="0 0 600 700"
+      preserveAspectRatio="none"
+      style={{ transform: flip ? "scaleX(-1)" : undefined }}
+    >
+      <defs>
+        <linearGradient id="navyShapeGrad" x1="0" y1="0" x2="600" y2="700" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#020612" />
+          <stop offset="45%" stopColor="#071431" />
+          <stop offset="100%" stopColor="#0F2660" />
+        </linearGradient>
+      </defs>
+      {/* Bent / curved diagonal edge shape — not a rectangle */}
+      <path
+        d="M0,0 L600,0 L600,560 C520,620 480,660 420,700 L0,700 Z"
+        fill="url(#navyShapeGrad)"
+      />
+      {/* Inner concave sweep for depth */}
+      <path
+        d="M600,0 C510,180 545,360 600,540 L600,0 Z"
+        fill="rgba(2,6,18,0.45)"
+      />
+    </svg>
   );
 
   return (
@@ -309,7 +309,7 @@ export default function Auth() {
         </button>
       </div>
 
-      {/* ===== AUTH CARD WITH ROTATING ELECTRIC-BLUE NEON PERIMETER ===== */}
+      {/* ===== AUTH CARD WITH ROTATING ELECTRIC-BLUE PERIMETER ===== */}
       <div className="auth-perimeter-wrap relative w-full max-w-[1100px] min-h-[650px] mt-16 lg:mt-0 z-10">
         <div className="auth-perimeter-glow" aria-hidden="true"></div>
 
@@ -322,7 +322,7 @@ export default function Auth() {
               ${isSignUp ? 'opacity-0 pointer-events-none -translate-x-20' : 'opacity-100 pointer-events-auto translate-x-0'}`}>
               <div className="w-full max-w-md">
 
-                {/* TOP BRANDING: Logo + Bold Company Name */}
+                {/* TOP BRANDING */}
                 <div className="flex items-center justify-center lg:justify-start gap-2.5 mb-6">
                   <img src="/logo.png" alt="Data Obits Institute" className="w-10 h-10 object-contain" />
                   <div className="leading-tight">
@@ -339,7 +339,6 @@ export default function Auth() {
                 </div>
 
                 <form onSubmit={handleLogin} className="space-y-5">
-                  {/* Email with icon */}
                   <div>
                     <label className="block text-sm font-medium text-brand-navy mb-1.5">Email Address</label>
                     <div className="relative">
@@ -348,7 +347,6 @@ export default function Auth() {
                         value={loginData.email} onChange={e => setLoginData({ ...loginData, email: e.target.value })} required />
                     </div>
                   </div>
-                  {/* Password with padlock icon */}
                   <div>
                     <label className="block text-sm font-medium text-brand-navy mb-1.5">Password</label>
                     <div className="relative">
@@ -384,29 +382,14 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* Unique angled / curved dark navy sliding panel */}
-            <div className={`hidden lg:block absolute inset-0 transition-all duration-700 ease-in-out z-30
-              ${isSignUp ? 'translate-x-0' : '-translate-x-full'}`}>
-              <div className="relative w-full h-full">
-                {/* Curved diagonal dark navy shape (not a plain rectangle) */}
-                <svg className="absolute inset-0 w-full h-full" viewBox="0 0 600 700" preserveAspectRatio="none">
-                  <defs>
-                    <linearGradient id="navyShape" x1="0" y1="0" x2="600" y2="700" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#020612" />
-                      <stop offset="45%" stopColor="#071431" />
-                      <stop offset="100%" stopColor="#0F2660" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M0,0 L600,0 L600,700 L0,700 L0,0 Z"
-                    fill="url(#navyShape)"
-                  />
-                  {/* Inner curved cutout on right edge to give unique bent shape */}
-                  <path
-                    d="M600,0 C520,160 560,320 600,480 L600,0 Z"
-                    fill="rgba(2,6,18,0.55)"
-                  />
-                </svg>
+            {/* NON-RECTANGLE SLIDING NAVY PANEL */}
+            <div
+              className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
+              ${isSignUp ? 'translate-x-0' : '-translate-x-full'}`}
+            >
+              <div className="relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)]"
+                   style={{ transform: isSignUp ? 'rotateY(0deg)' : 'rotateY(-8deg)' }}>
+                <NavyShape />
                 <NavyPanelContent />
               </div>
             </div>
@@ -490,20 +473,14 @@ export default function Auth() {
               </div>
             </div>
 
-            <div className={`hidden lg:block absolute inset-0 transition-all duration-700 ease-in-out z-30
-              ${isSignUp ? 'translate-x-full' : 'translate-x-0'}`}>
-              <div className="relative w-full h-full">
-                <svg className="absolute inset-0 w-full h-full" viewBox="0 0 600 700" preserveAspectRatio="none">
-                  <defs>
-                    <linearGradient id="navyShape2" x1="0" y1="0" x2="600" y2="700" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#020612" />
-                      <stop offset="45%" stopColor="#071431" />
-                      <stop offset="100%" stopColor="#0F2660" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M0,0 L600,0 L600,700 L0,700 L0,0 Z" fill="url(#navyShape2)" />
-                  <path d="M0,0 C80,160 40,320 0,480 L0,0 Z" fill="rgba(2,6,18,0.55)" />
-                </svg>
+            {/* NON-RECTANGLE SLIDING NAVY PANEL (flipped) */}
+            <div
+              className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
+              ${isSignUp ? 'translate-x-full' : 'translate-x-0'}`}
+            >
+              <div className="relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)]"
+                   style={{ transform: isSignUp ? 'rotateY(8deg)' : 'rotateY(0deg)' }}>
+                <NavyShape flip />
                 <NavyPanelContent />
               </div>
             </div>
