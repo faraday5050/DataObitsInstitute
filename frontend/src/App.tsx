@@ -2,6 +2,7 @@ import PublicInfoPage from "./pages/public/PublicInfoPage";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import LandingPage from "./pages/public/LandingPage";
 import Auth from "./pages/auth/Auth";
+import WhatsAppFloat from "./components/WhatsAppFloat";
 import AdminSessionWorkspace from "./pages/admin/AdminSessionWorkspace";
 import AppLayout from "./layouts/AppLayout";
 import LessonLayout from "./layouts/LessonLayout";
@@ -160,6 +161,7 @@ export default function App() {
         </Route>
         
       </Routes>
+      <WhatsAppFloat />
     </BrowserRouter>
   );
 }
