@@ -22,6 +22,8 @@ from .serializers import MyTokenObtainPairSerializer
 
 class MyTokenObtainPairView(TokenObtainPairView):
     serializer_class = MyTokenObtainPairSerializer
+    throttle_classes = [LoginRateThrottle]
+
     
 User = get_user_model()
 
@@ -32,6 +34,8 @@ class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     permission_classes = (permissions.AllowAny,)
     serializer_class = RegisterSerializer
+    throttle_classes = [RegisterRateThrottle]
+
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -100,8 +104,11 @@ def change_password(request):
     return Response(serializer.errors, status=400)
 
 
+from rest_framework.decorators import throttle_classes
+
 @api_view(['POST'])
 @permission_classes([permissions.AllowAny])
+@throttle_classes([PasswordResetRateThrottle])
 def request_password_reset(request):
     serializer = PasswordResetRequestSerializer(data=request.data)
     if not serializer.is_valid():
