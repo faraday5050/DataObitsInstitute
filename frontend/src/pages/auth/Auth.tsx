@@ -153,94 +153,82 @@ export default function Auth() {
 
   // ================= NAVY PANEL CONTENT =================
   const NavyPanelContent = () => (
-    <div className="relative w-full h-full flex flex-col justify-between p-8 md:p-9 text-white overflow-hidden select-none">
+    <div className="relative w-full h-full flex flex-col justify-between p-6 md:p-8 text-white overflow-hidden select-none">
       <div className="glow-orb glow-orb-1"></div>
       <div className="glow-orb glow-orb-2"></div>
       <div className="glow-orb glow-orb-3"></div>
 
-      {/* Darker upper diagonal gradient + unique curved wedge */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#030816] via-[#081431] to-[#0E2358] opacity-95"></div>
-        <svg className="absolute top-0 left-0 w-full h-44" viewBox="0 0 500 180" preserveAspectRatio="none">
-          <path d="M0,0 L500,0 L500,40 C390,90 250,120 0,150 Z" fill="#020612" opacity="0.88" />
-        </svg>
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-brand-blue/20 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-cyan-400/10 rounded-full blur-3xl"></div>
-      </div>
-
       {/* TOP: Logo + Bold name + eyebrow */}
       <div className="relative z-10">
-        <div className="flex items-center justify-center gap-2.5 mb-3">
-          <img src="/logo.png" alt="Data Obits Institute" className="w-9 h-9 object-contain drop-shadow-[0_0_10px_rgba(34,211,238,0.55)]" />
+        <div className="flex items-center justify-center gap-2 mb-2">
+          <img src="/logo.png" alt="Data Obits Institute" className="w-8 h-8 object-contain drop-shadow-[0_0_10px_rgba(34,211,238,0.55)]" />
           <div className="text-left leading-tight">
             <p className="text-sm font-black tracking-tight text-white">Data Obits</p>
             <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-cyan-300">Institute</p>
           </div>
         </div>
-        <p className="text-center text-[10px] md:text-[11px] font-bold uppercase tracking-[0.25em] text-cyan-200/80">
+        <p className="text-center text-[10px] font-bold uppercase tracking-[0.25em] text-cyan-200/80">
           LEARN • PRACTICE • ACHIEVE
         </p>
       </div>
 
       {/* MAIN */}
-      <div className="relative z-10 my-3">
-        <div className="max-w-[280px] xl:max-w-[320px]">
-          <h2 className="text-3xl xl:text-[34px] font-extrabold leading-[1.12] tracking-tight mb-3">
+      <div className="relative z-10 my-2">
+        <div className="max-w-[260px]">
+          <h2 className="text-2xl xl:text-3xl font-extrabold leading-[1.12] tracking-tight mb-2">
             <span className="text-white block">Build Skills.</span>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-brand-blue block">
               Unlock Opportunities.
             </span>
           </h2>
-          <p className="text-brand-pale text-xs xl:text-sm leading-relaxed">
+          <p className="text-brand-pale text-[11px] leading-relaxed">
             Your hub for Data Analytics, Data Science and Machine Learning.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mt-5 items-center">
-          {/* 4 features */}
-          <div className="sm:col-span-6 space-y-2.5 relative z-20">
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 mt-4 items-center">
+          <div className="sm:col-span-6 space-y-2 relative z-20">
             {[
-              { icon: <BarChart3 size={14} />, label: "Expert-Led Courses" },
-              { icon: <Code2 size={14} />, label: "Hands-On Practice" },
-              { icon: <Trophy size={14} />, label: "Certifications" },
-              { icon: <Rocket size={14} />, label: "Real-World Projects" },
+              { icon: <BarChart3 size={13} />, label: "Expert-Led Courses" },
+              { icon: <Code2 size={13} />, label: "Hands-On Practice" },
+              { icon: <Trophy size={13} />, label: "Certifications" },
+              { icon: <Rocket size={13} />, label: "Real-World Projects" },
             ].map((item) => (
-              <div key={item.label} className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-brand-blue/30 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shadow-[0_0_12px_rgba(48,72,245,0.45)] shrink-0">
+              <div key={item.label} className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-md bg-brand-blue/30 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shadow-[0_0_12px_rgba(48,72,245,0.45)] shrink-0">
                   {item.icon}
                 </div>
-                <span className="text-[11px] xl:text-xs font-semibold text-white/95 leading-tight">
+                <span className="text-[10px] font-semibold text-white/95 leading-tight">
                   {item.label}
                 </span>
               </div>
             ))}
           </div>
 
-          {/* Laptop + orbital */}
-          <div className="sm:col-span-6 relative h-44 xl:h-48 flex items-center justify-center">
-            <div className="absolute w-[118%] h-[86px] rounded-[50%] -rotate-12 border-2 border-cyan-400/45 shadow-[0_0_25px_rgba(34,211,238,0.55),inset_0_0_18px_rgba(48,72,245,0.35)] z-10"></div>
+          <div className="sm:col-span-6 relative h-36 xl:h-40 flex items-center justify-center">
+            <div className="absolute w-[115%] h-[74px] rounded-[50%] -rotate-12 border-2 border-cyan-400/45 shadow-[0_0_25px_rgba(34,211,238,0.55),inset_0_0_18px_rgba(48,72,245,0.35)] z-10"></div>
 
-            <div className="absolute -top-1 left-0 z-30 p-1.5 rounded-lg bg-white/10 border border-cyan-300/45 backdrop-blur-md shadow-[0_0_16px_rgba(34,211,238,0.45)] animate-float-slow">
-              <Database size={14} className="text-cyan-300" />
+            <div className="absolute -top-1 left-0 z-30 p-1 rounded-md bg-white/10 border border-cyan-300/45 backdrop-blur-md shadow-[0_0_16px_rgba(34,211,238,0.45)] animate-float-slow">
+              <Database size={12} className="text-cyan-300" />
             </div>
-            <div className="absolute top-3 right-0 z-30 p-1.5 rounded-lg bg-white/10 border border-brand-blue/55 backdrop-blur-md shadow-[0_0_16px_rgba(48,72,245,0.55)] animate-float" style={{ animationDelay: "1.5s" }}>
-              <TrendingUp size={14} className="text-blue-300" />
+            <div className="absolute top-2 right-0 z-30 p-1 rounded-md bg-white/10 border border-brand-blue/55 backdrop-blur-md shadow-[0_0_16px_rgba(48,72,245,0.55)] animate-float" style={{ animationDelay: "1.5s" }}>
+              <TrendingUp size={12} className="text-blue-300" />
             </div>
 
             <RealisticLaptop />
 
-            <div className="absolute w-[118%] h-[86px] rounded-[50%] -rotate-12 border-2 border-transparent border-b-cyan-300/85 border-l-cyan-400/70 shadow-[0_0_22px_rgba(34,211,238,0.65)] z-30 pointer-events-none"></div>
+            <div className="absolute w-[115%] h-[74px] rounded-[50%] -rotate-12 border-2 border-transparent border-b-cyan-300/85 border-l-cyan-400/70 shadow-[0_0_22px_rgba(34,211,238,0.65)] z-30 pointer-events-none"></div>
           </div>
         </div>
       </div>
 
       {/* COMMUNITY BANNER */}
-      <div className="relative z-10 rounded-2xl bg-gradient-to-r from-brand-blue/30 via-brand-blue/20 to-cyan-400/15 border border-cyan-300/30 backdrop-blur-md p-3.5 flex items-center justify-between gap-3 shadow-[0_0_25px_rgba(48,72,245,0.2)]">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-cyan-400/20 border border-cyan-300/50 flex items-center justify-center text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.45)] shrink-0">
-            <GraduationCap size={18} />
+      <div className="relative z-10 rounded-2xl bg-gradient-to-r from-brand-blue/30 via-brand-blue/20 to-cyan-400/15 border border-cyan-300/30 backdrop-blur-md p-3 flex items-center justify-between gap-3 shadow-[0_0_25px_rgba(48,72,245,0.2)]">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-full bg-cyan-400/20 border border-cyan-300/50 flex items-center justify-center text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.45)] shrink-0">
+            <GraduationCap size={16} />
           </div>
-          <p className="text-[11px] xl:text-xs font-semibold text-white/95 leading-snug">
+          <p className="text-[10px] font-semibold text-white/95 leading-snug">
             Join a growing community <br className="hidden sm:block" />
             of future-ready data professionals.
           </p>
@@ -250,48 +238,63 @@ export default function Auth() {
           aria-label="Switch authentication mode"
           className="w-8 h-8 rounded-full bg-brand-blue hover:bg-cyan-400 hover:text-brand-navy text-white flex items-center justify-center shadow-[0_0_15px_rgba(48,72,245,0.6)] transition-all duration-300 hover:scale-110 active:scale-95 shrink-0"
         >
-          <ArrowRight size={15} />
+          <ArrowRight size={14} />
         </button>
       </div>
     </div>
   );
 
-  // ================= CUSTOM NON-RECTANGLE NAVY SHAPE =================
-  const NavyShape = ({ flip = false }: { flip?: boolean }) => (
-    <svg
-      className="absolute inset-0 w-full h-full pointer-events-none"
-      viewBox="0 0 600 700"
-      preserveAspectRatio="none"
-      style={{ transform: flip ? "scaleX(-1)" : undefined }}
-    >
-      <defs>
-        <linearGradient id="navyShapeGrad" x1="0" y1="0" x2="600" y2="700" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#020612" />
-          <stop offset="45%" stopColor="#071431" />
-          <stop offset="100%" stopColor="#0F2660" />
-        </linearGradient>
-      </defs>
-      {/* Bent / curved diagonal edge shape — not a rectangle */}
-      <path
-        d="M0,0 L600,0 L600,560 C520,620 480,660 420,700 L0,700 Z"
-        fill="url(#navyShapeGrad)"
-      />
-      {/* Inner concave sweep for depth */}
-      <path
-        d="M600,0 C510,180 545,360 600,540 L600,0 Z"
-        fill="rgba(2,6,18,0.45)"
-      />
-    </svg>
-  );
+  // ================= TRUE NON-RECTANGLE (TRAPEZOID / CURVED WEDGE) =================
+  // side="left": navy panel on the LEFT; its RIGHT edge (facing form) is bent inward (concave curve/trapezoid).
+  // side="right": navy panel on the RIGHT; its LEFT edge (facing form) is bent inward.
+  const NavyShape = ({ side }: { side: "left" | "right" }) => {
+    // Left panel: outer edge at x=0, form-facing edge is curved/trapezoid on the right.
+    const leftPath =
+      "M0,0 L520,0 C560,120 500,260 470,360 C440,470 500,590 460,700 L0,700 Z";
+    // Right panel (mirror): outer edge at x=600, form-facing edge curved/trapezoid on the left.
+    const rightPath =
+      "M600,0 L80,0 C40,120 100,260 130,360 C160,470 100,590 140,700 L600,700 Z";
+
+    return (
+      <svg
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        viewBox="0 0 600 700"
+        preserveAspectRatio="none"
+      >
+        <defs>
+          <linearGradient id={`navyGrad-${side}`} x1="0" y1="0" x2="600" y2="700" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#020612" />
+            <stop offset="45%" stopColor="#071431" />
+            <stop offset="100%" stopColor="#0F2660" />
+          </linearGradient>
+        </defs>
+        <path
+          d={side === "left" ? leftPath : rightPath}
+          fill={`url(#navyGrad-${side})`}
+        />
+        {/* inner highlight along the curved form-facing edge */}
+        <path
+          d={
+            side === "left"
+              ? "M520,0 C560,120 500,260 470,360 C440,470 500,590 460,700"
+              : "M80,0 C40,120 100,260 130,360 C160,470 100,590 140,700"
+          }
+          fill="none"
+          stroke="#22D3EE"
+          strokeOpacity="0.35"
+          strokeWidth="2"
+        />
+      </svg>
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-bg via-white to-brand-pale flex items-center justify-center p-4 lg:p-0 font-sans relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-[#EEF2FF] via-[#E0E7FF] to-[#F5F3FF] flex items-center justify-center p-4 lg:p-0 font-sans relative overflow-hidden">
 
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[10%] left-[10%] w-64 h-64 bg-brand-blue/10 rounded-full blur-3xl animate-float-slow"></div>
-        <div className="absolute bottom-[20%] right-[10%] w-80 h-80 bg-cyan-400/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute top-[10%] left-[10%] w-64 h-64 bg-brand-blue/15 rounded-full blur-3xl animate-float-slow"></div>
+        <div className="absolute bottom-[20%] right-[10%] w-80 h-80 bg-cyan-400/15 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
         <div className="absolute top-[40%] right-[30%] w-40 h-40 bg-purple-400/10 rounded-full blur-2xl animate-pulse-slow"></div>
-        <div className="absolute bottom-[10%] left-[30%] w-48 h-48 bg-brand-gold/10 rounded-full blur-3xl animate-float-slow" style={{ animationDelay: '4s' }}></div>
       </div>
 
       <div className="lg:hidden fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md border-b border-brand-border z-40 flex shadow-sm">
@@ -310,40 +313,39 @@ export default function Auth() {
       </div>
 
       {/* ===== AUTH CARD WITH ROTATING ELECTRIC-BLUE PERIMETER ===== */}
-      <div className="auth-perimeter-wrap relative w-full max-w-[1100px] min-h-[650px] mt-16 lg:mt-0 z-10">
+      <div className="auth-perimeter-wrap relative w-full max-w-[1100px] lg:min-h-[640px] mt-16 lg:mt-0 z-10">
         <div className="auth-perimeter-glow" aria-hidden="true"></div>
 
-        <div className="relative w-full h-full min-h-[650px] bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden flex">
+        <div className="relative w-full lg:min-h-[640px] bg-white/85 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden flex">
 
           {/* ================= LEFT SIDE (LOGIN) ================= */}
           <div className={`w-full lg:w-1/2 relative z-10 ${isSignUp ? 'hidden lg:block' : 'block'}`}>
 
-            <div className={`absolute inset-0 flex flex-col items-center justify-center p-6 lg:p-12 transition-all duration-700 ease-in-out z-20
+            <div className={`absolute inset-0 flex flex-col items-center justify-center p-6 lg:p-10 transition-all duration-700 ease-in-out z-20
               ${isSignUp ? 'opacity-0 pointer-events-none -translate-x-20' : 'opacity-100 pointer-events-auto translate-x-0'}`}>
               <div className="w-full max-w-md">
 
-                {/* TOP BRANDING */}
-                <div className="flex items-center justify-center lg:justify-start gap-2.5 mb-6">
-                  <img src="/logo.png" alt="Data Obits Institute" className="w-10 h-10 object-contain" />
+                <div className="flex items-center justify-center lg:justify-start gap-2.5 mb-5">
+                  <img src="/logo.png" alt="Data Obits Institute" className="w-9 h-9 object-contain" />
                   <div className="leading-tight">
-                    <p className="text-lg font-black tracking-tight text-brand-navy">Data Obits</p>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-brand-blue">Institute</p>
+                    <p className="text-base font-black tracking-tight text-brand-navy">Data Obits</p>
+                    <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-brand-blue">Institute</p>
                   </div>
                 </div>
 
-                <div className="mb-8 text-center lg:text-left">
-                  <h1 className="text-3xl font-bold text-brand-navy mb-1.5 flex items-center justify-center lg:justify-start gap-2">
+                <div className="mb-6 text-center lg:text-left">
+                  <h1 className="text-2xl lg:text-3xl font-bold text-brand-navy mb-1.5 flex items-center justify-center lg:justify-start gap-2">
                     Welcome Back <span className="text-2xl">👋</span>
                   </h1>
                   <p className="text-brand-muted text-sm">Sign in to continue your learning journey.</p>
                 </div>
 
-                <form onSubmit={handleLogin} className="space-y-5">
+                <form onSubmit={handleLogin} className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-brand-navy mb-1.5">Email Address</label>
                     <div className="relative">
                       <Mail size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
-                      <input type="email" className="input-field py-3 pl-11" placeholder="you@example.com"
+                      <input type="email" className="input-field py-2.5 pl-11" placeholder="you@example.com"
                         value={loginData.email} onChange={e => setLoginData({ ...loginData, email: e.target.value })} required />
                     </div>
                   </div>
@@ -351,7 +353,7 @@ export default function Auth() {
                     <label className="block text-sm font-medium text-brand-navy mb-1.5">Password</label>
                     <div className="relative">
                       <Lock size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
-                      <input type={showLoginPass ? "text" : "password"} className="input-field py-3 pl-11 pr-10" placeholder="••••••••"
+                      <input type={showLoginPass ? "text" : "password"} className="input-field py-2.5 pl-11 pr-10" placeholder="••••••••"
                         value={loginData.password} onChange={e => setLoginData({ ...loginData, password: e.target.value })} required />
                       <button type="button" onClick={() => setShowLoginPass(!showLoginPass)} className="absolute inset-y-0 right-0 flex items-center pr-3 text-brand-muted hover:text-brand-navy">
                         {showLoginPass ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -364,12 +366,12 @@ export default function Auth() {
                     </label>
                     <Link to="/forgot-password" className="font-medium text-brand-blue hover:underline">Forgot password?</Link>
                   </div>
-                  <button type="submit" className="btn-primary w-full py-3.5 flex justify-center items-center gap-2 text-base shadow-lg shadow-brand-blue/20">
+                  <button type="submit" className="btn-primary w-full py-3 flex justify-center items-center gap-2 text-base shadow-lg shadow-brand-blue/20">
                     Sign In <ArrowRight size={18} />
                   </button>
                 </form>
 
-                <div className="mt-6 text-center">
+                <div className="mt-5 text-center">
                   <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium text-brand-muted hover:text-brand-blue transition-colors">
                     <ArrowLeft size={16} /> Back to Home
                   </Link>
@@ -382,14 +384,14 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* NON-RECTANGLE SLIDING NAVY PANEL */}
+            {/* NON-RECTANGLE SLIDING NAVY PANEL (left side) */}
             <div
               className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
               ${isSignUp ? 'translate-x-0' : '-translate-x-full'}`}
             >
               <div className="relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)]"
                    style={{ transform: isSignUp ? 'rotateY(0deg)' : 'rotateY(-8deg)' }}>
-                <NavyShape />
+                <NavyShape side="left" />
                 <NavyPanelContent />
               </div>
             </div>
@@ -398,89 +400,89 @@ export default function Auth() {
           {/* ================= RIGHT SIDE (REGISTER) ================= */}
           <div className={`w-full lg:w-1/2 relative z-10 ${!isSignUp ? 'hidden lg:block' : 'block'}`}>
 
-            <div className={`absolute inset-0 flex flex-col items-center justify-center p-6 lg:p-12 transition-all duration-700 ease-in-out z-20
+            <div className={`absolute inset-0 flex flex-col items-center justify-center p-5 lg:p-8 transition-all duration-700 ease-in-out z-20
               ${isSignUp ? 'opacity-100 pointer-events-auto translate-x-0' : 'opacity-0 pointer-events-none translate-x-20'}`}>
-              <div className="w-full max-w-md">
+              <div className="w-full max-w-md max-h-full overflow-y-auto custom-scrollbar pr-1">
 
-                <div className="mb-8 text-center lg:text-left mt-12 lg:mt-0">
-                  <div className="flex items-center justify-center lg:justify-start gap-2.5 mb-6">
-                    <img src="/logo.png" alt="Data Obits Institute" className="w-10 h-10 object-contain" />
+                <div className="mb-4 text-center lg:text-left mt-8 lg:mt-0">
+                  <div className="flex items-center justify-center lg:justify-start gap-2 mb-4">
+                    <img src="/logo.png" alt="Data Obits Institute" className="w-8 h-8 object-contain" />
                     <div className="leading-tight">
-                      <p className="text-lg font-black tracking-tight text-brand-navy">Data Obits</p>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-brand-blue">Institute</p>
+                      <p className="text-sm font-black tracking-tight text-brand-navy">Data Obits</p>
+                      <p className="text-[8px] font-bold uppercase tracking-[0.22em] text-brand-blue">Institute</p>
                     </div>
                   </div>
-                  <h1 className="text-3xl font-bold text-brand-navy mb-2">Create Account</h1>
+                  <h1 className="text-2xl lg:text-3xl font-bold text-brand-navy mb-1">Create Account</h1>
                   <p className="text-brand-muted text-sm">Join thousands of learners today.</p>
                 </div>
 
-                <form onSubmit={handleRegister} className="space-y-4">
+                <form onSubmit={handleRegister} className="space-y-3">
                   <div>
-                    <label className="block text-sm font-medium text-brand-navy mb-1.5">Full Name</label>
-                    <input type="text" className="input-field py-3" placeholder="e.g. Michael Faraday"
+                    <label className="block text-sm font-medium text-brand-navy mb-1">Full Name</label>
+                    <input type="text" className="input-field py-2.5" placeholder="e.g. Michael Faraday"
                       onChange={e => setRegisterData({ ...registerData, full_name: e.target.value })} required />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-brand-navy mb-1.5">Username</label>
-                    <input type="text" className="input-field py-3" placeholder="Choose a unique username"
+                    <label className="block text-sm font-medium text-brand-navy mb-1">Username</label>
+                    <input type="text" className="input-field py-2.5" placeholder="Choose a unique username"
                       onChange={e => setRegisterData({ ...registerData, username: e.target.value })} required />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-brand-navy mb-1.5">Email Address</label>
+                    <label className="block text-sm font-medium text-brand-navy mb-1">Email Address</label>
                     <div className="relative">
-                      <Mail size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
-                      <input type="email" className="input-field py-3 pl-11" placeholder="you@example.com"
+                      <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
+                      <input type="email" className="input-field py-2.5 pl-10" placeholder="you@example.com"
                         onChange={e => setRegisterData({ ...registerData, email: e.target.value })} required />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-brand-navy mb-1.5">Password</label>
+                    <label className="block text-sm font-medium text-brand-navy mb-1">Password</label>
                     <div className="relative">
-                      <Lock size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
-                      <input type={showRegPass ? "text" : "password"} className="input-field py-3 pl-11 pr-10" placeholder="Create a strong password"
+                      <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
+                      <input type={showRegPass ? "text" : "password"} className="input-field py-2.5 pl-10 pr-10" placeholder="Create a strong password"
                         onChange={e => setRegisterData({ ...registerData, password: e.target.value })} required />
                       <button type="button" onClick={() => setShowRegPass(!showRegPass)} className="absolute inset-y-0 right-0 flex items-center pr-3 text-brand-muted hover:text-brand-navy">
-                        {showRegPass ? <EyeOff size={18} /> : <Eye size={18} />}
+                        {showRegPass ? <EyeOff size={16} /> : <Eye size={16} />}
                       </button>
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-brand-navy mb-1.5">Confirm Password</label>
+                    <label className="block text-sm font-medium text-brand-navy mb-1">Confirm Password</label>
                     <div className="relative">
-                      <Lock size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
-                      <input type={showConfirmPass ? "text" : "password"} className="input-field py-3 pl-11 pr-10" placeholder="Confirm your password"
+                      <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
+                      <input type={showConfirmPass ? "text" : "password"} className="input-field py-2.5 pl-10 pr-10" placeholder="Confirm your password"
                         onChange={e => setConfirmPassword(e.target.value)} required />
                       <button type="button" onClick={() => setShowConfirmPass(!showConfirmPass)} className="absolute inset-y-0 right-0 flex items-center pr-3 text-brand-muted hover:text-brand-navy">
-                        {showConfirmPass ? <EyeOff size={18} /> : <Eye size={18} />}
+                        {showConfirmPass ? <EyeOff size={16} /> : <Eye size={16} />}
                       </button>
                     </div>
                   </div>
-                  <button type="submit" className="btn-primary w-full py-3.5 flex justify-center items-center gap-2 text-base shadow-lg shadow-brand-blue/20 mt-4">
+                  <button type="submit" className="btn-primary w-full py-3 flex justify-center items-center gap-2 text-base shadow-lg shadow-brand-blue/20 mt-2">
                     Sign Up <ArrowRight size={18} />
                   </button>
                 </form>
 
-                <div className="mt-6 text-center">
+                <div className="mt-4 text-center">
                   <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium text-brand-muted hover:text-brand-blue transition-colors">
                     <ArrowLeft size={16} /> Back to Home
                   </Link>
                 </div>
 
-                <p className="text-center lg:hidden text-sm text-brand-muted mt-4 mb-8">
+                <p className="text-center lg:hidden text-sm text-brand-muted mt-3 mb-6">
                   Already have an account?{" "}
                   <button onClick={() => togglePanel(false)} className="text-brand-blue font-bold">Sign In</button>
                 </p>
               </div>
             </div>
 
-            {/* NON-RECTANGLE SLIDING NAVY PANEL (flipped) */}
+            {/* NON-RECTANGLE SLIDING NAVY PANEL (right side, mirrored) */}
             <div
               className={`hidden lg:block absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] z-30
               ${isSignUp ? 'translate-x-full' : 'translate-x-0'}`}
             >
               <div className="relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)]"
                    style={{ transform: isSignUp ? 'rotateY(8deg)' : 'rotateY(0deg)' }}>
-                <NavyShape flip />
+                <NavyShape side="right" />
                 <NavyPanelContent />
               </div>
             </div>
