@@ -142,7 +142,7 @@ const HeroFloatingIcons = () => (
 
 /* ===================== TYPEWRITER BRAND SIGNATURE ===================== */
 const BRAND_PAIRS = [
-  { line1: "Data Orbit Institute", line2: "Where Data Meets Possibility." },
+  { line1: "Data Obits Institute", line2: "Where Data Meets Possibility." },
   { line1: "Learn. Practice. Achieve.", line2: "Build the Skills That Move You Forward." },
   { line1: "Your Future Starts With Data.", line2: "Transform Knowledge Into Real-World Impact." },
 ];
