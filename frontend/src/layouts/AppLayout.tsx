@@ -26,7 +26,7 @@ export default function AppLayout() {
     setIsMobileMenuOpen(false);
     const scroller = document.querySelector("main > div.flex-1.overflow-y-auto");
     if (scroller) (scroller as HTMLElement).scrollTop = 0;
-  }, [location.pathname]); [location.pathname]);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!user) return;
