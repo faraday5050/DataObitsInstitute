@@ -271,7 +271,8 @@ STORAGES = {
 # ==========================================
 AXES_FAILURE_LIMIT = 5                # lock after 5 failed attempts
 AXES_COOLOFF_TIME = 0.5               # 30 minutes lockout (0.5 hours)
-AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]
+AXES_LOCKOUT_PARAMETERS = ["email"]
+AXES_USERNAME_FORM_FIELD = "email"
 AXES_LOCK_OUT_AT_FAILURE = True
 AXES_USE_USER_AGENT = False
 AXES_RESET_ON_SUCCESS = True          # successful login resets counter
