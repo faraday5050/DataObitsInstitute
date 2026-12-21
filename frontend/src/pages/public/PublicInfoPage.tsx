@@ -1,10 +1,11 @@
 import { useLocation, Link } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { 
   ArrowLeft, Shield, FileText, Info, Mail, HelpCircle, 
   CheckCircle2, Target, Zap, ShieldCheck, Database, Award, 
   TrendingUp, Users, ArrowRight, Code2, BookOpen, Clock,
-  BrainCircuit, Briefcase, Compass, HeartPulse, ChevronDown
+  BrainCircuit, Briefcase, Compass, HeartPulse, ChevronDown,
+  Phone, MessageCircle, Sparkles, Headphones, ExternalLink
 } from "lucide-react";
 
 export default function PublicInfoPage() {
@@ -13,9 +14,22 @@ export default function PublicInfoPage() {
   
   const [openFaq, setOpenFaq] = useState<string | null>(null);
 
+  // SCROLL TO TOP ON ROUTE CHANGE
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  }, [location.pathname]);
+
   const toggleFaq = (id: string) => {
     setOpenFaq(openFaq === id ? null : id);
   };
+
+  // Brand contact info
+  const SUPPORT_EMAIL = "dataobitsinstitute@gmail.com";
+  const SUPPORT_PHONE = "+234 904 954 5954";
+  const SUPPORT_PHONE_RAW = "+2349049545954";
+  const WHATSAPP_NUMBER = "2349151231092";
+  const SUPPORT_HOURS = "Mon–Fri, 9:00 AM – 6:00 PM WAT";
+  const SUPPORT_REPLY = "We aim to respond within 24 hours.";
 
   // ==========================================
   // 1. ABOUT US
@@ -49,8 +63,7 @@ export default function PublicInfoPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
           
-          {/* Card 1 */}
-          <div className="bg-white border border-brand-border p-5 md:p-6 rounded-2xl shadow-sm">
+          <div className="bg-white border border-brand-border p-5 md:p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-start md:items-center gap-3 mb-3 md:mb-4">
               <div className="w-8 h-8 md:w-10 md:h-10 bg-red-50 text-red-500 rounded-lg flex items-center justify-center flex-shrink-0">
                 <BrainCircuit size={18} className="md:w-5 md:h-5" />
@@ -66,8 +79,7 @@ export default function PublicInfoPage() {
             </div>
           </div>
 
-          {/* Card 2 */}
-          <div className="bg-white border border-brand-border p-5 md:p-6 rounded-2xl shadow-sm">
+          <div className="bg-white border border-brand-border p-5 md:p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-start md:items-center gap-3 mb-3 md:mb-4">
               <div className="w-8 h-8 md:w-10 md:h-10 bg-orange-50 text-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
                 <Compass size={18} className="md:w-5 md:h-5" />
@@ -83,8 +95,7 @@ export default function PublicInfoPage() {
             </div>
           </div>
 
-          {/* Card 3 */}
-          <div className="bg-white border border-brand-border p-5 md:p-6 rounded-2xl shadow-sm">
+          <div className="bg-white border border-brand-border p-5 md:p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-start md:items-center gap-3 mb-3 md:mb-4">
               <div className="w-8 h-8 md:w-10 md:h-10 bg-purple-50 text-purple-500 rounded-lg flex items-center justify-center flex-shrink-0">
                 <Code2 size={18} className="md:w-5 md:h-5" />
@@ -100,8 +111,7 @@ export default function PublicInfoPage() {
             </div>
           </div>
 
-          {/* Card 4 */}
-          <div className="bg-white border border-brand-border p-5 md:p-6 rounded-2xl shadow-sm">
+          <div className="bg-white border border-brand-border p-5 md:p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-start md:items-center gap-3 mb-3 md:mb-4">
               <div className="w-8 h-8 md:w-10 md:h-10 bg-blue-50 text-brand-blue rounded-lg flex items-center justify-center flex-shrink-0">
                 <Briefcase size={18} className="md:w-5 md:h-5" />
@@ -279,9 +289,14 @@ export default function PublicInfoPage() {
         </p>
       </div>
       
-      <p className="text-xs md:text-sm text-brand-muted mt-6 md:mt-8 pt-4 md:pt-6 border-t border-brand-border">
-        If you have any questions about this Privacy Policy, contact us at <strong>support@dataobitsinstitute.com</strong>. Last updated: {new Date().toLocaleDateString()}.
-      </p>
+      <div className="bg-gray-50 border border-brand-border p-4 md:p-6 rounded-2xl mt-6 md:mt-8">
+        <p className="text-xs md:text-sm text-brand-text flex items-start gap-2">
+          <Mail className="text-brand-blue flex-shrink-0 mt-0.5" size={16} />
+          <span>
+            Questions about this policy? Reach us at <strong className="text-brand-navy">{SUPPORT_EMAIL}</strong>.
+          </span>
+        </p>
+      </div>
     </div>
   );
 
@@ -343,45 +358,189 @@ export default function PublicInfoPage() {
         </p>
       </div>
       
-      <p className="text-xs md:text-sm text-brand-muted mt-6 md:mt-8 pt-4 md:pt-6 border-t border-brand-border">
-        We reserve the right to update these Terms. Last updated: {new Date().toLocaleDateString()}.
-      </p>
+      <div className="bg-gray-50 border border-brand-border p-4 md:p-6 rounded-2xl mt-6 md:mt-8">
+        <p className="text-xs md:text-sm text-brand-text flex items-start gap-2">
+          <Info className="text-brand-blue flex-shrink-0 mt-0.5" size={16} />
+          <span>
+            We reserve the right to update these Terms. Questions? Reach us at <strong className="text-brand-navy">{SUPPORT_EMAIL}</strong>.
+          </span>
+        </p>
+      </div>
     </div>
   );
 
   // ==========================================
   // 4. CONTACT SUPPORT
   // ==========================================
-  const renderContact = () => (
-    <div className="space-y-6 md:space-y-8">
-      <p className="text-base md:text-lg font-medium text-brand-navy leading-relaxed">
-        Need help? Our support team is here for you. Whether you have a technical issue or a question about your learning path, we are ready to assist.
-      </p>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-        <div className="bg-gray-50 p-5 md:p-6 rounded-2xl border border-brand-border flex flex-col items-center text-center">
-          <Mail className="text-brand-blue mb-2 md:mb-3" size={28} />
-          <p className="text-xs md:text-sm font-bold text-brand-navy uppercase tracking-wider mb-1">Email Us</p>
-          <p className="text-brand-blue font-medium text-sm md:text-lg">support@dataobitsinstitute.com</p>
-        </div>
+  const renderContact = () => {
+    const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+
+    const buildMailto = () => {
+      const subject = encodeURIComponent(form.subject || "Enquiry from Data Obits Institute website");
+      const body = encodeURIComponent(
+        `Hello Data Obits Institute,\n\n${form.message}\n\n— ${form.name}\n${form.email}`
+      );
+      return `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+    };
+
+    const handleSubmit = (e: React.FormEvent) => {
+      e.preventDefault();
+      window.location.href = buildMailto();
+    };
+
+    return (
+      <div className="space-y-8 md:space-y-10">
         
-        <div className="bg-gray-50 p-5 md:p-6 rounded-2xl border border-brand-border flex flex-col items-center text-center">
-          <Clock className="text-brand-blue mb-2 md:mb-3" size={28} />
-          <p className="text-xs md:text-sm font-bold text-brand-navy uppercase tracking-wider mb-1">Response Time</p>
-          <p className="text-brand-text text-xs md:text-base">We aim to respond within 24 hours.</p>
-        </div>
-      </div>
-      
-      <div className="bg-blue-50 p-4 md:p-6 rounded-2xl border border-blue-100">
-        <h3 className="font-bold text-brand-navy mb-2 flex items-center gap-2 text-sm md:text-base">
-          <Info size={18} className="text-brand-blue" /> Technical Issues?
-        </h3>
-        <p className="text-xs md:text-sm text-brand-text leading-relaxed">
-          If you are experiencing a bug, please include your username and a screenshot of the error you are seeing. This helps our engineering team resolve it much faster.
+        <p className="text-base md:text-lg font-medium text-brand-navy leading-relaxed">
+          Need help? Our support team is here for you. Whether you have a technical issue, a question about a course, or need help with a payment — we are ready to assist.
         </p>
+
+        {/* Big contact tiles */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+          
+          {/* Email */}
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="group bg-white border border-brand-border p-5 md:p-6 rounded-2xl hover:border-brand-blue hover:shadow-md transition-all flex items-start gap-4"
+          >
+            <div className="w-12 h-12 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+              <Mail size={22} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold text-brand-muted uppercase tracking-wider mb-1">Email us</p>
+              <p className="font-bold text-brand-navy text-sm md:text-base break-all">{SUPPORT_EMAIL}</p>
+              <p className="text-[11px] text-brand-muted mt-1">Best for detailed requests & documents.</p>
+            </div>
+          </a>
+
+          {/* WhatsApp */}
+          <a
+            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hello Data Obits Institute. I'd like to know more about your programs.")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group bg-white border border-brand-border p-5 md:p-6 rounded-2xl hover:border-[#25D366] hover:shadow-md transition-all flex items-start gap-4"
+          >
+            <div className="w-12 h-12 rounded-xl bg-[#25D366]/10 text-[#25D366] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+              <MessageCircle size={22} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold text-brand-muted uppercase tracking-wider mb-1">Chat on WhatsApp</p>
+              <p className="font-bold text-brand-navy text-sm md:text-base">+234 915 123 1092</p>
+              <p className="text-[11px] text-brand-muted mt-1">Fastest way to reach us for quick questions.</p>
+            </div>
+          </a>
+
+          {/* Phone */}
+          <a
+            href={`tel:${SUPPORT_PHONE_RAW}`}
+            className="group bg-white border border-brand-border p-5 md:p-6 rounded-2xl hover:border-brand-blue hover:shadow-md transition-all flex items-start gap-4"
+          >
+            <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+              <Phone size={22} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold text-brand-muted uppercase tracking-wider mb-1">Call us</p>
+              <p className="font-bold text-brand-navy text-sm md:text-base">{SUPPORT_PHONE}</p>
+              <p className="text-[11px] text-brand-muted mt-1">Available during support hours below.</p>
+            </div>
+          </a>
+
+          {/* Hours */}
+          <div className="bg-white border border-brand-border p-5 md:p-6 rounded-2xl flex items-start gap-4">
+            <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+              <Clock size={22} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold text-brand-muted uppercase tracking-wider mb-1">Support hours</p>
+              <p className="font-bold text-brand-navy text-sm md:text-base">{SUPPORT_HOURS}</p>
+              <p className="text-[11px] text-brand-muted mt-1">{SUPPORT_REPLY}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Send us a message (mailto form) */}
+        <div className="bg-gray-50 border border-brand-border p-5 md:p-8 rounded-2xl">
+          <div className="flex items-center gap-2 mb-1">
+            <Sparkles size={18} className="text-brand-blue" />
+            <h3 className="font-bold text-brand-navy text-base md:text-lg">Send us a message</h3>
+          </div>
+          <p className="text-xs md:text-sm text-brand-muted mb-5">
+            Fill this in and your email app will open with a pre-filled message to <strong className="text-brand-navy">{SUPPORT_EMAIL}</strong>.
+          </p>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-brand-navy mb-1.5">Your name</label>
+                <input
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={e => setForm({ ...form, name: e.target.value })}
+                  className="w-full border border-brand-border rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/30 focus:border-brand-blue"
+                  placeholder="e.g. Chidi Okeke"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-brand-navy mb-1.5">Your email</label>
+                <input
+                  type="email"
+                  required
+                  value={form.email}
+                  onChange={e => setForm({ ...form, email: e.target.value })}
+                  className="w-full border border-brand-border rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/30 focus:border-brand-blue"
+                  placeholder="you@example.com"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-brand-navy mb-1.5">Subject</label>
+              <input
+                type="text"
+                required
+                value={form.subject}
+                onChange={e => setForm({ ...form, subject: e.target.value })}
+                className="w-full border border-brand-border rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/30 focus:border-brand-blue"
+                placeholder="e.g. Question about the SQL course"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-brand-navy mb-1.5">Message</label>
+              <textarea
+                required
+                rows={4}
+                value={form.message}
+                onChange={e => setForm({ ...form, message: e.target.value })}
+                className="w-full border border-brand-border rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/30 focus:border-brand-blue resize-none"
+                placeholder="Tell us what you need help with…"
+              />
+            </div>
+            <button
+              type="submit"
+              className="btn-primary w-full md:w-auto py-3 px-6 inline-flex items-center justify-center gap-2 rounded-lg shadow-md"
+            >
+              Open Email App <ExternalLink size={16} />
+            </button>
+            <p className="text-[11px] text-brand-muted">
+              We'll reply to <strong>{SUPPORT_EMAIL}</strong> — usually within 24 hours.
+            </p>
+          </form>
+        </div>
+
+        {/* Technical issues help box */}
+        <div className="bg-blue-50 p-4 md:p-6 rounded-2xl border border-blue-100 flex items-start gap-3">
+          <Headphones size={20} className="text-brand-blue flex-shrink-0 mt-0.5" />
+          <div>
+            <h3 className="font-bold text-brand-navy mb-1.5 text-sm md:text-base">Reporting a technical issue?</h3>
+            <p className="text-xs md:text-sm text-brand-text leading-relaxed">
+              Please include your <strong>username</strong> and a <strong>screenshot of the error</strong> you are seeing. This helps our engineering team resolve it much faster.
+            </p>
+          </div>
+        </div>
+
       </div>
-    </div>
-  );
+    );
+  };
 
   // ==========================================
   // 5. FAQ
@@ -409,7 +568,7 @@ export default function PublicInfoPage() {
         items: [
           { id: "p1", q: "How do I pay for a course?", a: "We securely process payments via Paystack. You can pay with your debit card, bank transfer, or USSD. We do not store your card details on our servers." },
           { id: "p2", q: "Can I preview a course before paying?", a: "Absolutely. The first 3 lessons of the first module of every course are completely free. This allows you to experience our teaching style, the platform layout, and the rigor of the material before making a financial commitment." },
-          { id: "p3", q: "What if I have a payment issue or need a refund?", a: "Please contact our support team at support@dataobitsinstitute.com with your payment reference from Paystack, and we will resolve it immediately. Please refer to our Terms of Service for our refund policy." },
+          { id: "p3", q: "What if I have a payment issue or need a refund?", a: `Please contact our support team at ${SUPPORT_EMAIL} with your payment reference from Paystack, and we will resolve it immediately. Please refer to our Terms of Service for our refund policy.` },
         ]
       }
     ];
@@ -433,7 +592,7 @@ export default function PublicInfoPage() {
                 return (
                   <div 
                     key={item.id} 
-                    className={`border rounded-xl transition-all duration-300 ${isOpen ? 'border-brand-blue bg-blue-50/30' : 'border-brand-border bg-white hover:border-gray-300'}`}
+                    className={`border rounded-xl transition-all duration-300 overflow-hidden ${isOpen ? 'border-brand-blue bg-blue-50/30' : 'border-brand-border bg-white hover:border-gray-300'}`}
                   >
                     <button 
                       onClick={() => toggleFaq(item.id)}
@@ -468,12 +627,42 @@ export default function PublicInfoPage() {
   // --- PAGE CONFIGURATION ---
   const getPageData = () => {
     switch (slug) {
-      case "about": return { title: "Our Story", icon: <BookOpen size={32} className="text-brand-blue mb-3 md:mb-4" />, content: renderAbout() };
-      case "privacy": return { title: "Privacy Policy", icon: <Shield size={32} className="text-brand-blue mb-3 md:mb-4" />, content: renderPrivacy() };
-      case "terms": return { title: "Terms of Service", icon: <FileText size={32} className="text-brand-blue mb-3 md:mb-4" />, content: renderTerms() };
-      case "contact": return { title: "Contact Support", icon: <Mail size={32} className="text-brand-blue mb-3 md:mb-4" />, content: renderContact() };
-      case "faq": return { title: "Frequently Asked Questions", icon: <HelpCircle size={32} className="text-brand-blue mb-3 md:mb-4" />, content: renderFAQ() };
-      default: return { title: "Our Story", icon: <BookOpen size={32} className="text-brand-blue mb-3 md:mb-4" />, content: renderAbout() };
+      case "about": return { 
+        title: "Our Story", 
+        subtitle: "Why we built Data Obits Institute — and what makes us different.",
+        icon: <BookOpen size={28} />, 
+        content: renderAbout() 
+      };
+      case "privacy": return { 
+        title: "Privacy Policy", 
+        subtitle: "How we collect, use, and protect your data.",
+        icon: <Shield size={28} />, 
+        content: renderPrivacy() 
+      };
+      case "terms": return { 
+        title: "Terms of Service", 
+        subtitle: "The rules and conditions for using the platform.",
+        icon: <FileText size={28} />, 
+        content: renderTerms() 
+      };
+      case "contact": return { 
+        title: "Contact Support", 
+        subtitle: "We're here to help you succeed.",
+        icon: <Mail size={28} />, 
+        content: renderContact() 
+      };
+      case "faq": return { 
+        title: "Frequently Asked Questions", 
+        subtitle: "Answers to common questions about the platform.",
+        icon: <HelpCircle size={28} />, 
+        content: renderFAQ() 
+      };
+      default: return { 
+        title: "Our Story", 
+        subtitle: "Why we built Data Obits Institute — and what makes us different.",
+        icon: <BookOpen size={28} />, 
+        content: renderAbout() 
+      };
     }
   };
 
@@ -493,16 +682,35 @@ export default function PublicInfoPage() {
         </Link>
       </nav>
 
-      {/* Content Area: Full width on mobile, centered card on desktop */}
+      {/* Content Area */}
       <div className="w-full max-w-5xl mx-auto md:px-6 py-6 md:py-16">
-        <div className="bg-white md:rounded-3xl md:shadow-sm md:border md:border-brand-border p-5 md:p-12 lg:p-16">
+        <div className="bg-white md:rounded-3xl md:shadow-sm md:border md:border-brand-border overflow-hidden">
           
-          <div className="border-b border-gray-100 pb-6 md:pb-8 mb-6 md:mb-8">
-            {pageData.icon}
-            <h1 className="text-2xl md:text-5xl font-black text-brand-navy tracking-tight">{pageData.title}</h1>
+          {/* Minimal gradient hero — navy shift slightly toward dataobits.com.ng */}
+          <div className="relative bg-gradient-to-br from-[#0B1B33] via-[#12294F] to-[#1A3A6E] px-5 py-10 md:px-16 md:py-14">
+            <div className="absolute -top-20 -right-20 w-72 h-72 bg-brand-blue/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div className="absolute -bottom-24 -left-12 w-72 h-72 bg-cyan-400/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div className="relative z-10">
+              <p className="text-[11px] md:text-xs font-bold uppercase tracking-widest text-brand-pale/70 mb-3">
+                Home <span className="opacity-50">/</span> {pageData.title}
+              </p>
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-white/10 border border-white/20 text-cyan-300 flex items-center justify-center flex-shrink-0">
+                  {pageData.icon}
+                </div>
+                <div>
+                  <h1 className="text-2xl md:text-4xl font-black text-white tracking-tight leading-tight">{pageData.title}</h1>
+                  <p className="text-xs md:text-sm text-brand-pale/80 mt-1 max-w-2xl">{pageData.subtitle}</p>
+                </div>
+              </div>
+            </div>
           </div>
-          
-          {pageData.content}
+
+          {/* Main content */}
+          <div className="p-5 md:p-12 lg:p-16">
+            {pageData.content}
+          </div>
           
         </div>
       </div>
