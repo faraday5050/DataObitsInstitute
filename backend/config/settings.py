@@ -277,3 +277,6 @@ AXES_LOCK_OUT_AT_FAILURE = True
 AXES_USE_USER_AGENT = False
 AXES_RESET_ON_SUCCESS = True          # successful login resets counter
 AXES_ENABLE_ADMIN = True              # visible in Django admin
+
+
+AXES_ENABLED = False
