@@ -491,7 +491,7 @@ export default function Auth() {
                 <form onSubmit={handleRegister} className="space-y-2.5">
                   <div>
                     <label className="block text-xs font-medium text-brand-navy mb-1">Full Name</label>
-                    <input type="text" className="input-field py-2 text-sm" placeholder="e.g. Michael Faraday"
+                    <input type="text" className="input-field py-2 text-sm" placeholder="e.g. John Alex"
                       onChange={e => setRegisterData({ ...registerData, full_name: e.target.value })} required />
                   </div>
                   <div>
@@ -641,7 +641,7 @@ export default function Auth() {
                 <form onSubmit={handleRegister} className="space-y-2.5">
                   <div>
                     <label className="block text-xs font-medium text-brand-navy mb-1">Full Name</label>
-                    <input type="text" className="input-field py-2 text-sm" placeholder="e.g. Michael Faraday"
+                    <input type="text" className="input-field py-2 text-sm" placeholder="e.g. John Alex"
                       onChange={e => setRegisterData({ ...registerData, full_name: e.target.value })} required />
                   </div>
                   <div>
