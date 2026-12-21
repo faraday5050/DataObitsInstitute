@@ -181,7 +181,7 @@ export default function LessonView() {
           lesson.content_blocks.map((block: any, index: number) => (
             <div key={index}>
               {block.type === 'text' && (
-                <div className={`prose prose-sm md:prose-base max-w-none leading-relaxed overflow-hidden break-words ${isDark ? "prose-invert text-[#E2E8F0]" : "text-brand-text"}`}>
+                <div className={`lesson-prose prose prose-sm md:prose-base max-w-none leading-relaxed overflow-visible break-words ${isDark ? "prose-invert text-[#E2E8F0]" : "text-brand-text"}`}>
                   <div dangerouslySetInnerHTML={{ __html: renderContent(block.content || "") }} />
                 </div>
               )}
