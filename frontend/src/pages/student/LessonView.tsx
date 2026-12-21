@@ -6,28 +6,23 @@ import { marked } from "marked";
 import markedKatex from "marked-katex-extension";
 import LessonResourceList from "../../components/LessonResourceList";
 
-// Initialize KaTeX rendering for Markdown math
 marked.use(markedKatex({
   throwOnError: false,
   nonStandard: true,
 }));
 
-// Helper to normalize all LaTeX delimiter variants before parsing
 const renderContent = (content: string) => {
   if (!content) return "";
   
   const normalized = content
-    // Handle double backslash block/inline math: \\[ ... \\] and \\( ... \\)
     .replace(/\\\\\[/g, "$$")
     .replace(/\\\\\]/g, "$$")
     .replace(/\\\\\(/g, "$")
     .replace(/\\\\\)/g, "$")
-    // Handle single backslash block/inline math: \[ ... \] and \( ... \)
     .replace(/\\\[/g, "$$")
     .replace(/\\\]/g, "$$")
     .replace(/\\\(/g, "$")
     .replace(/\\\)/g, "$")
-    // Remove spaces inside $ ... $ so marked-katex recognizes them
     .replace(/\$\s+/g, "$")
     .replace(/\s+\$/g, "$");
 
@@ -63,10 +58,22 @@ export default function LessonView() {
   const [resources, setResources] = useState<any[]>([]);
   const [completed, setCompleted] = useState(false);
   const [saving, setSaving] = useState(false);
-  
-  // --- State for navigation ---
   const [prevLessonId, setPrevLessonId] = useState<number | null>(null);
   const [nextLessonId, setNextLessonId] = useState<number | null>(null);
+
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem("lessonTheme") === "dark";
+  });
+
+  useEffect(() => {
+    const onThemeChange = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail === "dark" || detail === "light") setIsDark(detail === "dark");
+    };
+    window.addEventListener("lesson-theme-change", onThemeChange);
+    return () => window.removeEventListener("lesson-theme-change", onThemeChange);
+  }, []);
 
   useEffect(() => {
     api.get(`/lessons/${lessonId}/progress/`)
@@ -86,7 +93,6 @@ export default function LessonView() {
       })
       .catch(err => console.error("Failed to load resources", err));
 
-    // --- Find Previous and Next Lesson ---
     api.get('/courses/').then(res => {
       const courses = res.data.results ? res.data.results : res.data;
       let foundPrev = null;
@@ -126,7 +132,6 @@ export default function LessonView() {
     }
   };
 
-  // --- SKELETON LOADING STATE ---
   if (!lesson) {
     return (
       <div className="max-w-4xl mx-auto pb-12 px-4 md:px-0">
@@ -157,12 +162,17 @@ export default function LessonView() {
     );
   }
 
+  const textClass = isDark ? "text-[#E2E8F0]" : "text-brand-text";
+  const headingClass = isDark ? "text-white" : "text-brand-navy";
+  const borderClass = isDark ? "border-[#1E3252]" : "border-brand-border";
+  const cardClass = isDark ? "bg-[#14264F] border-[#1E3252]" : "bg-white border-brand-border";
+
   return (
-    <div className="max-w-4xl mx-auto pb-12 px-4 md:px-0">
+    <div className={`max-w-4xl mx-auto pb-12 px-4 md:px-0 transition-colors duration-300 ${isDark ? "text-[#E2E8F0]" : ""}`}>
       
       {/* Page Header */}
-      <div className="mb-6 md:mb-8 border-b border-brand-border pb-4 md:pb-6 mt-4 md:mt-0">
-        <h1 className="text-2xl md:text-3xl font-bold text-brand-navy mb-1 md:mb-2">{lesson.title}</h1>
+      <div className={`mb-6 md:mb-8 border-b pb-4 md:pb-6 mt-4 md:mt-0 ${borderClass}`}>
+        <h1 className={`text-2xl md:text-3xl font-bold mb-1 md:mb-2 ${headingClass}`}>{lesson.title}</h1>
       </div>
 
       {/* DYNAMIC BLOCK RENDERER */}
@@ -171,16 +181,17 @@ export default function LessonView() {
           lesson.content_blocks.map((block: any, index: number) => (
             <div key={index}>
               {block.type === 'text' && (
-                <div className="prose prose-sm md:prose-base max-w-none text-brand-text leading-relaxed overflow-hidden break-words">
+                <div className={`prose prose-sm md:prose-base max-w-none leading-relaxed overflow-hidden break-words ${isDark ? "prose-invert text-[#E2E8F0]" : "text-brand-text"}`}>
                   <div dangerouslySetInnerHTML={{ __html: renderContent(block.content || "") }} />
                 </div>
               )}
               {block.type === 'video' && block.url && (
                 <div>
-                  <div className="flex items-center gap-2 mb-2 md:mb-3 text-brand-blue font-bold">
+                  <div className={`flex items-center gap-2 mb-2 md:mb-3 font-bold ${isDark ? "text-[#60A5FA]" : "text-brand-blue"}`}>
                     <PlayCircle size={18} className="md:w-5 md:h-5" /> Video Session
                   </div>
-                  <div className="aspect-video bg-black rounded-lg md:rounded-xl overflow-hidden shadow-xl border-2 md:border-4 border-brand-navy relative">
+                  {/* Video block demarcation: subtle ring when dark so it does not merge into the page */}
+                  <div className={`aspect-video bg-black rounded-lg md:rounded-xl overflow-hidden shadow-xl border-2 md:border-4 relative ${isDark ? "border-[#243B63] ring-1 ring-white/10" : "border-brand-navy"}`}>
                     <div className="absolute inset-0 pointer-events-none ring-1 ring-inset ring-white/10 z-10"></div>
                     <iframe width="100%" height="100%" src={getYouTubeEmbedUrl(block.url)} title="Video Lesson" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="absolute inset-0 w-full h-full"></iframe>
                     <div className="absolute top-0 left-0 w-full h-16 bg-transparent z-20"></div>
@@ -189,14 +200,14 @@ export default function LessonView() {
                 </div>
               )}
               {block.type === 'file' && block.url && (
-                <div className="card border border-brand-border p-3 md:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 md:gap-0 bg-white hover:border-brand-blue transition-colors shadow-sm rounded-xl">
+                <div className={`card border p-3 md:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 md:gap-0 transition-colors shadow-sm rounded-xl ${isDark ? "bg-[#14264F] border-[#1E3252] hover:border-[#3B5B8C]" : "border-brand-border bg-white hover:border-brand-blue"}`}>
                   <div className="flex items-center gap-3 md:gap-4 w-full">
-                    <div className="p-2 md:p-3 bg-brand-pale rounded-lg text-brand-blue flex-shrink-0">
+                    <div className={`p-2 md:p-3 rounded-lg flex-shrink-0 ${isDark ? "bg-[#1E3252] text-[#60A5FA]" : "bg-brand-pale text-brand-blue"}`}>
                       <FileText size={20} className="md:w-6 md:h-6" />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-bold text-brand-navy text-sm truncate">{block.title || "Download Resource"}</p>
-                      <p className="text-[10px] md:text-xs text-brand-muted mt-0.5">Click to download supporting material</p>
+                      <p className={`font-bold text-sm truncate ${headingClass}`}>{block.title || "Download Resource"}</p>
+                      <p className={`text-[10px] md:text-xs mt-0.5 ${isDark ? "text-[#94A3B8]" : "text-brand-muted"}`}>Click to download supporting material</p>
                     </div>
                   </div>
                   <a href={block.url} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto btn-secondary py-2 px-4 flex items-center justify-center gap-2 text-xs mt-2 sm:mt-0 shadow-sm">
@@ -205,7 +216,7 @@ export default function LessonView() {
                 </div>
               )}
               {block.type === 'sql_lab' && (
-                <div className="shadow-lg rounded-xl overflow-hidden border border-gray-800">
+                <div className={`shadow-lg rounded-xl overflow-hidden border ${isDark ? "border-[#243B63] ring-1 ring-white/10" : "border-gray-800"}`}>
                   <div className="bg-brand-deepNavy text-white p-3 md:p-4 flex justify-between items-center">
                     <span className="font-mono text-[10px] md:text-xs flex items-center gap-2"><Terminal size={14}/> Practice Environment</span>
                     <button className="btn-primary py-1 px-3 md:py-1.5 md:px-4 text-[10px] md:text-xs shadow-md">Run Query</button>
@@ -216,16 +227,17 @@ export default function LessonView() {
             </div>
           ))
         ) : (
-          <div className="text-center p-8 border-dashed border-2 rounded-lg">
-            <FileText size={32} className="mx-auto text-brand-muted mb-2" />
-            <p className="text-brand-muted">No content has been added to this lesson yet.</p>
+          <div className={`text-center p-8 border-dashed border-2 rounded-lg ${borderClass}`}>
+            <FileText size={32} className={`mx-auto mb-2 ${isDark ? "text-[#64748B]" : "text-brand-muted"}`} />
+            <p className={isDark ? "text-[#94A3B8]" : "text-brand-muted"}>No content has been added to this lesson yet.</p>
           </div>
         )}
       </div>
 
       <LessonResourceList resources={resources} />
 
-      <div className="bg-gradient-to-br from-brand-navy to-[#1a2e5e] rounded-xl md:rounded-2xl p-5 md:p-8 shadow-lg relative overflow-hidden mb-6 md:mb-8">
+      {/* Lesson Takeaway — already dark, add subtle demarcation ring when page is dark */}
+      <div className={`bg-gradient-to-br from-brand-navy to-[#1a2e5e] rounded-xl md:rounded-2xl p-5 md:p-8 shadow-lg relative overflow-hidden mb-6 md:mb-8 ${isDark ? "ring-1 ring-white/15 border border-[#243B63]" : ""}`}>
         <div className="absolute top-0 right-0 -mr-8 -mt-8 opacity-10">
           <Target size={100} className="md:w-[150px] md:h-[150px]" />
         </div>
@@ -246,9 +258,8 @@ export default function LessonView() {
       </div>
 
       {/* COMPLETE BUTTON & NAVIGATION */}
-      <div className="border-t border-brand-border pt-6 flex flex-col-reverse sm:flex-row justify-between items-center gap-4 mt-6 md:mt-8">
+      <div className={`border-t pt-6 flex flex-col-reverse sm:flex-row justify-between items-center gap-4 mt-6 md:mt-8 ${borderClass}`}>
         
-        {/* Previous Lesson Button */}
         <button 
           onClick={() => prevLessonId ? navigate(`/app/lessons/${prevLessonId}`) : navigate(-1)} 
           disabled={!prevLessonId}
@@ -259,7 +270,7 @@ export default function LessonView() {
         
         <div className="flex items-center gap-4 w-full sm:w-auto">
           {completed ? (
-             <span className="flex-1 sm:flex-none justify-center flex items-center gap-2 text-green-600 font-bold bg-green-50 px-5 py-2.5 rounded-lg border border-green-200 shadow-sm">
+             <span className={`flex-1 sm:flex-none justify-center flex items-center gap-2 font-bold px-5 py-2.5 rounded-lg border shadow-sm ${isDark ? "text-green-300 bg-green-500/10 border-green-500/30" : "text-green-600 bg-green-50 border-green-200"}`}>
                <CheckCircle size={18}/> Lesson Completed
              </span>
           ) : (
@@ -268,7 +279,6 @@ export default function LessonView() {
              </button>
           )}
 
-          {/* Next Lesson Button */}
           {nextLessonId && (
             <button 
               onClick={() => navigate(`/app/lessons/${nextLessonId}`)} 
