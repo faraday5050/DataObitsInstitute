@@ -674,11 +674,8 @@ export default function PublicInfoPage() {
       {/* Navbar */}
       <nav className="flex h-16 items-center justify-between border-b border-brand-border bg-white/90 backdrop-blur-md px-4 md:px-8 sticky top-0 z-50">
         <Link to="/" className="flex items-center gap-2 text-lg font-bold text-brand-navy">
-          <div className="flex h-7 w-7 items-center justify-center rounded bg-brand-blue text-white text-sm">D</div>
+          <img src="/logo.png" alt="Data Obits Institute" className="w-8 h-8 object-contain" />
           Data Obits <span className="font-normal text-brand-muted text-xs mt-1 hidden sm:inline">Institute</span>
-        </Link>
-        <Link to="/" className="text-xs md:text-sm font-medium text-brand-blue hover:underline flex items-center gap-1">
-          <ArrowLeft size={14} /> Back to Home
         </Link>
       </nav>
 
