@@ -18,12 +18,9 @@ export default function LessonLayout() {
   const [loading, setLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth >= 768);
   const [theme, setTheme] = useState<"light" | "dark">(getInitialTheme());
-
-  // CAPSTONE STATE
   const [capstoneProject, setCapstoneProject] = useState<any>(null);
   const [isCapstoneUnlocked, setIsCapstoneUnlocked] = useState(false);
 
-  // sync theme across LessonLayout + LessonView (same tab)
   useEffect(() => {
     const onThemeChange = (e: Event) => {
       const detail = (e as CustomEvent).detail;
@@ -72,9 +69,7 @@ export default function LessonLayout() {
       if (foundCourse) {
         const enrollments = enrollRes.data.results ? enrollRes.data.results : enrollRes.data;
         const currentEnrollment = enrollments.find((e: any) => e.course_title === foundCourse.title);
-        if (currentEnrollment) {
-          setIsPaid(currentEnrollment.is_paid);
-        }
+        if (currentEnrollment) setIsPaid(currentEnrollment.is_paid);
         
         const projects = projRes.data.results ? projRes.data.results : projRes.data;
         const myProject = projects.find((p: any) => p.course === foundCourse.id);
@@ -82,9 +77,7 @@ export default function LessonLayout() {
 
         const progressList = progRes.data.results ? progRes.data.results : progRes.data;
         const courseProgress = progressList.find((p: any) => p.id === foundCourse.id);
-        if (courseProgress) {
-          setIsCapstoneUnlocked(courseProgress.is_capstone_unlocked);
-        }
+        if (courseProgress) setIsCapstoneUnlocked(courseProgress.is_capstone_unlocked);
       }
       
       setLoading(false);
@@ -92,9 +85,7 @@ export default function LessonLayout() {
   }, [lessonId]);
 
   useEffect(() => {
-    if (window.innerWidth < 768) {
-      setIsSidebarOpen(false);
-    }
+    if (window.innerWidth < 768) setIsSidebarOpen(false);
   }, [lessonId]);
 
   if (loading) return <div className="p-8 text-center text-brand-muted animate-pulse">Loading syllabus...</div>;
@@ -105,6 +96,33 @@ export default function LessonLayout() {
   return (
     <div className={`flex h-screen overflow-hidden relative transition-colors duration-300 ${isDark ? "bg-[#0B1B33]" : "bg-white"}`}>
       
+      {/* Scoped scrollbar CSS — only affects .lesson-scrollbar elements */}
+      <style>{`
+        .lesson-scrollbar {
+          scrollbar-width: thin;
+          scrollbar-color: ${isDark ? "#2C4A78 transparent" : "#CBD5E1 transparent"};
+        }
+        .lesson-scrollbar::-webkit-scrollbar {
+          width: 8px;
+          height: 8px;
+        }
+        .lesson-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .lesson-scrollbar::-webkit-scrollbar-thumb {
+          background-color: ${isDark ? "#2C4A78" : "#CBD5E1"};
+          border-radius: 8px;
+          border: 2px solid transparent;
+          background-clip: padding-box;
+        }
+        .lesson-scrollbar::-webkit-scrollbar-thumb:hover {
+          background-color: ${isDark ? "#3B5B8C" : "#94A3B8"};
+        }
+        .lesson-scrollbar::-webkit-scrollbar-corner {
+          background: transparent;
+        }
+      `}</style>
+
       {isSidebarOpen && (
         <div className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm transition-opacity" onClick={() => setIsSidebarOpen(false)} />
       )}
@@ -130,7 +148,8 @@ export default function LessonLayout() {
           </h2>
         </div>
 
-        <div className="p-4 space-y-6 overflow-y-auto custom-scrollbar flex-1 w-80">
+        {/* Sidebar scroller — lesson-scrollbar class applies the theme-aware scrollbar */}
+        <div className="p-4 space-y-6 overflow-y-auto lesson-scrollbar flex-1 w-80">
           {course.modules?.map((module: any, moduleIndex: number) => (
             <div key={module.id}>
               <h3 className="text-[10px] font-bold text-brand-pale/60 uppercase tracking-widest mb-3 pl-2">
@@ -262,7 +281,6 @@ export default function LessonLayout() {
           </div>
 
           <div className="flex items-center gap-2 md:gap-3">
-            {/* Theme toggle — placed right next to Exit Lesson */}
             <button
               onClick={toggleTheme}
               title={isDark ? "Switch to light mode" : "Switch to dark mode"}
@@ -282,7 +300,8 @@ export default function LessonLayout() {
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto">
+        {/* Main content scroller — same lesson-scrollbar class for consistent look */}
+        <div className="flex-1 overflow-y-auto lesson-scrollbar">
           <Outlet /> 
         </div>
       </main>
