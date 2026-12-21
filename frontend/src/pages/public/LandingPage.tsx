@@ -3,7 +3,8 @@ import {
   GraduationCap, ArrowRight, Star, Users, BookOpen,
   CheckCircle, Loader2, Lock, X, ShieldCheck, Quote,
   Target, Zap, Briefcase, Award, TrendingUp, Code2,
-  Database, PlayCircle, Menu, Rocket, BarChart3, Cpu, Layers
+  Database, PlayCircle, Menu, Rocket, BarChart3, Cpu, Layers,
+  Brain, Network, Cloud, Shield, Server, Terminal
 } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import api from "../../lib/api";
@@ -70,14 +71,14 @@ const useScrollProgress = (ref: React.RefObject<HTMLElement>) => {
   return progress;
 };
 
-/* ===================== SCROLL-DRIVEN CARD ===================== */
+/* ===================== MOBILE DIRECTIONAL CARD ===================== */
 const easeOutBack = (t: number) => {
   const c1 = 1.70158;
   const c3 = c1 + 1;
   return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
 };
 
-const ScrollCard = ({
+const MobileDirectionalCard = ({
   children,
   index,
   sectionProgress,
@@ -93,13 +94,13 @@ const ScrollCard = ({
   const local = Math.min(1, Math.max(0, (sectionProgress - start) / (end - start)));
   const eased = easeOutBack(local);
 
-  const fromLeft = index % 2 === 0;
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-  const distance = isMobile ? 40 : 60;
-  const rotation = isMobile ? 8 : 12;
+  // Card 1 (index 0) from RIGHT, Card 2 from LEFT, Card 3 from RIGHT, Card 4 from LEFT
+  const fromRight = index % 2 === 0;
+  const distance = 40;   // mobile distance (vw)
+  const rotation = 8;
 
-  const translateX = `${(fromLeft ? -1 : 1) * (1 - eased) * distance}vw`;
-  const rotate = `${(fromLeft ? -1 : 1) * (1 - eased) * rotation}deg`;
+  const translateX = `${(fromRight ? 1 : -1) * (1 - eased) * distance}vw`;
+  const rotate = `${(fromRight ? 1 : -1) * (1 - eased) * rotation}deg`;
   const scale = 0.94 + eased * 0.06;
   const opacity = Math.min(1, local * 1.4);
 
@@ -138,11 +139,326 @@ const ParticleField = () => (
   </div>
 );
 
-/* ===================== TECH MARQUEE ===================== */
-const TECH_ROWS = [
-  { dir: "normal", speed: "38s", items: ["Python", "SQL", "Microsoft", "Power BI", "TensorFlow"] },
-  { dir: "reverse", speed: "46s", items: ["Google", "AWS", "PyTorch", "IBM", "Meta"] },
-  { dir: "normal", speed: "54s", items: ["Pandas", "NumPy", "Scikit-Learn", "Excel", "Tableau"] },
+/* ===================== HERO FLOATING DATA-SCIENCE ICONS ===================== */
+const PythonMark = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M11.9 2C8.6 2 8.7 3.4 8.7 3.4V6h6.4v1.2H6.4S2 6.5 2 10.9c0 4.4 3.8 4.3 3.8 4.3h2.3v-2.6s-.1-3.8 3.7-3.8h6.4s3.5.1 3.5-3.4C21.8 5.4 18.7 2 11.9 2ZM8.4 3.9a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z" fill="#3776AB"/>
+    <path d="M12.1 22c3.3 0 3.2-1.4 3.2-1.4V18h-6.4v-1.2h8.7S22 17.5 22 13.1c0-4.4-3.8-4.3-3.8-4.3h-2.3v2.6s.1 3.8-3.7 3.8H5.8S2.3 15.1 2.3 18.6C2.3 18.6 2.2 22 9 22h3.1Zm3.5-1.9a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" fill="#FFD343"/>
+  </svg>
+);
+
+const FloatingIcon = ({
+  children,
+  className = "",
+  delay = 0,
+  duration = 8,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  duration?: number;
+}) => (
+  <div
+    className={`absolute z-10 pointer-events-none ${className}`}
+    style={{
+      animation: `iconFloat ${duration}s ease-in-out infinite`,
+      animationDelay: `${delay}s`,
+    }}
+  >
+    <div className="relative p-2.5 rounded-xl bg-white/5 border border-cyan-300/30 backdrop-blur-md shadow-[0_0_20px_rgba(34,211,238,0.3)]">
+      <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-cyan-400/20 to-brand-blue/20 opacity-60"></div>
+      <div className="relative z-10">{children}</div>
+    </div>
+  </div>
+);
+
+const HeroFloatingIcons = () => (
+  <>
+    {/* Desktop: 8 icons around the laptop (outside the laptop box) */}
+    <div className="hidden md:block">
+      <FloatingIcon className="top-[6%] left-[8%]" delay={0} duration={9}>
+        <PythonMark size={22} />
+      </FloatingIcon>
+      <FloatingIcon className="top-[12%] right-[8%]" delay={1.2} duration={11}>
+        <Database size={20} className="text-cyan-300" />
+      </FloatingIcon>
+      <FloatingIcon className="top-[32%] left-[2%]" delay={2.4} duration={10}>
+        <Brain size={20} className="text-blue-300" />
+      </FloatingIcon>
+      <FloatingIcon className="top-[38%] right-[2%]" delay={0.8} duration={12}>
+        <BarChart3 size={20} className="text-cyan-300" />
+      </FloatingIcon>
+      <FloatingIcon className="bottom-[28%] left-[6%]" delay={1.8} duration={11}>
+        <Network size={20} className="text-indigo-300" />
+      </FloatingIcon>
+      <FloatingIcon className="bottom-[30%] right-[6%]" delay={2.8} duration={9}>
+        <Cloud size={20} className="text-cyan-300" />
+      </FloatingIcon>
+      <FloatingIcon className="bottom-[6%] left-[18%]" delay={3.4} duration={13}>
+        <Cpu size={20} className="text-blue-300" />
+      </FloatingIcon>
+      <FloatingIcon className="bottom-[8%] right-[18%]" delay={4.0} duration={10}>
+        <Shield size={20} className="text-cyan-300" />
+      </FloatingIcon>
+    </div>
+
+    {/* Mobile: 4 compact icons above/sides of the laptop */}
+    <div className="md:hidden">
+      <FloatingIcon className="top-[2%] left-[4%]" delay={0} duration={9}>
+        <PythonMark size={18} />
+      </FloatingIcon>
+      <FloatingIcon className="top-[0%] right-[4%]" delay={1.4} duration={11}>
+        <Database size={18} className="text-cyan-300" />
+      </FloatingIcon>
+      <FloatingIcon className="top-[26%] left-[1%]" delay={2.2} duration={10}>
+        <Brain size={18} className="text-blue-300" />
+      </FloatingIcon>
+      <FloatingIcon className="top-[24%] right-[1%]" delay={0.9} duration={12}>
+        <BarChart3 size={18} className="text-cyan-300" />
+      </FloatingIcon>
+    </div>
+  </>
+);
+
+/* ===================== TYPEWRITER BRAND SIGNATURE ===================== */
+const BRAND_PAIRS = [
+  { line1: "Data Orbit Institute", line2: "Where Data Meets Possibility." },
+  { line1: "Learn. Practice. Achieve.", line2: "Build the Skills That Move You Forward." },
+  { line1: "Your Future Starts With Data.", line2: "Transform Knowledge Into Real-World Impact." },
+];
+
+const BrandSignature = () => {
+  const [pairIndex, setPairIndex] = useState(0);
+  const [line1, setLine1] = useState("");
+  const [line2, setLine2] = useState("");
+  const [phase, setPhase] = useState<"typing1" | "typing2" | "pause" | "erasing">("typing1");
+  const [showCursor, setShowCursor] = useState(true);
+
+  // Blinking cursor
+  useEffect(() => {
+    const id = setInterval(() => setShowCursor(v => !v), 500);
+    return () => clearInterval(id);
+  }, []);
+
+  // Reduced motion: show first pair fully, no typing
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setLine1(BRAND_PAIRS[0].line1);
+      setLine2(BRAND_PAIRS[0].line2);
+      setPhase("pause");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const current = BRAND_PAIRS[pairIndex];
+    let timeout: number | undefined;
+
+    if (phase === "typing1") {
+      if (line1.length < current.line1.length) {
+        timeout = window.setTimeout(() => setLine1(current.line1.slice(0, line1.length + 1)), 60);
+      } else {
+        timeout = window.setTimeout(() => setPhase("typing2"), 300);
+      }
+    } else if (phase === "typing2") {
+      if (line2.length < current.line2.length) {
+        timeout = window.setTimeout(() => setLine2(current.line2.slice(0, line2.length + 1)), 55);
+      } else {
+        timeout = window.setTimeout(() => setPhase("pause"), 2200);
+      }
+    } else if (phase === "pause") {
+      timeout = window.setTimeout(() => setPhase("erasing"), 1000);
+    } else if (phase === "erasing") {
+      if (line2.length > 0) {
+        timeout = window.setTimeout(() => setLine2(line2.slice(0, -1)), 25);
+      } else if (line1.length > 0) {
+        timeout = window.setTimeout(() => setLine1(line1.slice(0, -1)), 25);
+      } else {
+        timeout = window.setTimeout(() => {
+          setPairIndex((pairIndex + 1) % BRAND_PAIRS.length);
+          setPhase("typing1");
+        }, 300);
+      }
+    }
+
+    return () => { if (timeout) window.clearTimeout(timeout); };
+  }, [line1, line2, phase, pairIndex]);
+
+  return (
+    <div className="relative z-20 mt-6 md:mt-8 text-center">
+      <div className="inline-block text-left">
+        <p
+          className="text-xl md:text-3xl font-extrabold tracking-tight leading-tight bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-blue-400 to-white"
+          aria-live="polite"
+        >
+          {line1}
+          <span
+            className={`inline-block w-[2px] h-[1em] align-middle ml-0.5 bg-cyan-300 transition-opacity ${
+              showCursor ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        </p>
+        <p className="text-sm md:text-lg font-medium mt-1 bg-clip-text text-transparent bg-gradient-to-r from-white via-cyan-200 to-blue-300">
+          {line2}
+          {phase === "typing2" && (
+            <span
+              className={`inline-block w-[2px] h-[1em] align-middle ml-0.5 bg-cyan-300 ${
+                showCursor ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          )}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+/* ===================== OFFICIAL TECH LOGOS (INLINE SVG) ===================== */
+/* Each entry returns a small SVG mark to sit beside the tech name. */
+const PythonLogo = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
+    <path d="M11.9 2C8.6 2 8.7 3.4 8.7 3.4V6h6.4v1.2H6.4S2 6.5 2 10.9c0 4.4 3.8 4.3 3.8 4.3h2.3v-2.6s-.1-3.8 3.7-3.8h6.4s3.5.1 3.5-3.4C21.8 5.4 18.7 2 11.9 2ZM8.4 3.9a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z" fill="#3776AB"/>
+    <path d="M12.1 22c3.3 0 3.2-1.4 3.2-1.4V18h-6.4v-1.2h8.7S22 17.5 22 13.1c0-4.4-3.8-4.3-3.8-4.3h-2.3v2.6s.1 3.8-3.7 3.8H5.8S2.3 15.1 2.3 18.6C2.3 18.6 2.2 22 9 22h3.1Zm3.5-1.9a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" fill="#FFD343"/>
+  </svg>
+);
+
+const MicrosoftLogo = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
+    <rect x="2" y="2" width="9" height="9" fill="#F25022"/>
+    <rect x="13" y="2" width="9" height="9" fill="#7FBA00"/>
+    <rect x="2" y="13" width="9" height="9" fill="#00A4EF"/>
+    <rect x="13" y="13" width="9" height="9" fill="#FFB900"/>
+  </svg>
+);
+
+const GoogleLogo = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
+    <path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z" fill="#4285F4"/>
+    <path d="M12 22c2.7 0 5-.9 6.7-2.4l-3.2-2.5c-.9.6-2 1-3.5 1-2.7 0-5-1.8-5.8-4.3H3v2.6C4.7 19.8 8.1 22 12 22Z" fill="#34A853"/>
+    <path d="M6.2 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H3C2.4 8.9 2 10.4 2 12s.4 3.1 1 4.4l3.2-2.6Z" fill="#FBBC05"/>
+    <path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9C17 2.8 14.7 2 12 2 8.1 2 4.7 4.2 3 7.6l3.2 2.6C7 7.7 9.3 5.9 12 5.9Z" fill="#EA4335"/>
+  </svg>
+);
+
+const MetaLogo = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
+    <path d="M6.6 7.5c-1.6 0-2.9 1.3-2.9 4.5 0 3.2 1.3 4.5 2.9 4.5 2.6 0 4.4-6.6 6.8-6.6 1.5 0 2.7 1.2 2.7 4.3 0 3.2 1.3 4.5 2.9 4.5 1.7 0 2.9-1.4 2.9-4.5 0-3.2-1.3-4.5-2.9-4.5-2.6 0-4.4 6.6-6.8 6.6-1.5 0-2.7-1.2-2.7-4.3 0-3.2-1.3-4.5-2.9-4.5Z" fill="#0081FB"/>
+  </svg>
+);
+
+const AWSText = () => (
+  <span className="text-[10px] font-black tracking-tight text-[#FF9900]">aws</span>
+);
+
+const IBMLogo = () => (
+  <span className="text-[10px] font-black tracking-tight text-[#0062FF]">IBM</span>
+);
+
+const PowerBILogo = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
+    <rect x="3" y="10" width="6" height="10" rx="1" fill="#F2C811"/>
+    <rect x="10" y="6" width="6" height="14" rx="1" fill="#F2C811" opacity="0.85"/>
+    <rect x="17" y="2" width="6" height="18" rx="1" fill="#F2C811" opacity="0.7"/>
+  </svg>
+);
+
+const TensorFlowLogo = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
+    <path d="M3 4l9-4 9 4v5l-9-4-6 2.7V22l-3-1.3V4Z" fill="#FF6F00"/>
+    <path d="M12 10l9 4v5l-9 4-6-2.7V15l6-2.7V10Z" fill="#FF8F00"/>
+  </svg>
+);
+
+const PyTorchLogo = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="12" cy="13" r="8" stroke="#EE4C2C" strokeWidth="2.5" fill="none"/>
+    <circle cx="15.5" cy="8" r="1.8" fill="#EE4C2C"/>
+    <path d="M12 5a8 8 0 0 0-6 13" stroke="#EE4C2C" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
+  </svg>
+);
+
+const PandasLogo = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
+    <rect x="6" y="3" width="4" height="18" rx="2" fill="#150458"/>
+    <rect x="14" y="6" width="4" height="12" rx="2" fill="#FFCA00"/>
+    <circle cx="8" cy="6" r="1" fill="#FFCA00"/>
+    <circle cx="16" cy="9" r="1" fill="#150458"/>
+  </svg>
+);
+
+const NumPyLogo = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 4h4l8 10V4h4v16h-4L8 10v10H4V4Z" fill="#013243"/>
+    <circle cx="6" cy="6" r="1.4" fill="#4DABCF"/>
+  </svg>
+);
+
+const SklearnLogo = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="7" cy="17" r="2.5" fill="#F89939"/>
+    <circle cx="12" cy="12" r="2.5" fill="#3499CD"/>
+    <circle cx="17" cy="7" r="2.5" fill="#E7502B"/>
+  </svg>
+);
+
+const ExcelLogo = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
+    <rect x="2" y="3" width="10" height="18" rx="1.5" fill="#185C37"/>
+    <path d="M4.5 7l3 5-3 5h2.4l1.8-3.2L10.5 17H13l-3-5 3-5h-2.5l-1.8 3.2L6.9 7H4.5Z" fill="#ffffff"/>
+    <rect x="13" y="5" width="9" height="14" rx="1.5" fill="#21A366"/>
+  </svg>
+);
+
+const TableauLogo = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 2v4M12 18v4M2 12h4M18 12h4M12 8l-2 4 2 4 2-4-2-4Z" stroke="#E97627" strokeWidth="1.6" strokeLinecap="round"/>
+    <circle cx="12" cy="12" r="1.6" fill="#E97627"/>
+  </svg>
+);
+
+const SQLLogo = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="12" cy="6" rx="7" ry="3" fill="#4B8BBE"/>
+    <path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6" stroke="#4B8BBE" strokeWidth="2" fill="none"/>
+    <path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" stroke="#306998" strokeWidth="2" fill="none"/>
+  </svg>
+);
+
+const TECH_ROWS: { dir: "normal" | "reverse"; speed: string; items: { name: string; logo: React.ReactNode }[] }[] = [
+  {
+    dir: "normal",
+    speed: "38s",
+    items: [
+      { name: "Python", logo: <PythonLogo /> },
+      { name: "SQL", logo: <SQLLogo /> },
+      { name: "Microsoft", logo: <MicrosoftLogo /> },
+      { name: "Power BI", logo: <PowerBILogo /> },
+      { name: "TensorFlow", logo: <TensorFlowLogo /> },
+    ],
+  },
+  {
+    dir: "reverse",
+    speed: "46s",
+    items: [
+      { name: "Google", logo: <GoogleLogo /> },
+      { name: "AWS", logo: <AWSText /> },
+      { name: "PyTorch", logo: <PyTorchLogo /> },
+      { name: "IBM", logo: <IBMLogo /> },
+      { name: "Meta", logo: <MetaLogo /> },
+    ],
+  },
+  {
+    dir: "normal",
+    speed: "54s",
+    items: [
+      { name: "Pandas", logo: <PandasLogo /> },
+      { name: "NumPy", logo: <NumPyLogo /> },
+      { name: "Scikit-Learn", logo: <SklearnLogo /> },
+      { name: "Excel", logo: <ExcelLogo /> },
+      { name: "Tableau", logo: <TableauLogo /> },
+    ],
+  },
 ];
 
 const TechMarquee = () => (
@@ -156,17 +472,17 @@ const TechMarquee = () => (
         <div key={rIdx} className="flex whitespace-nowrap overflow-hidden">
           <div className="flex gap-12 pr-12 shrink-0" style={{ animation: `marquee-${row.dir} ${row.speed} linear infinite` }}>
             {[...row.items, ...row.items, ...row.items].map((item, i) => (
-              <span key={`${item}-${i}`} className="inline-flex items-center gap-2 text-brand-pale/80 font-bold text-sm md:text-base tracking-wide">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-                {item}
+              <span key={`${item.name}-${i}`} className="inline-flex items-center gap-2 text-brand-pale/90 font-bold text-sm md:text-base tracking-wide">
+                {item.logo}
+                {item.name}
               </span>
             ))}
           </div>
           <div className="flex gap-12 pr-12 shrink-0" style={{ animation: `marquee-${row.dir} ${row.speed} linear infinite` }} aria-hidden="true">
             {[...row.items, ...row.items, ...row.items].map((item, i) => (
-              <span key={`${item}-dup-${i}`} className="inline-flex items-center gap-2 text-brand-pale/80 font-bold text-sm md:text-base tracking-wide">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-                {item}
+              <span key={`${item.name}-dup-${i}`} className="inline-flex items-center gap-2 text-brand-pale/90 font-bold text-sm md:text-base tracking-wide">
+                {item.logo}
+                {item.name}
               </span>
             ))}
           </div>
@@ -177,11 +493,22 @@ const TechMarquee = () => (
 );
 
 /* ===================== INTRO VIDEO ===================== */
-const VIDEO_URL = "";
+/*
+ * HOW TO UPDATE THE INTRODUCTION VIDEO:
+ * 1. Drop your video into the frontend public/videos folder using the file name below.
+ *    e.g.  frontend/public/videos/doi-introduction.mp4  →  served as "/videos/doi-introduction.mp4"
+ * 2. If you want to use YouTube or Vimeo instead, replace the VIDEO_URL below with
+ *    the full embed URL and the component will render an <iframe>.
+ * 3. Optional: change POSTER_URL to your thumbnail image path.
+ */
+const VIDEO_URL = "/videos/doi-introduction.mp4";
+const POSTER_URL = ""; // e.g. "/images/doi-video-poster.png"
 
 const IntroVideoSection = () => {
   const [showVideo, setShowVideo] = useState(false);
   const hasVideo = Boolean(VIDEO_URL);
+  const isEmbed = VIDEO_URL.includes("youtube") || VIDEO_URL.includes("vimeo");
+  const isDirectFile = hasVideo && !isEmbed;
 
   return (
     <section id="intro-video" className="relative py-16 md:py-24 scroll-mt-24 bg-gradient-to-b from-[#EEF3FF] via-white to-[#F7F9FD] overflow-hidden">
@@ -205,30 +532,46 @@ const IntroVideoSection = () => {
         <Reveal delay={150}>
           <div className="relative rounded-3xl overflow-hidden border border-brand-border bg-[#071735] shadow-[0_30px_80px_rgba(7,23,53,0.35)]">
             <div className="relative aspect-video w-full">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(48,72,245,0.4),transparent_60%),radial-gradient(circle_at_70%_70%,rgba(34,211,238,0.3),transparent_60%),#071735]"></div>
+              {!POSTER_URL && (
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(48,72,245,0.4),transparent_60%),radial-gradient(circle_at_70%_70%,rgba(34,211,238,0.3),transparent_60%),#071735]"></div>
+              )}
+              {POSTER_URL && (
+                <img src={POSTER_URL} alt="Data Obits Institute introduction poster" className="absolute inset-0 w-full h-full object-cover" />
+              )}
 
               {showVideo && hasVideo ? (
-                VIDEO_URL.includes("youtube") || VIDEO_URL.includes("vimeo") ? (
-                  <iframe src={VIDEO_URL} title="Data Obits Institute Introduction" className="absolute inset-0 w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+                isEmbed ? (
+                  <iframe
+                    src={VIDEO_URL}
+                    title="Data Obits Institute Introduction"
+                    className="absolute inset-0 w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
                 ) : (
-                  <video src={VIDEO_URL} controls autoPlay className="absolute inset-0 w-full h-full object-cover" />
+                  <video
+                    src={VIDEO_URL}
+                    poster={POSTER_URL || undefined}
+                    controls
+                    autoPlay
+                    preload="metadata"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
                 )
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
                   <button
-                    onClick={() => hasVideo && setShowVideo(true)}
+                    onClick={() => setShowVideo(true)}
                     aria-label="Play introduction video"
-                    className={`w-20 h-20 rounded-full flex items-center justify-center mb-4 transition-all ${
-                      hasVideo ? "bg-brand-blue hover:bg-blue-600 hover:scale-110 shadow-[0_0_40px_rgba(48,72,245,0.7)]" : "bg-white/10 border border-white/20 cursor-default"
-                    }`}
+                    className="w-20 h-20 rounded-full flex items-center justify-center mb-4 transition-all bg-brand-blue hover:bg-blue-600 hover:scale-110 shadow-[0_0_40px_rgba(48,72,245,0.7)]"
                   >
                     <PlayCircle size={40} className="text-white" />
                   </button>
-                  <h3 className="text-white font-bold text-lg md:text-xl mb-1">
-                    {hasVideo ? "Play the DOI Introduction" : "DOI Introduction Video"}
-                  </h3>
+                  <h3 className="text-white font-bold text-lg md:text-xl mb-1">Play the DOI Introduction</h3>
                   <p className="text-brand-pale text-xs md:text-sm max-w-md">
-                    {hasVideo ? "Click play to watch." : "The official introduction video will be available here shortly."}
+                    {isDirectFile
+                      ? "Click play to watch. Drop your video at public/videos/doi-introduction.mp4 to update it."
+                      : "Click play to watch."}
                   </p>
                 </div>
               )}
@@ -291,6 +634,51 @@ const JourneyTimeline = () => {
   );
 };
 
+/* ===================== WHY CHOOSE DOI CARDS DATA ===================== */
+const WHY_CARDS = [
+  {
+    icon: <BookOpen size={24} />,
+    title: "Expert-Led Courses",
+    desc: "Sequential, industry-aligned pathways taught by practitioners.",
+    glow: "from-blue-500/20 via-transparent to-cyan-400/10",
+    accent: "text-blue-600",
+  },
+  {
+    icon: <Code2 size={24} />,
+    title: "Hands-On Practice",
+    desc: "Interactive labs and practical exercises that build real muscle memory.",
+    glow: "from-cyan-400/20 via-transparent to-blue-500/10",
+    accent: "text-cyan-600",
+  },
+  {
+    icon: <Award size={24} />,
+    title: "Certifications",
+    desc: "Verified certificates earned only after you prove real competence.",
+    glow: "from-indigo-500/20 via-transparent to-cyan-400/10",
+    accent: "text-indigo-600",
+  },
+  {
+    icon: <Rocket size={24} />,
+    title: "Real-World Projects",
+    desc: "Build a portfolio of capstones you can defend in any interview.",
+    glow: "from-purple-500/20 via-transparent to-blue-500/10",
+    accent: "text-purple-600",
+  },
+];
+
+const WhyCard = ({ f }: { f: typeof WHY_CARDS[number] }) => (
+  <div className="group relative bg-white rounded-2xl p-6 h-full border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_18px_50px_rgba(48,72,245,0.18)] hover:-translate-y-1 transition-all duration-300 overflow-hidden">
+    <div className={`absolute inset-0 bg-gradient-to-br ${f.glow} opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none`}></div>
+    <div className="relative z-10">
+      <div className={`w-12 h-12 rounded-xl bg-brand-pale ${f.accent} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+        {f.icon}
+      </div>
+      <h3 className="font-bold text-brand-navy mb-2">{f.title}</h3>
+      <p className="text-sm text-brand-muted leading-relaxed">{f.desc}</p>
+    </div>
+  </div>
+);
+
 /* ===================== MAIN ===================== */
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -303,7 +691,6 @@ export default function LandingPage() {
   const whySectionRef = useRef<HTMLDivElement>(null);
   const whyProgress = useScrollProgress(whySectionRef);
 
-  /* Smooth scroll with sticky-nav offset */
   const scrollToSection = (hash: string) => {
     const el = document.querySelector(hash);
     if (!el) return;
@@ -461,10 +848,17 @@ export default function LandingPage() {
             <div className="absolute w-[110%] h-[75%] rounded-[50%] border-2 border-cyan-400/40 rotate-[-12deg] shadow-[0_0_30px_rgba(34,211,238,0.4)] z-0"></div>
             <div className="absolute w-[95%] h-[60%] rounded-[50%] border border-brand-blue/50 rotate-[18deg] z-0"></div>
 
+            <HeroFloatingIcons />
+
             <div className="relative z-20 w-full flex items-center justify-center animate-[heroFloat_6s_ease-in-out_infinite]">
               <img src="/images/doi-hero-dashboard.png" alt="Data Obits Institute student dashboard on a laptop" className="w-full max-w-[520px] h-auto object-contain drop-shadow-[0_30px_60px_rgba(0,0,0,0.65)]" />
             </div>
           </div>
+        </div>
+
+        {/* Brand signature inside the hero, below the laptop illustration */}
+        <div className="relative z-20 w-full pb-10 md:pb-14 px-4">
+          <BrandSignature />
         </div>
       </section>
 
@@ -480,7 +874,7 @@ export default function LandingPage() {
       {/* ============ TECH MARQUEE ============ */}
       <TechMarquee />
 
-      {/* ============ WHY DOI — SCROLL-DRIVEN DIRECTIONAL CARDS ============ */}
+      {/* ============ WHY DOI — DESKTOP MARQUEE / MOBILE DIRECTIONAL ============ */}
       <section ref={whySectionRef} className="relative mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-10 left-10 w-80 h-80 bg-brand-blue/10 rounded-full blur-3xl"></div>
@@ -499,49 +893,39 @@ export default function LandingPage() {
           </div>
         </Reveal>
 
-        <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 overflow-hidden">
-          {[
-            {
-              icon: <BookOpen size={24} />,
-              title: "Expert-Led Courses",
-              desc: "Sequential, industry-aligned pathways taught by practitioners.",
-              glow: "from-blue-500/20 via-transparent to-cyan-400/10",
-              accent: "text-blue-600",
-            },
-            {
-              icon: <Code2 size={24} />,
-              title: "Hands-On Practice",
-              desc: "Interactive labs and practical exercises that build real muscle memory.",
-              glow: "from-cyan-400/20 via-transparent to-blue-500/10",
-              accent: "text-cyan-600",
-            },
-            {
-              icon: <Award size={24} />,
-              title: "Certifications",
-              desc: "Verified certificates earned only after you prove real competence.",
-              glow: "from-indigo-500/20 via-transparent to-cyan-400/10",
-              accent: "text-indigo-600",
-            },
-            {
-              icon: <Rocket size={24} />,
-              title: "Real-World Projects",
-              desc: "Build a portfolio of capstones you can defend in any interview.",
-              glow: "from-purple-500/20 via-transparent to-blue-500/10",
-              accent: "text-purple-600",
-            },
-          ].map((f, i) => (
-            <ScrollCard key={f.title} index={i} sectionProgress={whyProgress}>
-              <div className="group relative bg-white rounded-2xl p-6 h-full border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_18px_50px_rgba(48,72,245,0.18)] hover:-translate-y-1 transition-all duration-300 overflow-hidden">
-                <div className={`absolute inset-0 bg-gradient-to-br ${f.glow} opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none`}></div>
-                <div className="relative z-10">
-                  <div className={`w-12 h-12 rounded-xl bg-brand-pale ${f.accent} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                    {f.icon}
-                  </div>
-                  <h3 className="font-bold text-brand-navy mb-2">{f.title}</h3>
-                  <p className="text-sm text-brand-muted leading-relaxed">{f.desc}</p>
+        {/* DESKTOP: infinite horizontal marquee */}
+        <div className="hidden md:block relative z-10 overflow-hidden">
+          <div className="flex whitespace-nowrap gap-6">
+            <div
+              className="flex gap-6 shrink-0"
+              style={{ animation: `marquee-normal 36s linear infinite` }}
+            >
+              {[...WHY_CARDS, ...WHY_CARDS].map((f, i) => (
+                <div key={`${f.title}-desk-${i}`} className="w-[280px] shrink-0">
+                  <WhyCard f={f} />
                 </div>
-              </div>
-            </ScrollCard>
+              ))}
+            </div>
+            <div
+              className="flex gap-6 shrink-0"
+              style={{ animation: `marquee-normal 36s linear infinite` }}
+              aria-hidden="true"
+            >
+              {[...WHY_CARDS, ...WHY_CARDS].map((f, i) => (
+                <div key={`${f.title}-desk-dup-${i}`} className="w-[280px] shrink-0">
+                  <WhyCard f={f} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* MOBILE: alternating directional entrance (R, L, R, L) */}
+        <div className="md:hidden relative z-10 grid grid-cols-1 gap-6 overflow-hidden">
+          {WHY_CARDS.map((f, i) => (
+            <MobileDirectionalCard key={f.title} index={i} sectionProgress={whyProgress}>
+              <WhyCard f={f} />
+            </MobileDirectionalCard>
           ))}
         </div>
       </section>
@@ -625,7 +1009,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ============ INSIDE THE PLATFORM — NEON PERIMETER ON HOVER ============ */}
+      {/* ============ INSIDE THE PLATFORM ============ */}
       <section className="relative bg-white py-16 md:py-24 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-20 right-10 w-96 h-96 bg-cyan-400/10 rounded-full blur-3xl"></div>
@@ -941,6 +1325,10 @@ export default function LandingPage() {
         @keyframes heroFloat {
           0%, 100% { transform: translateY(0); }
           50% { transform: translateY(-10px); }
+        }
+        @keyframes iconFloat {
+          0%, 100% { transform: translateY(0) translateX(0) rotate(0deg); }
+          50% { transform: translateY(-14px) translateX(6px) rotate(4deg); }
         }
         html { scroll-behavior: smooth; }
         @media (prefers-reduced-motion: reduce) {
