@@ -533,7 +533,7 @@ export default function PublicInfoPage() {
           <div>
             <h3 className="font-bold text-brand-navy mb-1.5 text-sm md:text-base">Reporting a technical issue?</h3>
             <p className="text-xs md:text-sm text-brand-text leading-relaxed">
-              Please include your <strong>username</strong> and a <strong>screenshot of the error</strong> you are seeing. This helps our engineering team resolve it much faster.
+              Please include your <strong>username</strong> and an <strong>explanation of the error</strong> you are seeing. This helps our engineering team resolve it much faster.
             </p>
           </div>
         </div>
