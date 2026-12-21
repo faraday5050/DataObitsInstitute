@@ -269,3 +269,38 @@
     opacity: 0.9;
   }
 }
+
+
+/* =========================================================
+   PUBLIC INFO PAGE — SCROLL-TRIGGERED REVEAL UTILITIES
+   ========================================================= */
+@keyframes revealFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal-fade-up {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 700ms ease-out, transform 700ms ease-out;
+  will-change: opacity, transform;
+}
+
+.reveal-fade-up.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-fade-up {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
