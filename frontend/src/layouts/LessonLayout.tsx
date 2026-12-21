@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import { Outlet, Link, useParams, useNavigate } from "react-router-dom";
 import api from "../lib/api";
-import { ArrowLeft, FileText, PlayCircle, ChevronRight, CheckCircle, Menu, BookOpen, Lock, X, ClipboardList, Trophy } from "lucide-react";
+import { ArrowLeft, FileText, PlayCircle, ChevronRight, CheckCircle, Menu, BookOpen, Lock, X, ClipboardList, Trophy, Sun, Moon } from "lucide-react";
+
+const getInitialTheme = (): "light" | "dark" => {
+  if (typeof window === "undefined") return "light";
+  return (localStorage.getItem("lessonTheme") as "light" | "dark") || "light";
+};
 
 export default function LessonLayout() {
   const { lessonId } = useParams();
@@ -12,10 +17,28 @@ export default function LessonLayout() {
   const [isPaid, setIsPaid] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth >= 768);
+  const [theme, setTheme] = useState<"light" | "dark">(getInitialTheme());
 
   // CAPSTONE STATE
   const [capstoneProject, setCapstoneProject] = useState<any>(null);
   const [isCapstoneUnlocked, setIsCapstoneUnlocked] = useState(false);
+
+  // sync theme across LessonLayout + LessonView (same tab)
+  useEffect(() => {
+    const onThemeChange = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail === "dark" || detail === "light") setTheme(detail);
+    };
+    window.addEventListener("lesson-theme-change", onThemeChange);
+    return () => window.removeEventListener("lesson-theme-change", onThemeChange);
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    localStorage.setItem("lessonTheme", next);
+    window.dispatchEvent(new CustomEvent("lesson-theme-change", { detail: next }));
+  };
 
   useEffect(() => {
     Promise.all([
@@ -23,8 +46,8 @@ export default function LessonLayout() {
       api.get('/completed-lessons/'),
       api.get('/enrollments/'),
       api.get('/dashboard/'),
-      api.get('/projects/'),          // <-- Added
-      api.get('/student-progress/')   // <-- Added
+      api.get('/projects/'),
+      api.get('/student-progress/')
     ]).then(([coursesRes, progressRes, enrollRes, dashRes, projRes, progRes]) => {
       const data = coursesRes.data.results ? coursesRes.data.results : coursesRes.data;
       let foundCourse = null;
@@ -53,7 +76,6 @@ export default function LessonLayout() {
           setIsPaid(currentEnrollment.is_paid);
         }
         
-        // --- CAPSTONE LOGIC ---
         const projects = projRes.data.results ? projRes.data.results : projRes.data;
         const myProject = projects.find((p: any) => p.course === foundCourse.id);
         if (myProject) setCapstoneProject(myProject);
@@ -78,20 +100,23 @@ export default function LessonLayout() {
   if (loading) return <div className="p-8 text-center text-brand-muted animate-pulse">Loading syllabus...</div>;
   if (!course) return <div className="p-8 text-center text-red-500">Course not found.</div>;
 
+  const isDark = theme === "dark";
+
   return (
-    <div className="flex h-screen bg-white overflow-hidden relative">
+    <div className={`flex h-screen overflow-hidden relative transition-colors duration-300 ${isDark ? "bg-[#0B1B33]" : "bg-white"}`}>
       
       {isSidebarOpen && (
         <div className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm transition-opacity" onClick={() => setIsSidebarOpen(false)} />
       )}
 
       <aside className={`
-        fixed inset-y-0 left-0 z-50 w-80 bg-brand-navy border-r border-brand-navy flex flex-col h-full shadow-2xl transition-all duration-300 ease-in-out
+        fixed inset-y-0 left-0 z-50 w-80 border-r flex flex-col h-full shadow-2xl transition-all duration-300 ease-in-out
         md:relative md:translate-x-0
+        ${isDark ? "bg-[#0A1729] border-[#1A2E4F]" : "bg-brand-navy border-brand-navy"}
         ${isSidebarOpen ? 'translate-x-0 md:w-80 md:opacity-100' : '-translate-x-full md:w-0 md:opacity-0 md:overflow-hidden md:border-none'}
       `}>
         
-        <div className="p-5 border-b border-white/10 bg-brand-deepNavy sticky top-0 z-10 flex-shrink-0 w-80">
+        <div className={`p-5 border-b sticky top-0 z-10 flex-shrink-0 w-80 ${isDark ? "border-white/10 bg-[#0F2038]" : "border-white/10 bg-brand-deepNavy"}`}>
           <div className="flex justify-between items-start mb-3">
             <Link to={`/app/courses/${course.slug}`} className="text-brand-pale text-[11px] font-bold uppercase tracking-wider hover:text-white flex items-center gap-2 transition-colors">
               <ArrowLeft size={14} /> Back to Course
@@ -154,7 +179,6 @@ export default function LessonLayout() {
                   );
                 })}
 
-                {/* Map through multiple assessments */}
                 {module.assessments && module.assessments.length > 0 && (
                   <div className="mt-2 pt-2 border-t border-white/10 space-y-1">
                     {module.assessments.map((assessment: any) => (
@@ -197,7 +221,6 @@ export default function LessonLayout() {
             </div>
           ))}
 
-          {/* CAPSTONE SECTION IN SIDEBAR */}
           {capstoneProject && isPaid && (
             <div className="mt-6 border-t border-white/10 pt-6">
               <h3 className="text-[10px] font-bold text-brand-pale/60 uppercase tracking-widest mb-3 pl-2">
@@ -226,20 +249,37 @@ export default function LessonLayout() {
         </div>
       </aside>
 
-      <main className="flex-1 flex flex-col h-full overflow-hidden bg-gray-50 w-full transition-all duration-300">
-        <header className="h-16 bg-white/80 backdrop-blur-md border-b border-gray-200 flex items-center justify-between px-4 md:px-6 z-30 sticky top-0 flex-shrink-0">
+      <main className={`flex-1 flex flex-col h-full overflow-hidden w-full transition-all duration-300 ${isDark ? "bg-[#0B1B33]" : "bg-gray-50"}`}>
+        <header className={`h-16 border-b flex items-center justify-between px-4 md:px-6 z-30 sticky top-0 flex-shrink-0 backdrop-blur-md ${isDark ? "bg-[#0F2038]/90 border-[#1A2E4F]" : "bg-white/80 border-gray-200"}`}>
           <div className="flex items-center gap-3 md:gap-4">
-            <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 -ml-2 rounded-lg hover:bg-gray-100 text-brand-navy transition-colors">
+            <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className={`p-2 -ml-2 rounded-lg transition-colors ${isDark ? "hover:bg-white/10 text-white" : "hover:bg-gray-100 text-brand-navy"}`}>
               <Menu size={24} />
             </button>
-            <div className="h-4 w-px bg-gray-300"></div>
-            <h1 className="text-sm md:text-base font-bold text-brand-navy tracking-wide uppercase truncate max-w-[150px] md:max-w-none">
+            <div className={`h-4 w-px ${isDark ? "bg-white/20" : "bg-gray-300"}`}></div>
+            <h1 className={`text-sm md:text-base font-bold tracking-wide uppercase truncate max-w-[150px] md:max-w-none ${isDark ? "text-white" : "text-brand-navy"}`}>
               Learning Workspace
             </h1>
           </div>
-          <Link to="/app/dashboard" className="text-[10px] md:text-xs font-bold text-gray-500 hover:text-brand-navy transition-colors bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-md whitespace-nowrap">
-            Exit Lesson
-          </Link>
+
+          <div className="flex items-center gap-2 md:gap-3">
+            {/* Theme toggle — placed right next to Exit Lesson */}
+            <button
+              onClick={toggleTheme}
+              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              className={`flex items-center gap-1.5 text-[10px] md:text-xs font-bold px-3 py-1.5 rounded-md whitespace-nowrap transition-colors ${
+                isDark
+                  ? "bg-white/10 text-white hover:bg-white/20"
+                  : "bg-gray-100 text-brand-navy hover:bg-gray-200"
+              }`}
+            >
+              {isDark ? <Sun size={14} /> : <Moon size={14} />}
+              {isDark ? "Light" : "Dark"}
+            </button>
+
+            <Link to="/app/dashboard" className={`text-[10px] md:text-xs font-bold transition-colors px-3 py-1.5 rounded-md whitespace-nowrap ${isDark ? "bg-white/10 text-brand-pale hover:bg-white/20 hover:text-white" : "text-gray-500 hover:text-brand-navy bg-gray-100 hover:bg-gray-200"}`}>
+              Exit Lesson
+            </Link>
+          </div>
         </header>
 
         <div className="flex-1 overflow-y-auto">
