@@ -46,6 +46,7 @@ class Course(models.Model):
     description = models.TextField(blank=True)
     image = models.ImageField(upload_to="course_covers/", null=True, blank=True)
     is_published = models.BooleanField(default=False)
+    coming_soon = models.BooleanField(default=False, help_text="Visible in catalogue but locked — student cannot open it yet")
     order = models.PositiveIntegerField(default=0)
     price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, help_text="Price in NGN")
 
