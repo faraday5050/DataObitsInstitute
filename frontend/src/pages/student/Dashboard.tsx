@@ -335,7 +335,7 @@ export default function Dashboard() {
           </div>
 
           <h1 className="text-3xl md:text-5xl font-extrabold text-white mb-4 leading-tight">
-            Welcome back, <br />
+            Welcome back <span className="inline-block animate-[waveHand_1.6s_ease-in-out_infinite]">👋</span>, <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-brand-blue">
               {firstName}
             </span>
