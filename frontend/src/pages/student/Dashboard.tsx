@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import api from "../../lib/api";
 import { 
   BookOpen, CheckCircle, Trophy, PlayCircle, Clock, 
-  AlertCircle, ArrowRight, ShieldCheck, Flame, FolderOpen, 
+  AlertCircle, ArrowRight, ShieldCheck, Shield, Flame, FolderOpen, 
   ClipboardList, Target, Zap, Quote, Library, Sparkles, Search, BarChart, Code,
   FileUp, ClipboardCheck, Database, BarChart2, BarChart3, Code2,
   Brain, Network, Cloud, Cpu
