@@ -142,14 +142,8 @@ const HeroFloatingIcons = () => (
       </FloatingIcon>
     </div>
 
-    {/* Mobile: 4 compact icons */}
+    {/* Mobile: 2 compact icons */}
     <div className="md:hidden">
-      <FloatingIcon className="top-[2%] left-[4%]" delay={0} duration={9}>
-        <PythonMark size={16} />
-      </FloatingIcon>
-      <FloatingIcon className="top-[0%] right-[4%]" delay={1.4} duration={11}>
-        <Database size={16} className="text-cyan-300" />
-      </FloatingIcon>
       <FloatingIcon className="top-[34%] left-[1%]" delay={2.2} duration={10}>
         <Brain size={16} className="text-blue-300" />
       </FloatingIcon>
@@ -394,7 +388,7 @@ export default function Dashboard() {
           {activeCourse && (
             <Link
               to={`/app/courses/${activeCourse.slug}`}
-              className="inline-flex items-center gap-2 w-fit rounded-full bg-white/10 hover:bg-white/20 backdrop-blur border border-cyan-300/30 px-4 py-2 text-xs md:text-sm font-bold text-white transition-all group"
+              className="hidden md:inline-flex items-center gap-2 w-fit rounded-full bg-white/10 hover:bg-white/20 backdrop-blur border border-cyan-300/30 px-4 py-2 text-xs md:text-sm font-bold text-white transition-all group"
             >
               <span className="text-cyan-300">Up next:</span>
               <span className="truncate max-w-[200px] md:max-w-[280px]">{activeCourse.title}</span>
