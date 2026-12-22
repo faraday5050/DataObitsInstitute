@@ -75,11 +75,29 @@ export default function LessonView() {
     return () => window.removeEventListener("lesson-theme-change", onThemeChange);
   }, []);
 
+  /* ---- RESET SCROLL TO TOP EVERY TIME THE LESSON CHANGES ---- */
+  useEffect(() => {
+    // Reset the nearest scrollable ancestor (AppLayout's content container)
+    const scrollContainer = document.querySelector("main > div.flex-1.overflow-y-auto");
+    if (scrollContainer) {
+      (scrollContainer as HTMLElement).scrollTop = 0;
+    }
+    // Also reset the window (defensive — some layouts scroll window)
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  }, [lessonId]);
+
   useEffect(() => {
     api.get(`/lessons/${lessonId}/progress/`)
       .then(res => {
         setLesson(res.data);
         setCompleted(res.data.is_completed);
+        /* Reset scroll again after the new lesson data arrives
+           (browser scroll-anchoring can re-offset after content swap). */
+        const scrollContainer = document.querySelector("main > div.flex-1.overflow-y-auto");
+        if (scrollContainer) {
+          (scrollContainer as HTMLElement).scrollTop = 0;
+        }
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
       })
       .catch((err) => {
         console.error("Fetch error:", err);
@@ -190,7 +208,6 @@ export default function LessonView() {
                   <div className={`flex items-center gap-2 mb-2 md:mb-3 font-bold ${isDark ? "text-[#60A5FA]" : "text-brand-blue"}`}>
                     <PlayCircle size={18} className="md:w-5 md:h-5" /> Video Session
                   </div>
-                  {/* Video block demarcation: subtle ring when dark so it does not merge into the page */}
                   <div className={`aspect-video bg-black rounded-lg md:rounded-xl overflow-hidden shadow-xl border-2 md:border-4 relative ${isDark ? "border-[#243B63] ring-1 ring-white/10" : "border-brand-navy"}`}>
                     <div className="absolute inset-0 pointer-events-none ring-1 ring-inset ring-white/10 z-10"></div>
                     <iframe width="100%" height="100%" src={getYouTubeEmbedUrl(block.url)} title="Video Lesson" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="absolute inset-0 w-full h-full"></iframe>
@@ -236,7 +253,7 @@ export default function LessonView() {
 
       <LessonResourceList resources={resources} />
 
-      {/* Lesson Takeaway — already dark, add subtle demarcation ring when page is dark */}
+      {/* Lesson Takeaway */}
       <div className={`bg-gradient-to-br from-brand-navy to-[#1a2e5e] rounded-xl md:rounded-2xl p-5 md:p-8 shadow-lg relative overflow-hidden mb-6 md:mb-8 ${isDark ? "ring-1 ring-white/15 border border-[#243B63]" : ""}`}>
         <div className="absolute top-0 right-0 -mr-8 -mt-8 opacity-10">
           <Target size={100} className="md:w-[150px] md:h-[150px]" />
