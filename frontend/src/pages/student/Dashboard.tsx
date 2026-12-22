@@ -5,7 +5,8 @@ import {
   BookOpen, CheckCircle, Trophy, PlayCircle, Clock, 
   AlertCircle, ArrowRight, ShieldCheck, Flame, FolderOpen, 
   ClipboardList, Target, Zap, Quote, Library, Sparkles, Search, BarChart, Code,
-  FileUp, ClipboardCheck, Database, BarChart2, Code2
+  FileUp, ClipboardCheck, Database, BarChart2, Code2,
+  Brain, Network, Cloud, Cpu
 } from "lucide-react";
 
 // --- MOTIVATIONAL QUOTES ---
@@ -76,6 +77,87 @@ const SkeletonRecentActivity = () => (
       ))}
     </div>
   </div>
+);
+
+/* ===================== HERO FLOATING ICONS (matches landing page) ===================== */
+const PythonMark = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M11.9 2C8.6 2 8.7 3.4 8.7 3.4V6h6.4v1.2H6.4S2 6.5 2 10.9c0 4.4 3.8 4.3 3.8 4.3h2.3v-2.6s-.1-3.8 3.7-3.8h6.4s3.5.1 3.5-3.4C21.8 5.4 18.7 2 11.9 2ZM8.4 3.9a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z" fill="#3776AB"/>
+    <path d="M12.1 22c3.3 0 3.2-1.4 3.2-1.4V18h-6.4v-1.2h8.7S22 17.5 22 13.1c0-4.4-3.8-4.3-3.8-4.3h-2.3v2.6s.1 3.8-3.7 3.8H5.8S2.3 15.1 2.3 18.6C2.3 18.6 2.2 22 9 22h3.1Zm3.5-1.9a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" fill="#FFD343"/>
+  </svg>
+);
+
+const FloatingIcon = ({
+  children,
+  className = "",
+  delay = 0,
+  duration = 8,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  duration?: number;
+}) => (
+  <div
+    className={`absolute z-30 pointer-events-none ${className}`}
+    style={{
+      animation: `iconFloat ${duration}s ease-in-out infinite`,
+      animationDelay: `${delay}s`,
+    }}
+  >
+    <div className="relative p-2 rounded-xl bg-white/10 border border-cyan-300/40 backdrop-blur-md shadow-[0_0_18px_rgba(34,211,238,0.45)]">
+      <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-cyan-400/20 to-brand-blue/20 opacity-60"></div>
+      <div className="relative z-10">{children}</div>
+    </div>
+  </div>
+);
+
+const HeroFloatingIcons = () => (
+  <>
+    {/* Desktop: 8 icons around the hero image */}
+    <div className="hidden md:block">
+      <FloatingIcon className="top-[8%] left-[12%]" delay={0} duration={9}>
+        <PythonMark size={20} />
+      </FloatingIcon>
+      <FloatingIcon className="top-[14%] right-[12%]" delay={1.2} duration={11}>
+        <Database size={18} className="text-cyan-300" />
+      </FloatingIcon>
+      <FloatingIcon className="top-[36%] left-[6%]" delay={2.4} duration={10}>
+        <Brain size={18} className="text-blue-300" />
+      </FloatingIcon>
+      <FloatingIcon className="top-[40%] right-[6%]" delay={0.8} duration={12}>
+        <BarChart3 size={18} className="text-cyan-300" />
+      </FloatingIcon>
+      <FloatingIcon className="bottom-[26%] left-[14%]" delay={1.8} duration={11}>
+        <Network size={18} className="text-indigo-300" />
+      </FloatingIcon>
+      <FloatingIcon className="bottom-[28%] right-[14%]" delay={2.8} duration={9}>
+        <Cloud size={18} className="text-cyan-300" />
+      </FloatingIcon>
+      <FloatingIcon className="bottom-[6%] left-[32%]" delay={3.4} duration={13}>
+        <Cpu size={18} className="text-blue-300" />
+      </FloatingIcon>
+      <FloatingIcon className="bottom-[8%] right-[32%]" delay={4.0} duration={10}>
+        <Shield size={18} className="text-cyan-300" />
+      </FloatingIcon>
+    </div>
+
+    {/* Mobile: 4 compact icons */}
+    <div className="md:hidden">
+      <FloatingIcon className="top-[2%] left-[4%]" delay={0} duration={9}>
+        <PythonMark size={16} />
+      </FloatingIcon>
+      <FloatingIcon className="top-[0%] right-[4%]" delay={1.4} duration={11}>
+        <Database size={16} className="text-cyan-300" />
+      </FloatingIcon>
+      <FloatingIcon className="top-[34%] left-[1%]" delay={2.2} duration={10}>
+        <Brain size={16} className="text-blue-300" />
+      </FloatingIcon>
+      <FloatingIcon className="top-[32%] right-[1%]" delay={0.9} duration={12}>
+        <BarChart3 size={16} className="text-cyan-300" />
+      </FloatingIcon>
+    </div>
+  </>
 );
 
 export default function Dashboard() {
@@ -234,42 +316,56 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* HERO HEADER */}
-      <div className="relative mb-8 rounded-2xl overflow-hidden bg-brand-navy border border-brand-blue/30 shadow-[0_0_40px_rgba(48,72,245,0.15)] flex flex-col md:flex-row min-h-[280px] md:min-h-[320px]">
-        
-        {/* --- DYNAMIC ANIMATION: FLOATING BACKGROUND ICONS --- */}
-        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-          <Database size={80} className="absolute top-[10%] left-[5%] text-white/[0.03] animate-float-slow" />
-          <BarChart2 size={120} className="absolute bottom-[10%] left-[30%] text-white/[0.03] animate-float-slow" style={{ animationDelay: '2s' }} />
-          <Code2 size={60} className="absolute top-[50%] left-[50%] text-white/[0.03] animate-float-slow" style={{ animationDelay: '4s' }} />
+      {/* ==================================================== */}
+      {/* HERO HEADER — matches landing page hero style        */}
+      {/* ==================================================== */}
+      <div className="relative mb-8 rounded-2xl overflow-hidden bg-[#071735] border border-cyan-400/20 shadow-[0_0_40px_rgba(48,72,245,0.2)] flex flex-col md:flex-row min-h-[380px] md:min-h-[420px]">
+
+        {/* Ambient glows */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <div className="absolute top-1/4 left-1/4 w-[28rem] h-[28rem] bg-brand-blue/25 rounded-full blur-3xl animate-pulse"></div>
+          <div className="absolute bottom-0 right-1/4 w-[24rem] h-[24rem] bg-cyan-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "1.5s" }}></div>
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(7,23,53,0.9)_100%)]"></div>
         </div>
 
+        {/* Left: Text content */}
         <div className="relative z-20 p-6 md:p-12 md:w-3/5 flex flex-col justify-center">
-          <div className="inline-flex items-center gap-2 bg-brand-blue/20 border border-brand-blue/30 text-brand-pale px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-4 w-fit backdrop-blur-sm">
-            <Flame size={14} className="text-orange-400 animate-pulse"/> Learning Overview
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur border border-cyan-300/30 px-3 py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-widest text-cyan-300 mb-5 w-fit shadow-[0_0_18px_rgba(34,211,238,0.25)]">
+            <Flame size={14} className="text-orange-400 animate-pulse" /> Learning Overview
           </div>
-          
+
           <h1 className="text-3xl md:text-5xl font-extrabold text-white mb-4 leading-tight">
-            Welcome back, <br/> 
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-300 to-brand-blue bg-[length:200%_auto] animate-[gradientFlow_3s_linear_infinite]">
+            Welcome back, <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-brand-blue">
               {firstName}
             </span>
           </h1>
-          
+
           <p className="text-brand-pale text-sm leading-relaxed mb-6 max-w-lg">
             You are making excellent progress. You've mastered <strong className="text-white">{data.completed_lessons_count} lessons</strong> and are currently ranked in the top tier of your cohort with an overall completion rate of <strong className="text-white">{data.overall_progress}%</strong>.
           </p>
         </div>
 
-        <div className="absolute right-0 bottom-0 top-0 md:top-0 h-full w-2/3 md:w-1/2 z-10 overflow-hidden pointer-events-none">
-          {/* --- DYNAMIC ANIMATION: SLOW BREATHING ZOOM --- */}
-          <img 
-            src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=1200" 
-            alt="Modern Workspace Laptop" 
-            className="w-full h-full object-cover object-[center_20%] md:object-center opacity-60 md:opacity-90 animate-[pulseImage_15s_ease-in-out_infinite] scale-110"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-brand-navy via-brand-navy/60 md:via-brand-navy/40 to-transparent"></div>
-          <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/80 via-transparent to-transparent md:hidden"></div>
+        {/* Right: hero image + orbital rings + floating icons */}
+        <div className="relative z-20 md:w-2/5 h-[320px] md:h-auto flex items-center justify-center p-6 md:p-8">
+          {/* Orbital rings */}
+          <div className="absolute w-[80%] h-[60%] rounded-[50%] border-2 border-cyan-400/40 rotate-[-12deg] shadow-[0_0_25px_rgba(34,211,238,0.5)] z-10"></div>
+          <div className="absolute w-[70%] h-[45%] rounded-[50%] border border-brand-blue/50 rotate-[18deg] z-10"></div>
+
+          {/* Floating icons */}
+          <HeroFloatingIcons />
+
+          {/* Hero image */}
+          <div className="relative z-20 w-full flex items-center justify-center animate-[heroFloat_6s_ease-in-out_infinite]">
+            <img
+              src="/images/doi-hero-dashboard.png"
+              alt="Data Obits Institute student dashboard on a laptop"
+              className="w-full max-w-[340px] h-auto object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.7)]"
+            />
+          </div>
+
+          {/* Orbital ring front segment */}
+          <div className="absolute w-[80%] h-[60%] rounded-[50%] -rotate-12 border-2 border-transparent border-b-cyan-300/85 border-l-cyan-400/70 shadow-[0_0_22px_rgba(34,211,238,0.65)] z-30 pointer-events-none"></div>
         </div>
       </div>
 
