@@ -26,6 +26,7 @@ export default function AppLayout() {
     setIsMobileMenuOpen(false);
     const scroller = document.querySelector("main > div.flex-1.overflow-y-auto");
     if (scroller) (scroller as HTMLElement).scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, [location.pathname]);
 
   useEffect(() => {
