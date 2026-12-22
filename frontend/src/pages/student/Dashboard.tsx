@@ -5,7 +5,7 @@ import {
   BookOpen, CheckCircle, Trophy, PlayCircle, Clock, 
   AlertCircle, ArrowRight, ShieldCheck, Flame, FolderOpen, 
   ClipboardList, Target, Zap, Quote, Library, Sparkles, Search, BarChart, Code,
-  FileUp, ClipboardCheck, Database, BarChart2, Code2,
+  FileUp, ClipboardCheck, Database, BarChart2, BarChart3, Code2,
   Brain, Network, Cloud, Cpu
 } from "lucide-react";
 
