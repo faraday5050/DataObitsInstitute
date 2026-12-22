@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../lib/api";
-import { Plus, BookOpen, AlertCircle, Image as ImageIcon, FileUp, DollarSign, Eye, EyeOff } from "lucide-react";
+import { Plus, BookOpen, AlertCircle, Image as ImageIcon, FileUp, DollarSign, Eye, EyeOff, Clock } from "lucide-react";
 
 export default function AdminCourses() {
   const [courses, setCourses] = useState<any[]>([]);
@@ -46,9 +46,8 @@ export default function AdminCourses() {
     formData.append("slug", title.toLowerCase().replace(/ /g, '-'));
     formData.append("description", description);
     formData.append("price", price);
-    formData.append("is_published", "true"); // Default to published when created
+    formData.append("is_published", "true");
     
-    // Append Capstone data
     formData.append("capstone_title", capstoneTitle);
     formData.append("capstone_description", capstoneDescription);
     
@@ -68,7 +67,6 @@ export default function AdminCourses() {
         alert("Course Created!");
       }
       
-      // Reset form
       setTitle(""); setDescription(""); setPrice("0"); setImageFile(null);
       setCapstoneTitle(""); setCapstoneDescription(""); setStarterFile(null);
       setEditingCourseId(null);
@@ -79,7 +77,7 @@ export default function AdminCourses() {
     }
   };
 
-  // --- NEW TOGGLE PUBLISH STATUS FUNCTION ---
+  // --- TOGGLE PUBLISH STATUS ---
   const togglePublishStatus = async (courseId: number, currentStatus: boolean) => {
     const action = currentStatus ? "unpublish" : "publish";
     const confirmToggle = window.confirm(
@@ -93,16 +91,44 @@ export default function AdminCourses() {
     if (!confirmToggle) return;
 
     try {
-      // Send a PATCH request to update only the is_published field
       await api.patch(`/courses/${courseId}/`, { is_published: !currentStatus });
       
-      // Update the UI instantly without reloading the whole page
       setCourses(courses.map(c => 
         c.id === courseId ? { ...c, is_published: !currentStatus } : c
       ));
     } catch (err: any) {
       console.error(err);
       alert(err.response?.data?.detail || "Failed to update course status.");
+    }
+  };
+
+  // --- TOGGLE COMING SOON ---
+  const toggleComingSoon = async (courseId: number, currentStatus: boolean) => {
+    const action = currentStatus ? "remove from" : "mark as";
+    const confirmToggle = window.confirm(
+      `Are you sure you want to ${action} Coming Soon?\n\n${
+        currentStatus
+          ? "The course will become fully accessible to students."
+          : "The course will stay visible in the catalogue with a 'Coming Soon' badge, but students cannot open it until you turn this off."
+      }`
+    );
+
+    if (!confirmToggle) return;
+
+    try {
+      const payload: any = { coming_soon: !currentStatus };
+      if (!currentStatus) payload.is_published = true;
+
+      await api.patch(`/courses/${courseId}/`, payload);
+
+      setCourses(courses.map(c =>
+        c.id === courseId
+          ? { ...c, coming_soon: !currentStatus, ...(currentStatus ? {} : { is_published: true }) }
+          : c
+      ));
+    } catch (err: any) {
+      console.error(err);
+      alert(err.response?.data?.detail || "Failed to update coming soon status.");
     }
   };
 
@@ -233,6 +259,14 @@ export default function AdminCourses() {
                         <span className="text-white text-xs font-bold px-2 py-1 bg-red-600 rounded">DRAFT</span>
                       </div>
                     )}
+                    {/* Visual Badge for Coming Soon */}
+                    {course.is_published !== false && course.coming_soon === true && (
+                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                        <span className="text-white text-[10px] font-bold px-2 py-1 bg-brand-navy border border-cyan-400/50 rounded flex items-center gap-1">
+                          <Clock size={10}/> COMING SOON
+                        </span>
+                      </div>
+                    )}
                   </div>
                   
                   <div className="flex-1">
@@ -244,13 +278,22 @@ export default function AdminCourses() {
                         </span>
                       </div>
                       
-                      {/* BUTTONS: Edit & Publish Toggle */}
+                      {/* BUTTONS: Edit, Coming Soon Toggle, Publish Toggle */}
                       <div className="flex items-center gap-3">
                          <button onClick={() => startEdit(course)} className="text-brand-blue text-xs font-bold hover:underline">Edit</button>
-                         
-                         {/* NEW PUBLISH TOGGLE BUTTON */}
-                         <button 
-                           onClick={() => togglePublishStatus(course.id, course.is_published !== false)} 
+
+                         {/* COMING SOON TOGGLE BUTTON */}
+                         <button
+                           onClick={() => toggleComingSoon(course.id, course.coming_soon === true)}
+                           className={`p-1 transition-colors ${course.coming_soon ? 'text-cyan-600 hover:text-cyan-800' : 'text-gray-400 hover:text-gray-700'}`}
+                           title={course.coming_soon ? "Remove Coming Soon badge" : "Mark as Coming Soon"}
+                         >
+                           <Clock size={18} />
+                         </button>
+
+                         {/* PUBLISH TOGGLE BUTTON */}
+                         <button
+                           onClick={() => togglePublishStatus(course.id, course.is_published !== false)}
                            className={`p-1 transition-colors ${course.is_published !== false ? 'text-amber-500 hover:text-amber-700' : 'text-green-500 hover:text-green-700'}`}
                            title={course.is_published !== false ? "Unpublish Course" : "Publish Course"}
                          >
