@@ -160,6 +160,44 @@ const HeroFloatingIcons = () => (
   </>
 );
 
+/* ===================== HELPERS ===================== */
+const getGreeting = () => {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+};
+
+const getStreakDays = (activity: any[]): number => {
+  if (!activity || activity.length === 0) return 0;
+  const days = new Set<string>();
+  activity.forEach((a) => {
+    if (!a?.date) return;
+    const d = new Date(a.date);
+    days.add(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`);
+  });
+  let streak = 0;
+  const cursor = new Date();
+  cursor.setHours(0, 0, 0, 0);
+  // Allow streak to count today or yesterday as the last active day
+  const todayKey = `${cursor.getFullYear()}-${cursor.getMonth()}-${cursor.getDate()}`;
+  if (!days.has(todayKey)) {
+    cursor.setDate(cursor.getDate() - 1);
+    const yKey = `${cursor.getFullYear()}-${cursor.getMonth()}-${cursor.getDate()}`;
+    if (!days.has(yKey)) return 0;
+  }
+  while (true) {
+    const key = `${cursor.getFullYear()}-${cursor.getMonth()}-${cursor.getDate()}`;
+    if (days.has(key)) {
+      streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+};
+
 export default function Dashboard() {
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState(false);
@@ -191,7 +229,6 @@ export default function Dashboard() {
   if (!data) {
     return (
       <div className="fade-in max-w-[1500px] mx-auto pb-12">
-        {/* 1. HERO SKELETON */}
         <div className="relative mb-8 rounded-2xl overflow-hidden bg-gray-200 border border-gray-300 min-h-[280px] md:min-h-[320px] flex flex-col md:flex-row animate-pulse">
           <div className="relative z-20 p-6 md:p-12 md:w-3/5 flex flex-col justify-center">
             <div className="h-6 bg-gray-300 rounded-full w-32 mb-4"></div>
@@ -201,18 +238,15 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* 2. 6 SUMMARY CARDS SKELETON */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4 mb-8">
           {[...Array(6)].map((_, i) => (
             <SkeletonStatCard key={i} />
           ))}
         </div>
 
-        {/* 3. MAIN CONTENT GRID SKELETON */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
           
           <div className="lg:col-span-2 space-y-8">
-            {/* Pick up where you left off Skeleton */}
             <div>
               <div className="h-6 bg-gray-200 rounded w-48 mb-4 animate-pulse"></div>
               <div className="card bg-gray-100 border-0 p-6 md:p-8 shadow-sm flex flex-col md:flex-row justify-between items-center animate-pulse min-h-[200px]">
@@ -228,7 +262,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* My Courses Skeleton */}
             <div>
               <div className="h-6 bg-gray-200 rounded w-32 mb-4 animate-pulse"></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -240,13 +273,11 @@ export default function Dashboard() {
           </div>
 
           <div className="space-y-8">
-            {/* Command Center Skeleton */}
             <div>
               <div className="h-6 bg-gray-200 rounded w-40 mb-4 animate-pulse"></div>
               <SkeletonCommandCenter />
             </div>
 
-            {/* Motivational Quote Skeleton */}
             <div className="relative overflow-hidden rounded-2xl bg-gray-200 p-6 md:p-8 flex flex-col items-center justify-center text-center min-h-[220px] animate-pulse">
               <div className="w-8 h-8 bg-gray-300 rounded-full mb-4"></div>
               <div className="h-4 bg-gray-300 rounded w-5/6 mb-2"></div>
@@ -254,7 +285,6 @@ export default function Dashboard() {
               <div className="h-3 bg-gray-300 rounded w-24"></div>
             </div>
 
-            {/* Recent Activity Skeleton */}
             <div>
               <div className="h-6 bg-gray-200 rounded w-36 mb-4 animate-pulse"></div>
               <SkeletonRecentActivity />
@@ -284,6 +314,8 @@ export default function Dashboard() {
   const strokeOffset = circleCircumference - (primaryProgress / 100) * circleCircumference;
 
   const firstName = data.full_name?.split(" ")[0] || data.username;
+  const greeting = getGreeting();
+  const streak = getStreakDays(data.recent_activity || []);
 
   return (
     <div className="fade-in max-w-[1500px] mx-auto pb-12">
@@ -317,7 +349,7 @@ export default function Dashboard() {
       )}
 
       {/* ==================================================== */}
-      {/* HERO HEADER — matches landing page hero style        */}
+      {/* HERO HEADER                                           */}
       {/* ==================================================== */}
       <div className="relative mb-8 rounded-2xl overflow-hidden bg-[#071735] border border-cyan-400/20 shadow-[0_0_40px_rgba(48,72,245,0.2)] flex flex-col md:flex-row min-h-[380px] md:min-h-[420px]">
 
@@ -330,12 +362,19 @@ export default function Dashboard() {
 
         {/* Left: Text content */}
         <div className="relative z-20 p-6 md:p-12 md:w-3/5 flex flex-col justify-center">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur border border-cyan-300/30 px-3 py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-widest text-cyan-300 mb-5 w-fit shadow-[0_0_18px_rgba(34,211,238,0.25)]">
-            <Flame size={14} className="text-orange-400 animate-pulse" /> Learning Overview
+          <div className="flex flex-wrap items-center gap-2 mb-5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur border border-cyan-300/30 px-3 py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-widest text-cyan-300 w-fit shadow-[0_0_18px_rgba(34,211,238,0.25)]">
+              <Flame size={14} className="text-orange-400 animate-pulse" /> Learning Overview
+            </div>
+            {streak >= 2 && (
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/15 backdrop-blur border border-orange-400/40 px-3 py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-widest text-orange-300 w-fit shadow-[0_0_18px_rgba(251,146,60,0.25)]">
+                <Flame size={14} className="text-orange-400" /> {streak}-day streak
+              </div>
+            )}
           </div>
 
           <h1 className="text-3xl md:text-5xl font-extrabold text-white mb-4 leading-tight">
-            Welcome back <span className="inline-block animate-[waveHand_1.6s_ease-in-out_infinite]">👋</span>, <br />
+            {greeting} <span className="inline-block animate-[waveHand_1.6s_ease-in-out_infinite]">👋</span>, <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-brand-blue">
               {firstName}
             </span>
@@ -344,10 +383,23 @@ export default function Dashboard() {
           <p className="text-brand-pale text-sm leading-relaxed mb-6 max-w-lg">
             You are making excellent progress. You've mastered <strong className="text-white">{data.completed_lessons_count} lessons</strong> and are currently ranked in the top tier of your cohort with an overall completion rate of <strong className="text-white">{data.overall_progress}%</strong>.
           </p>
+
+          {activeCourse && (
+            <Link
+              to={`/app/courses/${activeCourse.slug}`}
+              className="inline-flex items-center gap-2 w-fit rounded-full bg-white/10 hover:bg-white/20 backdrop-blur border border-cyan-300/30 px-4 py-2 text-xs md:text-sm font-bold text-white transition-all group"
+            >
+              <span className="text-cyan-300">Up next:</span>
+              <span className="truncate max-w-[200px] md:max-w-[280px]">{activeCourse.title}</span>
+              <ArrowRight size={14} className="text-cyan-300 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          )}
         </div>
 
-        {/* Right: hero image + orbital rings + floating icons */}
-        <div className="relative z-20 md:w-2/5 h-[320px] md:h-auto flex items-center justify-center p-6 md:p-8">
+        {/* Right: hero image + orbital rings + floating icons
+            Mobile: image is pulled upward so the top sits behind the paragraph.
+            Desktop: unchanged layout. */}
+        <div className="relative z-20 md:w-2/5 h-[320px] md:h-auto flex items-center justify-center p-6 md:p-8 -mt-24 md:mt-0">
           {/* Orbital rings */}
           <div className="absolute w-[80%] h-[60%] rounded-[50%] border-2 border-cyan-400/40 rotate-[-12deg] shadow-[0_0_25px_rgba(34,211,238,0.5)] z-10"></div>
           <div className="absolute w-[70%] h-[45%] rounded-[50%] border border-brand-blue/50 rotate-[18deg] z-10"></div>
@@ -370,10 +422,9 @@ export default function Dashboard() {
       </div>
 
       {/* ==================================================== */}
-      {/* 6 SUMMARY CARDS (STAGGERED ENTRY & HOVER LIFT) */}
+      {/* 6 SUMMARY CARDS */}
       {/* ==================================================== */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4 mb-8">
-        {/* Card 1 */}
         <div className="card card-hover stagger-item flex flex-col items-start gap-2 md:gap-3 border-l-4 border-l-brand-blue p-4 group" style={{ animationDelay: '0.1s' }}>
           <div className="p-2 bg-brand-pale rounded-full text-brand-blue group-hover:scale-110 transition-transform duration-300"><BookOpen size={18}/></div>
           <div>
@@ -382,7 +433,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Card 2 */}
         <div className="card card-hover stagger-item flex flex-col items-start gap-2 md:gap-3 border-l-4 border-l-green-500 p-4 group" style={{ animationDelay: '0.15s' }}>
           <div className="p-2 bg-green-50 rounded-full text-green-600 group-hover:scale-110 transition-transform duration-300"><CheckCircle size={18}/></div>
           <div>
@@ -391,7 +441,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Card 3 */}
         <div className="card card-hover stagger-item flex flex-col items-start gap-2 md:gap-3 border-l-4 border-l-purple-500 p-4 group" style={{ animationDelay: '0.2s' }}>
           <div className="p-2 bg-purple-50 rounded-full text-purple-600 group-hover:scale-110 transition-transform duration-300"><PlayCircle size={18}/></div>
           <div>
@@ -400,7 +449,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Card 4 */}
         <div className="card card-hover stagger-item flex flex-col items-start gap-2 md:gap-3 border-l-4 border-l-orange-500 p-4 group" style={{ animationDelay: '0.25s' }}>
           <div className="p-2 bg-orange-50 rounded-full text-orange-600 group-hover:scale-110 transition-transform duration-300"><Trophy size={18}/></div>
           <div>
@@ -409,7 +457,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Card 5 */}
         <div className="card card-hover stagger-item flex flex-col items-start gap-2 md:gap-3 border-l-4 border-l-pink-500 p-4 group" style={{ animationDelay: '0.3s' }}>
           <div className="p-2 bg-pink-50 rounded-full text-pink-600 group-hover:scale-110 transition-transform duration-300"><ClipboardCheck size={18}/></div>
           <div>
@@ -418,7 +465,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Card 6 */}
         <div className="card card-hover stagger-item flex flex-col items-start gap-2 md:gap-3 border-l-4 border-l-indigo-500 p-4 group" style={{ animationDelay: '0.35s' }}>
           <div className="p-2 bg-indigo-50 rounded-full text-indigo-600 group-hover:scale-110 transition-transform duration-300"><FileUp size={18}/></div>
           <div>
@@ -449,7 +495,6 @@ export default function Dashboard() {
                   </Link>
                 </div>
 
-                {/* GLOWING PROGRESS RING */}
                 <div className="relative z-10 flex flex-col items-center justify-center">
                   <svg className="w-24 h-24 md:w-32 md:h-32 transform -rotate-90">
                     <circle cx="50%" cy="50%" r="40%" stroke="rgba(255,255,255,0.1)" strokeWidth="8" fill="none" />
@@ -658,7 +703,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* We only keep the keyframes that are NOT in tailwind config */}
       <style>{`
         @keyframes float-balloon {
           0%, 100% { transform: translateY(0) scale(1); }
@@ -667,6 +711,12 @@ export default function Dashboard() {
         @keyframes pulseImage {
           0%, 100% { transform: scale(1.05); }
           50% { transform: scale(1.15); }
+        }
+        @keyframes waveHand {
+          0%, 100% { transform: rotate(0deg); }
+          25% { transform: rotate(14deg); }
+          50% { transform: rotate(-8deg); }
+          75% { transform: rotate(10deg); }
         }
       `}</style>
     </div>
