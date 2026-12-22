@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import api from "../../lib/api";
 import PaystackPop from '@paystack/inline-js';
-import { ChevronRight, PlayCircle, BookOpen, AlertCircle, Lock, CheckCircle, Award, ClipboardList, Flame, ShieldCheck, X, CreditCard, Trophy } from "lucide-react";
+import { ChevronRight, PlayCircle, BookOpen, AlertCircle, Lock, CheckCircle, Award, ClipboardList, Flame, ShieldCheck, X, CreditCard, Trophy, Clock } from "lucide-react";
 
 // --- SKELETON COMPONENTS ---
 const SkeletonModule = () => (
@@ -38,7 +38,6 @@ export default function CourseView() {
   const [showPayModal, setShowPayModal] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // CAPSTONE STATE
   const [capstoneProject, setCapstoneProject] = useState<any>(null);
   const [isCapstoneUnlocked, setIsCapstoneUnlocked] = useState(false);
 
@@ -67,7 +66,6 @@ export default function CourseView() {
         setIsPaid(currentEnrollment.is_paid);
       }
 
-      // --- CAPSTONE LOGIC ---
       const projects = projectsRes.data.results ? projectsRes.data.results : projectsRes.data;
       const myProject = projects.find((p: any) => p.course === found.id);
       if (myProject) setCapstoneProject(myProject);
@@ -86,25 +84,21 @@ export default function CourseView() {
     fetchCourseData();
   }, [slug]);
 
-  // --- PAYSTACK POPUP LOGIC ---
   const handlePayClick = async () => {
     setIsProcessing(true);
     try {
-      // 1. Call backend to initialize and get access_code
       const res = await api.post('/payments/initialize/', { 
         course_id: course.id
       });
       
       if (res.data.access_code) {
-        // 2. Open Paystack Popup
         const paystack = new PaystackPop();
         paystack.newTransaction({
-          key: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || "pk_test_your_public_key_here", // Uses env or fallback
-          email: res.data.email || "student@example.com", // Backend will extract user email
+          key: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || "pk_test_your_public_key_here",
+          email: res.data.email || "student@example.com",
           amount: Number(course.price) * 100, 
           accessCode: res.data.access_code,
           onSuccess: async (transaction: any) => {
-            // 3. Verify on backend
             try {
               await api.post('/payments/verify/', { 
                 reference: transaction.reference,
@@ -112,7 +106,7 @@ export default function CourseView() {
               });
               alert("Payment Successful! Course unlocked.");
               setShowPayModal(false);
-              fetchCourseData(); // Refresh to unlock the UI
+              fetchCourseData();
             } catch (err: any) {
               console.error("Verification failed", err);
               alert(err.response?.data?.error || "Payment verification failed.");
@@ -171,6 +165,54 @@ export default function CourseView() {
   }
 
   if (!course) return <div className="p-8 text-center text-red-500 flex justify-center gap-2"><AlertCircle/> Course not found.</div>;
+
+  // --- COMING SOON GUARD ---
+  if (course.coming_soon) {
+    return (
+      <div className="max-w-3xl mx-auto pb-12">
+        <div className="bg-brand-navy rounded-3xl overflow-hidden shadow-xl border border-brand-blue/30 relative min-h-[420px] flex items-center">
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <div className="absolute top-1/4 left-1/4 w-[30rem] h-[30rem] bg-brand-blue/25 rounded-full blur-3xl animate-pulse"></div>
+            <div className="absolute bottom-0 right-1/4 w-[24rem] h-[24rem] bg-cyan-400/20 rounded-full blur-3xl animate-pulse"></div>
+          </div>
+          <div className="relative z-10 p-8 md:p-12 text-center w-full">
+            <div className="w-20 h-20 bg-cyan-400/20 border border-cyan-300/50 rounded-full flex items-center justify-center mx-auto mb-6 shadow-[0_0_30px_rgba(34,211,238,0.5)]">
+              <Clock size={36} className="text-cyan-300" />
+            </div>
+            <div className="inline-flex items-center gap-2 bg-brand-blue/20 border border-brand-blue/30 text-brand-pale px-3 py-1.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-widest mb-4">
+              <Flame size={12} className="text-orange-400" /> Under Development
+            </div>
+            <h1 className="text-3xl md:text-5xl font-extrabold text-white mb-4 leading-tight">
+              {course.title}
+            </h1>
+            <p className="text-brand-pale text-sm md:text-base max-w-lg mx-auto mb-8 leading-relaxed">
+              {course.description || "This course is currently being built. We'll let you know the moment it goes live."}
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Link
+                to="/app/courses"
+                className="btn-primary py-3 px-6 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2"
+              >
+                Browse Available Courses <ArrowRight size={16} />
+              </Link>
+              <Link
+                to="/app/dashboard"
+                className="btn-secondary py-3 px-6 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2"
+              >
+                Back to Dashboard
+              </Link>
+            </div>
+            <p className="text-brand-pale/60 text-xs mt-8">
+              Want to be notified when this course launches? Reach us at{" "}
+              <a href={`mailto:dataobitsinstitute@gmail.com?subject=Notify me: ${course.slug}`} className="text-cyan-300 hover:underline">
+                dataobitsinstitute@gmail.com
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-5xl mx-auto pb-12 relative">
@@ -317,7 +359,6 @@ export default function CourseView() {
                       );
                     })}
 
-                    {/* Assesssments Map */}
                     {module.assessments && module.assessments.length > 0 && module.assessments.map((assessment: any) => (
                       <div 
                         key={assessment.id}
