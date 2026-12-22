@@ -4,7 +4,8 @@ import api from "../../lib/api";
 import { 
   BookOpen, AlertCircle, GraduationCap, BarChart2, 
   CheckCircle2, ChevronDown, Award, Target, ShieldCheck, 
-  Layers, ArrowRight, Sparkles, Search, Database, Zap, Star, TrendingUp, Filter, Users, Briefcase, Rocket, HeartHandshake
+  Layers, ArrowRight, Sparkles, Search, Database, Zap, Star, TrendingUp, Filter, Users, Briefcase, Rocket, HeartHandshake,
+  Clock, X
 } from "lucide-react";
 
 // --- BUBBLE COMPONENT ---
@@ -57,6 +58,7 @@ export default function CourseCatalog() {
   
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
+  const [comingSoonCourse, setComingSoonCourse] = useState<any>(null);
 
   const coursesRef = useRef<HTMLDivElement>(null);
 
@@ -94,7 +96,6 @@ export default function CourseCatalog() {
   if (loading) {
     return (
       <div className="fade-in max-w-[1400px] mx-auto pb-20">
-        {/* 1. HERO SKELETON */}
         <div className="relative mb-8 rounded-3xl overflow-hidden bg-gray-200 border border-gray-300 min-h-[250px] animate-pulse">
           <div className="relative z-10 p-6 md:p-12 flex flex-col md:flex-row justify-between items-center gap-6 h-full">
             <div className="max-w-2xl flex-1">
@@ -108,7 +109,6 @@ export default function CourseCatalog() {
           </div>
         </div>
 
-        {/* 2. VALUE PROP SKELETON */}
         <div className="mb-12 animate-pulse">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-6 h-6 bg-gray-200 rounded-full"></div>
@@ -121,7 +121,6 @@ export default function CourseCatalog() {
           </div>
         </div>
 
-        {/* 3. SEARCH & FILTER SKELETON */}
         <div className="mb-8 animate-pulse">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4">
             <div>
@@ -137,7 +136,6 @@ export default function CourseCatalog() {
           </div>
         </div>
 
-        {/* 4. COURSE GRID SKELETON */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {[...Array(6)].map((_, i) => (
             <SkeletonCourseCard key={i} />
@@ -151,8 +149,43 @@ export default function CourseCatalog() {
 
   return (
     <div className="fade-in max-w-[1400px] mx-auto pb-20">
-      
-      {/* 1. HERO SECTION (Reduced further) */}
+
+      {/* COMING SOON MODAL */}
+      {comingSoonCourse && (
+        <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button
+              onClick={() => setComingSoonCourse(null)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors"
+            >
+              <X size={20} />
+            </button>
+            <div className="w-16 h-16 bg-brand-pale text-brand-blue rounded-full flex items-center justify-center mx-auto mb-4">
+              <Clock size={28} />
+            </div>
+            <h3 className="text-xl font-bold text-brand-navy text-center mb-2">Coming Soon</h3>
+            <p className="text-sm text-brand-muted text-center mb-6">
+              <strong className="text-brand-navy">{comingSoonCourse.title}</strong> is being built right now. Check back soon — or explore our available courses in the meantime.
+            </p>
+            <div className="flex flex-col gap-3">
+              <button
+                onClick={() => setComingSoonCourse(null)}
+                className="btn-primary w-full py-3 rounded-xl text-center"
+              >
+                Browse Available Courses
+              </button>
+              <button
+                onClick={() => setComingSoonCourse(null)}
+                className="btn-secondary w-full py-3 rounded-xl text-center"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 1. HERO SECTION */}
       <div className="relative mb-8 rounded-3xl overflow-hidden bg-brand-navy border border-brand-blue/30 shadow-[0_0_50px_rgba(48,72,245,0.15)] group">
         <HeroBubbles />
         
@@ -183,7 +216,6 @@ export default function CourseCatalog() {
             </div>
           </div>
           
-          {/* Abstract Skill Graphic (Smaller) */}
           <div className="hidden md:flex w-60 h-60 relative animate-[float_5s_ease-in-out_infinite]">
              <div className="absolute inset-0 bg-gradient-to-tr from-brand-blue/30 to-cyan-400/20 rounded-full blur-3xl"></div>
              <div className="absolute inset-4 border-2 border-dashed border-brand-blue/40 rounded-full animate-[spin_20s_linear_infinite]"></div>
@@ -295,59 +327,89 @@ export default function CourseCatalog() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {filteredCourses.map((course: any) => (
-              <div key={course.id} className="card group flex flex-col p-0 overflow-hidden border border-brand-border shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <div className="h-32 relative bg-gray-100 flex items-center justify-center overflow-hidden">
-                  {course.image ? (
-                    <img 
-                      src={course.image.startsWith('http') ? course.image : `http://127.0.0.1:8000${course.image}`} 
-                      alt={course.title} 
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
-                    />
-                  ) : (
-                    <div className="flex gap-2 text-gray-300">
-                      <BarChart2 size={24} />
-                      <GraduationCap size={24} />
+            {filteredCourses.map((course: any) => {
+              const isComingSoon = course.coming_soon === true;
+              return (
+                <div
+                  key={course.id}
+                  onClick={() => isComingSoon && setComingSoonCourse(course)}
+                  className={`card group flex flex-col p-0 overflow-hidden border border-brand-border shadow-sm transition-all duration-300 ${
+                    isComingSoon
+                      ? 'cursor-pointer hover:shadow-md'
+                      : 'hover:shadow-lg hover:-translate-y-1'
+                  }`}
+                >
+                  <div className="h-32 relative bg-gray-100 flex items-center justify-center overflow-hidden">
+                    {course.image ? (
+                      <img
+                        src={course.image.startsWith('http') ? course.image : `http://127.0.0.1:8000${course.image}`}
+                        alt={course.title}
+                        className={`w-full h-full object-cover transition-transform duration-500 ${
+                          isComingSoon ? 'opacity-60' : 'group-hover:scale-105'
+                        }`}
+                      />
+                    ) : (
+                      <div className="flex gap-2 text-gray-300">
+                        <BarChart2 size={24} />
+                        <GraduationCap size={24} />
+                      </div>
+                    )}
+
+                    {isComingSoon && (
+                      <div className="absolute top-3 right-3 z-10">
+                        <span className="inline-flex items-center gap-1 bg-brand-navy text-cyan-300 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full shadow-[0_0_15px_rgba(48,72,245,0.6)] border border-cyan-400/40">
+                          <Clock size={10} /> Coming Soon
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-5 flex-1 flex flex-col bg-white">
+                    <div className="flex justify-between items-start mb-2 gap-2">
+                      <h4 className={`font-bold text-lg leading-tight line-clamp-2 ${
+                        isComingSoon ? 'text-brand-navy/70' : 'text-brand-navy group-hover:text-brand-blue transition-colors'
+                      }`}>
+                        {course.title}
+                      </h4>
+
+                      <span className={`text-sm font-black px-3 py-1.5 rounded-lg whitespace-nowrap flex-shrink-0 shadow-sm ${
+                        course.price > 0
+                          ? 'bg-green-100 text-green-700 border border-green-200'
+                          : 'bg-blue-100 text-brand-blue border border-blue-200'
+                      }`}>
+                        {course.price > 0 ? `₦${Number(course.price).toLocaleString()}` : 'Free'}
+                      </span>
                     </div>
-                  )}
-                </div>
 
-                <div className="p-5 flex-1 flex flex-col bg-white">
-                  <div className="flex justify-between items-start mb-2 gap-2">
-                    <h4 className="font-bold text-brand-navy text-lg leading-tight group-hover:text-brand-blue transition-colors line-clamp-2">
-                      {course.title}
-                    </h4>
-                    
-                    <span className={`text-sm font-black px-3 py-1.5 rounded-lg whitespace-nowrap flex-shrink-0 shadow-sm ${
-                      course.price > 0 
-                        ? 'bg-green-100 text-green-700 border border-green-200' 
-                        : 'bg-blue-100 text-brand-blue border border-blue-200'
-                    }`}>
-                      {course.price > 0 ? `₦${Number(course.price).toLocaleString()}` : 'Free'}
-                    </span>
-                  </div>
-                  
-                  <p className="text-xs text-brand-muted mb-4 line-clamp-2 flex-1 leading-relaxed">
-                    {course.description || "Start this course to learn practical skills, build projects, and master the concepts required for real-world application."}
-                  </p>
-                  
-                  <div className="flex items-center gap-4 text-xs font-medium text-brand-muted mb-4 border-b border-gray-100 pb-3">
-                    <span className="flex items-center gap-1.5"><BookOpen size={14}/> {course.modules?.length || 0} Modules</span>
-                    <span className="flex items-center gap-1.5">
-                      <Layers size={14}/> 
-                      {course.modules?.reduce((sum: number, m: any) => sum + (m.lessons?.length || 0), 0) || 0} Lessons
-                    </span>
-                  </div>
+                    <p className="text-xs text-brand-muted mb-4 line-clamp-2 flex-1 leading-relaxed">
+                      {course.description || "Start this course to learn practical skills, build projects, and master the concepts required for real-world application."}
+                    </p>
 
-                  <Link 
-                    to={`/app/courses/${course.slug}`} 
-                    className="mt-auto w-full py-2.5 bg-gray-50 text-brand-navy border border-gray-200 rounded-lg text-sm font-bold text-center hover:bg-brand-navy hover:text-white transition-colors block flex items-center justify-center gap-2"
-                  >
-                    View Course <ArrowRight size={16} />
-                  </Link>
+                    <div className="flex items-center gap-4 text-xs font-medium text-brand-muted mb-4 border-b border-gray-100 pb-3">
+                      <span className="flex items-center gap-1.5"><BookOpen size={14}/> {course.modules?.length || 0} Modules</span>
+                      <span className="flex items-center gap-1.5">
+                        <Layers size={14}/>
+                        {course.modules?.reduce((sum: number, m: any) => sum + (m.lessons?.length || 0), 0) || 0} Lessons
+                      </span>
+                    </div>
+
+                    {isComingSoon ? (
+                      <div className="mt-auto w-full py-2.5 bg-brand-pale text-brand-blue border border-brand-blue/30 rounded-lg text-sm font-bold text-center flex items-center justify-center gap-2 cursor-not-allowed opacity-80">
+                        <Clock size={16} /> Coming Soon
+                      </div>
+                    ) : (
+                      <Link
+                        to={`/app/courses/${course.slug}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="mt-auto w-full py-2.5 bg-gray-50 text-brand-navy border border-gray-200 rounded-lg text-sm font-bold text-center hover:bg-brand-navy hover:text-white transition-colors block flex items-center justify-center gap-2"
+                      >
+                        View Course <ArrowRight size={16} />
+                      </Link>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
