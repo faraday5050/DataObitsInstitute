@@ -305,6 +305,14 @@
   }
 }
 
+/* =========================================================
+   FLOATING ICONS + HERO IMAGE
+   Used on the landing page hero and the dashboard hero
+   ========================================================= */
+@keyframes iconFloat {
+  0%, 100% { transform: translateY(0) translateX(0) rotate(0deg); }
+  50% { transform: translateY(-14px) translateX(6px) rotate(4deg); }
+}
 
 @keyframes heroFloat {
   0%, 100% { transform: translateY(0); }
