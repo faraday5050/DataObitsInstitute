@@ -361,7 +361,7 @@ const TECH_ROWS: { dir: "normal" | "reverse"; speed: string; items: { name: stri
       { name: "Google", logo: <GoogleLogo /> },
       { name: "AWS", logo: <AWSText /> },
       { name: "PyTorch", logo: <PyTorchLogo /> },
-      { name: "IBM", logo: <IBMLogo /> },
+      { name: "IBM", logo: <IBMLogo />},
       { name: "Meta", logo: <MetaLogo /> },
     ],
   },
@@ -409,21 +409,315 @@ const TechMarquee = () => (
   </section>
 );
 
-/* ===================== INTRO VIDEO ===================== */
-/*
- * HOW TO UPDATE THE INTRODUCTION VIDEO:
- * 1. Drop your video into the frontend public/videos folder using the file name below.
- *    e.g.  frontend/public/videos/doi-introduction.mp4  →  served as "/videos/doi-introduction.mp4"
- * 2. If you want to use YouTube or Vimeo instead, replace VIDEO_URL below with the
- *    full embed URL and the component will render an <iframe>.
- * 3. Optional: change POSTER_URL to your thumbnail image path.
- */
-const VIDEO_URL = "/videos/doi-introduction.mp4";
+/* ===================== THE REAL PROBLEM — STORY SECTION ===================== */
+const PAIN_CARDS = [
+  {
+    number: "01",
+    title: "The Tool Illusion",
+    quote: "I paid ₦15,000 to learn the buttons. Then a real business question landed on my desk and my chest went tight.",
+  },
+  {
+    number: "02",
+    title: "The Endless Choice Trap",
+    quote: "A catalogue with 250,000 courses is a maze, not a pathway. I finished three, then stopped choosing.",
+  },
+  {
+    number: "03",
+    title: "The Free Tutorial Loop",
+    quote: "I watched a brilliant SQL video at 11 PM. The next morning I couldn't remember which database to open.",
+  },
+  {
+    number: "04",
+    title: "The Certificate Graveyard",
+    quote: "A folder full of PDFs. Not one hiring manager has ever opened it.",
+  },
+  {
+    number: "05",
+    title: "The Silent Fear",
+    quote: "What if I'm just... not smart enough for this?",
+  },
+];
 
-/* Thumbnail shown before the video plays.
- * To use your own image, drop it at  frontend/public/images/doi-video-poster.png
- * and change this to:  "/images/doi-video-poster.png"
- */const POSTER_URL = "/images/doi-video-poster.png";
+const PROMISE_CARDS = [
+  {
+    quote: "I know the tool, but I don't know how to apply it.",
+    promise: "We teach the business problem first. The tool is the answer, not the starting point.",
+    icon: <Target size={24} />,
+  },
+  {
+    quote: "I've paid for courses before and got nothing but a PDF.",
+    promise: "Your capstone is not a certificate. It is a defended decision, a real analysis, a portfolio piece that proves you can think.",
+    icon: <Award size={24} />,
+  },
+  {
+    quote: "I don't need more content. I need a system that forces me to finish.",
+    promise: "Sequential unlocking. Rigorous assessments. No skipping. No fast-forwarding. The structure is the product.",
+    icon: <ShieldCheck size={24} />,
+  },
+];
+
+const ProblemStorySection = () => {
+  const quoteRef = useRef<HTMLDivElement>(null);
+
+  return (
+    <section className="relative bg-[#071735] overflow-hidden">
+      {/* Ambient glows */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-[10%] left-[10%] w-[30rem] h-[30rem] bg-brand-blue/20 rounded-full blur-3xl" />
+        <div className="absolute top-[45%] right-[5%] w-[28rem] h-[28rem] bg-cyan-400/15 rounded-full blur-3xl" />
+        <div className="absolute bottom-[10%] left-[30%] w-[24rem] h-[24rem] bg-indigo-500/10 rounded-full blur-3xl" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-6xl px-4 md:px-8 py-20 md:py-32">
+
+        {/* Prologue — Eyebrow + Headline */}
+        <Reveal>
+          <div className="max-w-3xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur border border-cyan-300/30 px-4 py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-[0.25em] text-cyan-300 mb-6">
+              <Flame size={12} className="text-orange-400" /> The Real Problem
+            </div>
+            <p className="font-display italic text-brand-pale/70 text-sm md:text-base mb-4">
+              This is not a course advert. This is a letter.
+            </p>
+            <h2 className="font-display text-3xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
+              You don't have a <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-rose-300 to-rose-500">course</span> problem.
+              <br />
+              You have a <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-brand-blue">competence</span> problem.
+            </h2>
+          </div>
+        </Reveal>
+
+        {/* CHAPTER 01 — 1 AM */}
+        <div className="mt-20 md:mt-32 grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 items-center">
+          <Reveal>
+            <div>
+              <p className="font-display italic text-cyan-300/80 text-xs md:text-sm uppercase tracking-[0.25em] mb-4">
+                Chapter 01
+              </p>
+              <h3 className="font-display text-2xl md:text-3xl font-bold text-white leading-snug mb-6">
+                It's 1 AM. The tab is still open.
+              </h3>
+              <p className="text-brand-pale text-base md:text-lg leading-relaxed mb-4">
+                You've watched the same SQL join explained four different ways. You understand it — you think. Then you open a blank file and your hands stop.
+              </p>
+              <p className="text-white text-base md:text-lg leading-relaxed">
+                The problem was never the tool. You've known that for a while now.
+              </p>
+            </div>
+          </Reveal>
+          <Reveal delay={150}>
+            <div className="relative">
+              <div className="absolute -inset-4 bg-gradient-to-br from-cyan-400/20 to-brand-blue/20 rounded-3xl blur-2xl" />
+              <img
+                src="https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&q=80&w=900"
+                alt="A dim desk at 1 AM with an open laptop and a cold cup of coffee"
+                className="relative rounded-2xl shadow-[0_30px_80px_rgba(0,0,0,0.5)] border border-white/10 w-full h-[280px] md:h-[380px] object-cover -rotate-2"
+              />
+            </div>
+          </Reveal>
+        </div>
+
+        {/* CHAPTER 02 — Five patterns */}
+        <div className="mt-20 md:mt-32">
+          <Reveal>
+            <div className="text-center mb-12 md:mb-16">
+              <p className="font-display italic text-cyan-300/80 text-xs md:text-sm uppercase tracking-[0.25em] mb-4">
+                Chapter 02
+              </p>
+              <h3 className="font-display text-2xl md:text-4xl font-bold text-white leading-tight max-w-3xl mx-auto mb-4">
+                These are the five patterns you've been told.
+              </h3>
+              <p className="text-brand-pale text-base md:text-lg max-w-2xl mx-auto">
+                Each one sounded like the answer. None of them was.
+              </p>
+            </div>
+          </Reveal>
+
+          {/* Horizontal scroll-snap on mobile, tilted row on desktop */}
+          <div className="flex gap-4 md:gap-6 overflow-x-auto pb-4 snap-x snap-mandatory md:justify-center md:flex-wrap custom-scrollbar">
+            {PAIN_CARDS.map((card, i) => (
+              <Reveal key={card.number} delay={i * 100}>
+                <div
+                  className={`flex-shrink-0 w-[280px] md:w-[220px] lg:w-[230px] snap-center rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur p-5 hover:bg-white/[0.08] hover:border-cyan-400/40 transition-all duration-300 ${
+                    i % 2 === 0 ? "md:rotate-[-1.5deg]" : "md:rotate-[1.5deg]"
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between mb-3">
+                    <span className="font-display text-cyan-300 text-xl font-bold">{card.number}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-brand-pale/50">Truth</span>
+                  </div>
+                  <h4 className="font-bold text-white text-sm mb-3 leading-snug">{card.title}</h4>
+                  <p className="font-display italic text-brand-pale text-xs md:text-sm leading-relaxed">
+                    "{card.quote}"
+                  </p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+
+        {/* Full-width chapter divider image */}
+        <Reveal>
+          <div className="mt-20 md:mt-32 relative rounded-3xl overflow-hidden">
+            <img
+              src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&q=80&w=1400"
+              alt="A row of framed certificates on a wall, most of them dim"
+              className="w-full h-[220px] md:h-[320px] object-cover object-center opacity-60"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#071735] via-[#071735]/40 to-transparent" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <p className="font-display italic text-white text-lg md:text-2xl text-center px-6 max-w-2xl">
+                The certificate was never the evidence. The ability to think was.
+              </p>
+            </div>
+          </div>
+        </Reveal>
+
+        {/* CHAPTER 03 — What nobody teaches */}
+        <div className="mt-20 md:mt-32 grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 items-center">
+          <Reveal delay={150} className="order-2 lg:order-1">
+            <div className="relative">
+              <div className="absolute -inset-4 bg-gradient-to-br from-brand-blue/20 to-cyan-400/20 rounded-3xl blur-2xl" />
+              <img
+                src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80&w=900"
+                alt="A whiteboard with a blurred chart and hand-drawn notes from a team meeting"
+                className="relative rounded-2xl shadow-[0_30px_80px_rgba(0,0,0,0.5)] border border-white/10 w-full h-[280px] md:h-[380px] object-cover rotate-1"
+              />
+            </div>
+          </Reveal>
+          <Reveal className="order-1 lg:order-2">
+            <div>
+              <p className="font-display italic text-cyan-300/80 text-xs md:text-sm uppercase tracking-[0.25em] mb-4">
+                Chapter 03
+              </p>
+              <h3 className="font-display text-2xl md:text-3xl font-bold text-white leading-snug mb-6">
+                What nobody teaches.
+              </h3>
+              <p className="text-brand-pale text-base md:text-lg leading-relaxed mb-4">
+                Every course platform sells you the tool. Almost none sell you the thinking.
+              </p>
+              <p className="text-brand-pale text-base md:text-lg leading-relaxed mb-4">
+                They teach you what a <span className="font-mono text-cyan-300 bg-white/5 px-1.5 py-0.5 rounded">JOIN</span> does. They don't teach you what question you're asking the database to answer.
+              </p>
+              <p className="text-brand-pale text-base md:text-lg leading-relaxed mb-4">
+                They show you a dashboard. They don't show you how to tell a manager what the chart means — or what to do about it.
+              </p>
+              <p className="text-white text-base md:text-lg leading-relaxed font-medium">
+                That's not a data problem. That's a decision problem. And it's the part nobody teaches.
+              </p>
+            </div>
+          </Reveal>
+        </div>
+
+        {/* CHAPTER 04 — We built the thing we couldn't find */}
+        <div className="mt-20 md:mt-32">
+          <Reveal>
+            <div className="max-w-3xl mx-auto text-center">
+              <p className="font-display italic text-cyan-300/80 text-xs md:text-sm uppercase tracking-[0.25em] mb-4">
+                Chapter 04
+              </p>
+              <h3 className="font-display text-2xl md:text-4xl font-bold text-white leading-tight mb-6">
+                We built the thing we couldn't find.
+              </h3>
+              <p className="text-brand-pale text-base md:text-lg leading-relaxed mb-4">
+                Data Obits Institute was not built to be another course library.
+              </p>
+              <p className="text-brand-pale text-base md:text-lg leading-relaxed mb-4">
+                It was built by people who felt that <span className="text-white font-medium">1 AM silence</span> — and decided that the next person who feels it would not have to feel it alone.
+              </p>
+            </div>
+          </Reveal>
+
+          <Reveal delay={150}>
+            <div className="mt-10 max-w-2xl mx-auto relative">
+              <div className="absolute -inset-4 bg-gradient-to-br from-cyan-400/20 to-brand-blue/20 rounded-3xl blur-2xl" />
+              <img
+                src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=900"
+                alt="A warm workspace where a mentor works alongside a student"
+                className="relative rounded-2xl shadow-[0_30px_80px_rgba(0,0,0,0.5)] border border-white/10 w-full h-[240px] md:h-[320px] object-cover rotate-[-1deg]"
+              />
+            </div>
+          </Reveal>
+
+          <Reveal delay={250}>
+            <div className="mt-10 max-w-3xl mx-auto text-center space-y-4">
+              <p className="text-white text-base md:text-lg leading-relaxed font-medium">
+                We teach the business problem first. The tool is the answer, not the starting point.
+              </p>
+              <p className="text-brand-pale text-base md:text-lg leading-relaxed">
+                We force you to think like a decision-maker before you're allowed to think like a coder.
+              </p>
+              <p className="text-white text-base md:text-lg leading-relaxed font-medium">
+                And we don't hand you a certificate. We hand you something you can defend.
+              </p>
+            </div>
+          </Reveal>
+        </div>
+
+        {/* CHAPTER 05 — The Standard / Promises */}
+        <div className="mt-20 md:mt-32">
+          <Reveal>
+            <div className="text-center mb-12 md:mb-16">
+              <p className="font-display italic text-cyan-300/80 text-xs md:text-sm uppercase tracking-[0.25em] mb-4">
+                Chapter 05
+              </p>
+              <h3 className="font-display text-2xl md:text-4xl font-bold text-white leading-tight max-w-3xl mx-auto">
+                And here is what we promise in return.
+              </h3>
+            </div>
+          </Reveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
+            {PROMISE_CARDS.map((p, i) => (
+              <Reveal key={i} delay={i * 120}>
+                <div className="group relative h-full rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur p-6 md:p-7 hover:bg-white/[0.08] hover:border-cyan-400/40 hover:-translate-y-1 transition-all duration-300 overflow-hidden">
+                  <div className="absolute top-0 right-0 w-40 h-40 bg-cyan-400/10 rounded-full blur-2xl group-hover:bg-cyan-400/20 transition-colors pointer-events-none" />
+                  <div className="relative z-10">
+                    <div className="w-11 h-11 rounded-xl bg-cyan-400/15 border border-cyan-300/40 text-cyan-300 flex items-center justify-center mb-5">
+                      {p.icon}
+                    </div>
+                    <p className="font-display italic text-white text-base md:text-lg leading-snug mb-5">
+                      "{p.quote}"
+                    </p>
+                    <div className="w-10 h-px bg-cyan-400/50 mb-5" />
+                    <p className="text-brand-pale text-sm leading-relaxed">
+                      {p.promise}
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+
+        {/* EPILOGUE */}
+        <Reveal>
+          <div ref={quoteRef} className="mt-20 md:mt-32 text-center max-w-4xl mx-auto">
+            <Quote size={32} className="mx-auto text-cyan-400/60 mb-6" />
+            <p className="font-display text-2xl md:text-4xl lg:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-brand-blue leading-tight mb-10 italic">
+              "We don't just teach data. We engineer the thinking that makes data useful."
+            </p>
+            <Link
+              to="#how-it-works"
+              onClick={(e) => {
+                e.preventDefault();
+                document.querySelector("#how-it-works")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-blue text-white font-bold text-sm md:text-base shadow-[0_0_25px_rgba(48,72,245,0.5)] hover:bg-blue-600 hover:scale-105 transition-all"
+            >
+              See how we force competence <ArrowRight size={18} />
+            </Link>
+          </div>
+        </Reveal>
+
+      </div>
+    </section>
+  );
+};
+
+/* ===================== INTRO VIDEO ===================== */
+const VIDEO_URL = "/videos/doi-introduction.mp4";
+const POSTER_URL = "/images/doi-video-poster.png";
 
 const IntroVideoSection = () => {
   const [showVideo, setShowVideo] = useState(false);
@@ -480,7 +774,6 @@ const IntroVideoSection = () => {
                   />
                 ) : (
                   <>
-                    {/* Native video: hidden controls, disabled download-related browser UI */}
                     <video
                       id="doi-intro-video"
                       src={VIDEO_URL}
@@ -498,7 +791,6 @@ const IntroVideoSection = () => {
                       }}
                       className="absolute inset-0 w-full h-full object-cover"
                     />
-                    {/* Custom play/pause button — the only visible control */}
                     <button
                       type="button"
                       onClick={() => {
@@ -822,7 +1114,6 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Brand signature — full-width row BELOW the hero content (under the hero image) */}
           <BrandSignature />
         </div>
       </section>
@@ -838,6 +1129,9 @@ export default function LandingPage() {
 
       {/* ============ TECH MARQUEE ============ */}
       <TechMarquee />
+
+      {/* ============ THE REAL PROBLEM — STORY SECTION ============ */}
+      <ProblemStorySection />
 
       {/* ============ WHY DOI — DESKTOP MARQUEE / MOBILE REVEAL ============ */}
       <section className="relative mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 overflow-hidden">
@@ -988,7 +1282,6 @@ export default function LandingPage() {
           </Reveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Featured panel — Interactive Lessons (NO rotating border) */}
             <Reveal className="lg:col-span-6">
               <div className="relative h-full min-h-[320px] rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#071735] via-[#0B1B3A] to-[#0F2660] p-8 flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300 shadow-[0_20px_60px_rgba(7,23,53,0.35)]">
                 <div className="absolute inset-0 opacity-40 pointer-events-none">
@@ -1010,7 +1303,6 @@ export default function LandingPage() {
               </div>
             </Reveal>
 
-            {/* Supporting cards — 4 cards with always-on rotating neon borders */}
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
               {[
                 { icon: <BarChart3 size={22} />, title: "Progress Dashboard", desc: "Track completion, milestones and pathway analytics at a glance.", from: "from-blue-500/15", to: "to-cyan-400/10", text: "text-blue-600", accent: "#3b82f6" },
