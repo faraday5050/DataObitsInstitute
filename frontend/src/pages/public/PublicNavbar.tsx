@@ -156,7 +156,7 @@ export default function PublicNavbar({ variant = "dark" }: { variant?: "dark" | 
             {aboutOpen && (
               <div
                 onMouseLeave={() => setAboutOpen(false)}
-                className="absolute left-0 mt-3 w-[420px] rounded-2xl bg-[#071735]/98 backdrop-blur-2xl border border-cyan-400/30 shadow-[0_25px_70px_rgba(0,0,0,0.65)] p-4 z-50"
+                className="absolute left-0 mt-3 w-[420px] rounded-2xl bg-[#071735] border border-cyan-400/30 shadow-[0_25px_70px_rgba(0,0,0,0.65)] p-4 z-50"
               >
                 <div className="absolute -top-2 left-8 w-4 h-4 rotate-45 bg-[#071735] border-l border-t border-cyan-400/30" />
                 <div className="space-y-4 relative z-10">
