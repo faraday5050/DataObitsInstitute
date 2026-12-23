@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-# Private / authenticated / transactional routes — keep out of search
+# Private / authenticated / transactional routes - keep out of search
 Disallow: /app/
 Disallow: /login
 Disallow: /register
