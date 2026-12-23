@@ -604,7 +604,7 @@ export default function DataAnalyticsProgrammesPage() {
                   <span className="inline-block bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4">
                     Programme 1 • Beginner-Friendly
                   </span>
-                  <h2 className="font-display text-3xl md:text-5xl font-bold mb-3">
+                  <h2 className="font-display text-3xl md:text-5xl font-bold mb-3 text-white">
                     Basic Data Analytics
                   </h2>
                   <p className="text-brand-pale text-sm md:text-base leading-relaxed max-w-3xl">
@@ -741,7 +741,7 @@ export default function DataAnalyticsProgrammesPage() {
                   <span className="inline-block bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4">
                     Programme 2 • Prior Fundamentals Required
                   </span>
-                  <h2 className="font-display text-3xl md:text-5xl font-bold mb-3">
+                  <h2 className="font-display text-3xl md:text-5xl font-bold mb-3 text-white">
                     Advanced Data Analytics
                   </h2>
                   <p className="text-brand-pale text-sm md:text-base leading-relaxed max-w-3xl">
