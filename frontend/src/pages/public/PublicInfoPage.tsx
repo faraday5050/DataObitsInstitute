@@ -58,7 +58,7 @@ const Reveal = ({
 
 export default function PublicInfoPage() {
   const location = useLocation();
-  const slug = location.pathname.replace("/", "");
+  const slug = location.pathname.replace(/^\/+|\/+$/g, "").split("/")[0].toLowerCase();
 
   const [openFaq, setOpenFaq] = useState<string | null>(null);
   const [activeFaqCategory, setActiveFaqCategory] = useState<number>(0);
