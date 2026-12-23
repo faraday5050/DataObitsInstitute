@@ -424,7 +424,7 @@ const PAIN_CARDS = [
   {
     number: "03",
     title: "The Free Tutorial Loop",
-    quote: "I watched a brilliant SQL video at 11 PM. The next morning I couldn't remember which database to open.",
+    quote: "I watched a brilliant video at 11 PM. The next morning I couldn't remember which tool to open — let alone which problem to solve.",
   },
   {
     number: "04",
@@ -474,11 +474,8 @@ const ProblemStorySection = () => {
         <Reveal>
           <div className="max-w-3xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur border border-cyan-300/30 px-4 py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-[0.25em] text-cyan-300 mb-6">
-              <Flame size={12} className="text-orange-400" /> The Real Problem
+              <Flame size={12} className="text-orange-400" /> The Gap in the Learning
             </div>
-            <p className="font-display italic text-brand-pale/70 text-sm md:text-base mb-4">
-              This is not a course advert. This is a letter.
-            </p>
             <h2 className="font-display text-3xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
               You don't have a <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-rose-300 to-rose-500">course</span> problem.
               <br />
@@ -528,7 +525,7 @@ const ProblemStorySection = () => {
                 These are the five patterns you've been told.
               </h3>
               <p className="text-brand-pale text-base md:text-lg max-w-2xl mx-auto">
-                Each one sounded like the answer. None of them was.
+                Whether it's analytics, data science, machine learning or AI — the same five stories show up. Algorithms, models, prediction, visualization: they all sit on the same missing foundation. None of these was the answer.
               </p>
             </div>
           </Reveal>
@@ -602,6 +599,9 @@ const ProblemStorySection = () => {
               <p className="text-brand-pale text-base md:text-lg leading-relaxed mb-4">
                 They show you a dashboard. They don't show you how to tell a manager what the chart means — or what to do about it.
               </p>
+              <p className="text-brand-pale text-base md:text-lg leading-relaxed mb-4">
+                They hand you a model. They don't teach you how a prediction earns trust, how an algorithm is chosen, or how visualization turns a result into a decision.
+              </p>
               <p className="text-white text-base md:text-lg leading-relaxed font-medium">
                 That's not a data problem. That's a decision problem. And it's the part nobody teaches.
               </p>
@@ -645,7 +645,7 @@ const ProblemStorySection = () => {
                 We teach the business problem first. The tool is the answer, not the starting point.
               </p>
               <p className="text-brand-pale text-base md:text-lg leading-relaxed">
-                We force you to think like a decision-maker before you're allowed to think like a coder.
+                Analytics, data science, machine learning, AI — they are one connected discipline, not separate silos. We force you to think like a decision-maker before you're allowed to think like a coder.
               </p>
               <p className="text-white text-base md:text-lg leading-relaxed font-medium">
                 And we don't hand you a certificate. We hand you something you can defend.
@@ -721,7 +721,7 @@ const POSTER_URL = "/images/doi-video-poster.png";
 
 const IntroVideoSection = () => {
   const [showVideo, setShowVideo] = useState(false);
-  const [playing, setPlaying] = useState(false); 
+  const [playing, setPlaying] = useState(false);
   const hasVideo = Boolean(VIDEO_URL);
   const isEmbed = VIDEO_URL.includes("youtube") || VIDEO_URL.includes("vimeo");
   const isDirectFile = hasVideo && !isEmbed;
@@ -762,7 +762,7 @@ const IntroVideoSection = () => {
                   draggable={false}
                 />
               )}
-            
+
               {showVideo && hasVideo ? (
                 isEmbed ? (
                   <iframe
@@ -822,7 +822,7 @@ const IntroVideoSection = () => {
                     />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#071735]/85 via-[#071735]/40 to-[#071735]/30"></div>
-            
+
                   <div className="relative z-10 w-full h-full flex flex-col items-center justify-center text-center p-6">
                     <button
                       onClick={() => setShowVideo(true)}
@@ -1085,12 +1085,12 @@ export default function LandingPage() {
               <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur border border-cyan-300/30 px-3 md:px-4 py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-widest text-cyan-300 mb-5 shadow-[0_0_18px_rgba(34,211,238,0.25)]">
                 <GraduationCap size={14} /> Learn • Practice • Achieve
               </div>
-              <h1 className="text-4xl md:text-6xl font-extrabold leading-[1.05] mb-5">
-                <span className="text-white block">Build Skills.</span>
+              <h1 className="text-4xl md:text-6xl font-extrabold leading-[1.05] mb-3">
+                <span className="text-white block">Data Obits Institute</span>
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-brand-blue block">Unlock Opportunities.</span>
               </h1>
-              <p className="text-brand-pale text-sm md:text-lg leading-relaxed mb-8">
-                Your hub for Data Analytics, Data Science and Machine Learning.
+              <p className="text-brand-pale/70 text-sm md:text-base font-medium tracking-wide mb-8">
+                Where Data Meets Possibility.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 mb-10">
                 <Link to="/register" className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white bg-brand-blue rounded-xl shadow-[0_0_25px_rgba(48,72,245,0.5)] hover:bg-blue-600 hover:scale-105 transition-all">
@@ -1312,9 +1312,10 @@ export default function LandingPage() {
               ].map((s, i) => (
                 <Reveal key={s.title} delay={i * 100}>
                   <div
-                    className="auto-neon-border relative h-full rounded-2xl p-6 bg-white border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_18px_50px_rgba(48,72,245,0.16)] hover:-translate-y-1 transition-all duration-300 overflow-hidden group"
+                    className="auto-neon-border group relative h-full rounded-2xl p-6 bg-white border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_18px_50px_rgba(48,72,245,0.16)] hover:-translate-y-1 transition-all duration-300 overflow-hidden"
                     style={{ ["--accent" as any]: s.accent }}
                   >
+                    <span className="rainbow-ring-wrap" aria-hidden="true" />
                     <div className={`absolute inset-0 bg-gradient-to-br ${s.from} ${s.to} opacity-70 group-hover:opacity-100 transition-opacity pointer-events-none`}></div>
                     <div className="relative z-10">
                       <div className={`w-11 h-11 rounded-xl bg-brand-pale ${s.text} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
@@ -1441,9 +1442,9 @@ export default function LandingPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
-            { name: "Chidi O.", role: "Data Analyst", seed: "Chidi", bg: "b6e3f4", text: "I was stuck in the tutorial loop for 6 months. Data Obits forced me to actually build. The capstone project got me my first interview." },
-            { name: "Aisha M.", role: "Career Switcher", seed: "Aisha", bg: "ffd5dc", text: "The strict unlocking seemed annoying at first, but it forced me to master the basics. I now understand SQL better than I ever thought possible." },
-            { name: "Tunde A.", role: "Upskilling Professional", seed: "Tunde", bg: "c0aede", text: "The expert sessions changed everything for me. Knowing I could get direct feedback when stuck gave me the confidence to keep going." },
+            { name: "Chidi O.", role: "Junior Data Analyst", seed: "Chidi", bg: "b6e3f4", text: "I came in knowing Excel and nothing else. The analytics pathway walked me from cleaning messy sales data to building my first dashboard — and the capstone is what got me my first interview." },
+            { name: "Aisha M.", role: "Data Analytics Career Switcher", seed: "Aisha", bg: "ffd5dc", text: "I was switching from a non-tech role and terrified of SQL. The strict unlocking forced me to master the basics before moving on. I now query databases with confidence and read data like a story." },
+            { name: "Tunde A.", role: "Business Intelligence Analyst", seed: "Tunde", bg: "c0aede", text: "The visualization and dashboarding modules changed how I present insights. I moved from sending spreadsheets to leading weekly analytics reviews at work — and the mentorship made the difference." },
           ].map((testimonial, i) => (
             <Reveal key={i} delay={i * 150}>
               <div className="card p-6 bg-brand-pale/30 border border-brand-border rounded-2xl relative h-full hover:shadow-lg transition-shadow">
