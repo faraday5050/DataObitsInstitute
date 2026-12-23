@@ -393,3 +393,12 @@
 .custom-scrollbar::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+
+/* Optional — subtle hover-tilt for the pain-point cards */
+.pain-card-tilt {
+  transition: transform 300ms ease-out;
+}
+.pain-card-tilt:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
