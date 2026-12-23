@@ -45,6 +45,14 @@ import LearningSessions from "./pages/student/LearningSessions";
 import PublicInfoPage from "./pages/public/PublicInfoPage";
 import AboutPage from "./pages/public/AboutPage";
 import LandingPage from "./pages/public/LandingPage";
+import PublicInfoPage from "./pages/public/PublicInfoPage";
+import AboutPage from "./pages/public/AboutPage";
+import HowItWorksPage from "./pages/public/HowItWorksPage";
+import ProgrammesPage from "./pages/public/ProgrammesPage";
+import DataAnalyticsProgrammesPage from "./pages/public/DataAnalyticsProgrammesPage";
+import KnowledgeHubPage from "./pages/public/KnowledgeHubPage";
+import ArticlePage from "./pages/public/ArticlePage";
+import LandingPage from "./pages/public/LandingPage";
 
 const ComingSoon = ({ title }: { title: string }) => (
   <div className="flex flex-col items-center justify-center h-[60vh]">
@@ -96,6 +104,11 @@ export default function App() {
         <Route path="/login" element={<Auth />} />
         <Route path="/register" element={<Auth />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/how-it-works" element={<HowItWorksPage />} />
+        <Route path="/programmes" element={<ProgrammesPage />} />
+        <Route path="/programmes/data-analytics" element={<DataAnalyticsProgrammesPage />} />
+        <Route path="/knowledge-hub" element={<KnowledgeHubPage />} />
+        <Route path="/knowledge-hub/:slug" element={<ArticlePage />} />
         <Route path="/privacy" element={<PublicInfoPage />} />
         <Route path="/terms" element={<PublicInfoPage />} />
         <Route path="/contact" element={<PublicInfoPage />} />
