@@ -1,7 +1,8 @@
 import PublicInfoPage from "./pages/public/PublicInfoPage";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import LandingPage from "./pages/public/LandingPage";
 import Auth from "./pages/auth/Auth";
+import { useEffect } from "react";
 import WhatsAppFloat from "./components/WhatsAppFloat";
 import AdminSessionWorkspace from "./pages/admin/AdminSessionWorkspace";
 import AppLayout from "./layouts/AppLayout";
@@ -49,6 +50,14 @@ import DataAnalyticsProgrammesPage from "./pages/public/DataAnalyticsProgrammesP
 import KnowledgeHubPage from "./pages/public/KnowledgeHubPage";
 import ArticlePage from "./pages/public/ArticlePage";
 
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  }, [pathname]);
+  return null;
+};
+
 const ComingSoon = ({ title }: { title: string }) => (
   <div className="flex flex-col items-center justify-center h-[60vh]">
     <h2 className="text-2xl font-bold text-brand-navy mb-2">{title}</h2>
@@ -93,6 +102,7 @@ const AdminRoute = ({ children, requiredPerm }: { children: React.ReactNode, req
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         {/* ================= PUBLIC ROUTES ================= */}
         <Route path="/" element={<LandingPage />} />
