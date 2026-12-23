@@ -537,8 +537,8 @@ const ProblemStorySection = () => {
           <div className="flex gap-4 md:gap-6 overflow-x-auto pb-4 snap-x snap-mandatory md:justify-center md:flex-wrap custom-scrollbar">
             {PAIN_CARDS.map((card, i) => (
               <Reveal key={card.number} delay={i * 100}>
-                <div
-                  className={`flex-shrink-0 w-[280px] md:w-[220px] lg:w-[230px] snap-center rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur p-5 hover:bg-white/[0.08] hover:border-cyan-400/40 transition-all duration-300 ${
+               <div
+                  className={`pain-card-tilt flex-shrink-0 w-[280px] md:w-[220px] lg:w-[230px] snap-center rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur p-5 hover:bg-white/[0.08] hover:border-cyan-400/40 transition-all duration-300 ${
                     i % 2 === 0 ? "md:rotate-[-1.5deg]" : "md:rotate-[1.5deg]"
                   }`}
                 >
