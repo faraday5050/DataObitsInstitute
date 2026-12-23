@@ -114,10 +114,10 @@ export default function App() {
         <Route path="/programmes/data-analytics" element={<DataAnalyticsProgrammesPage />} />
         <Route path="/knowledge-hub" element={<KnowledgeHubPage />} />
         <Route path="/knowledge-hub/:slug" element={<ArticlePage />} />
-        <Route path="/privacy" element={<PublicInfoPage />} />
-        <Route path="/terms" element={<PublicInfoPage />} />
-        <Route path="/contact" element={<PublicInfoPage />} />
-        <Route path="/faq" element={<PublicInfoPage />} />
+        <Route path="/privacy" element={<PublicInfoPage key="privacy" />} />
+        <Route path="/terms" element={<PublicInfoPage key="terms" />} />
+        <Route path="/contact" element={<PublicInfoPage key="contact" />} />
+        <Route path="/faq" element={<PublicInfoPage key="faq" />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
         <Route path="/verify-email/:token" element={<VerifyEmail />} />
