@@ -402,3 +402,31 @@
 .pain-card-tilt:hover {
   transform: rotate(0deg) translateY(-4px);
 }
+
+
+/* Hover-only rainbow ring for the 4 "Inside the Platform" cards */
+.rainbow-ring-wrap {
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--angle, 0deg),
+    #ff0000, #ff8c00, #ffff00, #00ff00, #00ffff, #0000ff, #8a2be2, #ff0000
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 150ms ease;
+  pointer-events: none;
+  z-index: 6;
+}
+.group:hover .rainbow-ring-wrap {
+  opacity: 1;
+  animation: perimeterSpin 2.2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .rainbow-ring-wrap { animation: none; }
+}
