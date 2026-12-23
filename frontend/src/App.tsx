@@ -42,6 +42,9 @@ import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 import VerifyEmail from "./pages/auth/VerifyEmail";
 import LearningSessions from "./pages/student/LearningSessions";
+import PublicInfoPage from "./pages/public/PublicInfoPage";
+import AboutPage from "./pages/public/AboutPage";
+import LandingPage from "./pages/public/LandingPage";
 
 const ComingSoon = ({ title }: { title: string }) => (
   <div className="flex flex-col items-center justify-center h-[60vh]">
@@ -92,7 +95,7 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Auth />} />
         <Route path="/register" element={<Auth />} />
-        <Route path="/about" element={<PublicInfoPage />} />
+        <Route path="/about" element={<AboutPage />} />
         <Route path="/privacy" element={<PublicInfoPage />} />
         <Route path="/terms" element={<PublicInfoPage />} />
         <Route path="/contact" element={<PublicInfoPage />} />
