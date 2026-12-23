@@ -286,7 +286,7 @@ export default function PublicNavbar({ variant = "dark" }: { variant?: "dark" | 
               />
             </button>
 
-            s{mobileAboutOpen && (
+            {mobileAboutOpen && (
               <div className="pl-3 border-l border-cyan-400/30 space-y-1/2 py-1">
                 <Link to="/about" className="block py-2 px-2 rounded-lg hover:bg-white/10 text-brand-pale">
                   Our Story / About
