@@ -170,7 +170,7 @@ export default function KnowledgeHubPage() {
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-cyan-300 mb-2">
                     <Sparkles size={13} /> Put the knowledge into practice
                   </span>
-                  <h3 className="font-display text-2xl md:text-3xl font-bold mb-2">
+                  <h3 className="font-display text-2xl md:text-3xl font-bold mb-2 text-white">
                     Ready to build practical competence?
                   </h3>
                   <p className="text-brand-pale text-sm md:text-base">
