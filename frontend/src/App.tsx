@@ -42,17 +42,12 @@ import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 import VerifyEmail from "./pages/auth/VerifyEmail";
 import LearningSessions from "./pages/student/LearningSessions";
-import PublicInfoPage from "./pages/public/PublicInfoPage";
-import AboutPage from "./pages/public/AboutPage";
-import LandingPage from "./pages/public/LandingPage";
-import PublicInfoPage from "./pages/public/PublicInfoPage";
 import AboutPage from "./pages/public/AboutPage";
 import HowItWorksPage from "./pages/public/HowItWorksPage";
 import ProgrammesPage from "./pages/public/ProgrammesPage";
 import DataAnalyticsProgrammesPage from "./pages/public/DataAnalyticsProgrammesPage";
 import KnowledgeHubPage from "./pages/public/KnowledgeHubPage";
 import ArticlePage from "./pages/public/ArticlePage";
-import LandingPage from "./pages/public/LandingPage";
 
 const ComingSoon = ({ title }: { title: string }) => (
   <div className="flex flex-col items-center justify-center h-[60vh]">
@@ -75,7 +70,7 @@ const AdminRoute = ({ children, requiredPerm }: { children: React.ReactNode, req
     const payload = JSON.parse(atob(token.split('.')[1]));
     const role = (payload.role || "").toLowerCase();
     const isAdmin = ['owner', 'instructor', 'superuser'].includes(role) || payload.is_staff;
-    
+
     if (!isAdmin) return <Navigate to="/app/dashboard" replace />;
 
     // Owner bypasses all checks
@@ -120,7 +115,7 @@ export default function App() {
         {/* ================= PROTECTED APP ROUTES ================= */}
         <Route path="/app" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           <Route index element={<Navigate to="/app/dashboard" replace />} />
-          
+
           {/* Student Routes */}
           <Route path="payments" element={<PaymentHistory />} />
           <Route path="dashboard" element={<Dashboard />} />
@@ -132,27 +127,27 @@ export default function App() {
           <Route path="classroom" element={<Classroom />} />
           <Route path="library" element={<ResourceLibrary />} />
           <Route path="notifications" element={<Notifications />} />
-          
+
           {/* Assessment Routes */}
           <Route path="assessments" element={<Assessments />} />
           <Route path="assessments/:assessmentId" element={<AssessmentView />} />
-          
+
           {/* Capstone Routes */}
           <Route path="capstones" element={<CapstoneHub />} />
           <Route path="capstone-hub/:courseId" element={<CapstoneCourseView />} />
           <Route path="capstone/:projectId" element={<Capstone />} />
-          
+
           {/* General Routes */}
           <Route path="messages" element={<Messages />} />
           <Route path="settings" element={<Settings />} />
-          
+
           {/* Admin Routes - Wrapped with specific permissions */}
           <Route path="faraday-secure-domain" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
           <Route path="faraday-secure-domain/administrators" element={<AdminRoute requiredPerm="manage.admins"><AdminManagement /></AdminRoute>} />
-          
+
           <Route path="faraday-secure-domain/submissions" element={<AdminRoute requiredPerm="submissions.grade"><AdminSubmissions /></AdminRoute>} />
           <Route path="faraday-secure-domain/capstones" element={<AdminRoute requiredPerm="submissions.grade"><AdminCapstones /></AdminRoute>} />
-          
+
           <Route path="faraday-secure-domain/courses" element={<AdminRoute requiredPerm="courses.manage"><AdminCourses /></AdminRoute>} />
           <Route path="faraday-secure-domain/projects" element={<AdminRoute requiredPerm="courses.manage"><AdminProjects /></AdminRoute>} />
           <Route path="faraday-secure-domain/resources" element={<AdminRoute requiredPerm="courses.manage"><AdminResources /></AdminRoute>} />
@@ -160,14 +155,14 @@ export default function App() {
           <Route path="faraday-secure-domain/modules/:id/lessons/new" element={<AdminRoute requiredPerm="courses.manage"><AdminLessonEditor /></AdminRoute>} />
           <Route path="faraday-secure-domain/lessons/:lessonId/edit" element={<AdminRoute requiredPerm="courses.manage"><AdminLessonEditor /></AdminRoute>} />
           <Route path="faraday-secure-domain/modules/:moduleId/assessment" element={<AdminRoute requiredPerm="courses.manage"><AdminAssessmentEditor /></AdminRoute>} />
-          
+
           <Route path="faraday-secure-domain/students" element={<AdminRoute requiredPerm="students.view"><AdminStudents /></AdminRoute>} />
           <Route path="faraday-secure-domain/students/:id" element={<AdminRoute requiredPerm="students.view"><AdminStudentProfile /></AdminRoute>} />
           <Route path="faraday-secure-domain/students/:studentId/course/:courseId" element={<AdminRoute requiredPerm="students.view"><AdminStudentCourseProgress /></AdminRoute>} />
-          
+
           <Route path="faraday-secure-domain/sessions" element={<AdminRoute requiredPerm="sessions.manage"><AdminSessions /></AdminRoute>} />
           <Route path="faraday-secure-domain/sessions/:id/workspace" element={<AdminRoute requiredPerm="sessions.manage"><AdminSessionWorkspace /></AdminRoute>} />
-          
+
           <Route path="faraday-secure-domain/messages" element={<AdminRoute requiredPerm="messages.manage"><AdminMessages /></AdminRoute>} />
         </Route>
 
@@ -175,7 +170,7 @@ export default function App() {
         <Route path="/app/lessons/:lessonId" element={<ProtectedRoute><LessonLayout /></ProtectedRoute>}>
           <Route index element={<LessonView />} />
         </Route>
-        
+
       </Routes>
       <WhatsAppFloat />
     </BrowserRouter>
