@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import api from "../../lib/api";
+import PublicNavbar from "./PublicNavbar";
 
 /* ===================== REVEAL ===================== */
 const Reveal = ({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) => {
@@ -1025,50 +1026,7 @@ export default function LandingPage() {
       )}
 
       {/* ============ STICKY NAV ============ */}
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "h-14 md:h-16 bg-[#071735]/90 backdrop-blur-xl border-b border-cyan-400/30 shadow-[0_4px_30px_rgba(34,211,238,0.15)]"
-          : "h-16 md:h-20 bg-transparent"
-      }`}>
-        <div className="max-w-7xl mx-auto h-full px-4 md:px-8 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 text-lg md:text-xl font-bold text-white">
-            <img src="/logo.png" alt="Data Obits Institute" className="w-8 h-8 object-contain drop-shadow-[0_0_10px_rgba(34,211,238,0.5)]" />
-            Data Obits <span className="font-normal text-brand-pale text-xs md:text-sm mt-1 md:mt-2">Institute</span>
-          </Link>
-
-          <div className="hidden md:flex gap-8 text-sm font-medium text-white/90">
-            <button onClick={() => scrollToSection("#hero")} className="text-cyan-300 border-b-2 border-cyan-300 pb-1">Home</button>
-            <button onClick={() => scrollToSection("#courses")} className="hover:text-cyan-300 transition-colors">Courses</button>
-            <button onClick={() => scrollToSection("#how-it-works")} className="hover:text-cyan-300 transition-colors">How It Works</button>
-            <button onClick={() => scrollToSection("#about")} className="hover:text-cyan-300 transition-colors">Why Us</button>
-          </div>
-
-          <div className="hidden md:flex items-center gap-3">
-            <Link to="/login" className="px-4 py-2 text-sm font-medium text-white border border-white/25 rounded-lg hover:bg-white/10 transition-colors">Login</Link>
-            <Link to="/register" className="px-4 py-2 text-sm font-bold text-white bg-brand-blue rounded-lg hover:bg-blue-600 transition-colors shadow-[0_0_18px_rgba(48,72,245,0.5)]">Register</Link>
-          </div>
-
-          <button className="md:hidden text-white p-2" onClick={() => setMobileMenu(v => !v)} aria-label="Toggle menu">
-            {mobileMenu ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-
-        {mobileMenu && (
-          <div className="md:hidden bg-[#071735]/95 backdrop-blur-xl border-b border-cyan-400/20 px-4 pb-4">
-            <div className="flex flex-col gap-3 py-3 text-sm font-medium text-white">
-              <button onClick={() => scrollToSection("#hero")} className="py-2 text-left">Home</button>
-              <button onClick={() => scrollToSection("#courses")} className="py-2 text-left">Courses</button>
-              <button onClick={() => scrollToSection("#how-it-works")} className="py-2 text-left">How It Works</button>
-              <button onClick={() => scrollToSection("#about")} className="py-2 text-left">Why Us</button>
-              <button onClick={() => scrollToSection("#intro-video")} className="py-2 text-left">Watch Introduction</button>
-            </div>
-            <div className="flex gap-3 pt-2">
-              <Link to="/login" className="flex-1 text-center py-2.5 text-sm font-medium text-white border border-white/25 rounded-lg">Login</Link>
-              <Link to="/register" className="flex-1 text-center py-2.5 text-sm font-bold text-white bg-brand-blue rounded-lg">Register</Link>
-            </div>
-          </div>
-        )}
-      </nav>
+      <PublicNavbar variant="dark" />
 
       {/* ============ HERO ============ */}
       <section id="hero" className="relative w-full min-h-[620px] md:min-h-[780px] flex items-center bg-[#071735] overflow-hidden pt-20 scroll-mt-24">
