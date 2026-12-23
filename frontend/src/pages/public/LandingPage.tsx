@@ -4,7 +4,7 @@ import {
   CheckCircle, Loader2, Lock, X, ShieldCheck, Quote,
   Target, Zap, Briefcase, Award, TrendingUp, Code2,
   Database, PlayCircle, PauseCircle, Menu, Rocket, BarChart3, Cpu, Layers,
-  Brain, Network, Cloud, Shield, Server, Terminal
+  Brain, Network, Cloud, Shield, Server, Terminal, Flame
 } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import api from "../../lib/api";
