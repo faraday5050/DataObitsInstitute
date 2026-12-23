@@ -257,7 +257,7 @@ export default function PublicNavbar({ variant = "dark" }: { variant?: "dark" | 
 
       {/* Mobile Menu */}
       {mobileMenu && (
-        <div className="md:hidden bg-[#071735]/98 backdrop-blur-xl border-b border-cyan-400/25 px-4 pb-5 max-h-[85vh] overflow-y-auto custom-scrollbar">
+        <div className="md:hidden bg-[#071735] border-b border-cyan-400/25 px-4 pb-5 max-h-[85vh] overflow-y-auto custom-scrollbar">
           <div className="flex flex-col gap-1 py-3 text-sm font-medium text-white">
             <Link to="/" className="py-2.5 px-2 rounded-lg hover:bg-white/10">
               Home
@@ -286,8 +286,8 @@ export default function PublicNavbar({ variant = "dark" }: { variant?: "dark" | 
               />
             </button>
 
-            {mobileAboutOpen && (
-              <div className="pl-3 border-l border-cyan-400/30 space-y-1.5 py-1">
+            s{mobileAboutOpen && (
+              <div className="pl-3 border-l border-cyan-400/30 space-y-1/2 py-1">
                 <Link to="/about" className="block py-2 px-2 rounded-lg hover:bg-white/10 text-brand-pale">
                   Our Story / About
                 </Link>
