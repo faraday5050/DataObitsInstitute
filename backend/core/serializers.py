@@ -394,8 +394,10 @@ class StudentDashboardSerializer(serializers.ModelSerializer):
                 ),
                 completed_lessons=Count(
                     'course__modules__lessons__progress',
-                    filter=Q(course__modules__lessons__progress__student=obj,
-                             course__modules__lessons__progress__status='completed'),
+                    filter=Q(
+                        course__modules__lessons__progress__student=obj,
+                        course__modules__lessons__progress__status='completed'
+                    ),
                     distinct=True
                 ),
             )
@@ -423,8 +425,6 @@ class StudentDashboardSerializer(serializers.ModelSerializer):
         return LessonProgress.objects.filter(student=obj, status='completed').count()
 
     def get_overall_progress(self, obj):
-        from django.db.models import Count, Q
-
         enrolled_courses = list(
             Enrollment.objects.filter(student=obj).values_list('course_id', flat=True)
         )
@@ -446,7 +446,6 @@ class StudentDashboardSerializer(serializers.ModelSerializer):
             assessment__module__course_id__in=enrolled_courses,
         ).values('assessment_id').distinct().count()
 
-        # Practicals passed in one query
         passed_practicals = 0
         practicals = (
             AssignmentSubmission.objects
