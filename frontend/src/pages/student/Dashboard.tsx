@@ -621,12 +621,12 @@ export default function Dashboard() {
                 </div>
                 <span className="font-bold text-brand-navy text-[10px] md:text-xs">Catalogue</span>
               </Link>
-              <Link to="/app/assessments" className="card card-hover flex flex-col items-center justify-center gap-3 p-4 md:p-5 text-center group">
+              <Link to="/app/progress" className="card card-hover flex flex-col items-center justify-center gap-3 p-4 md:p-5 text-center group">
                 <div className="relative p-2 md:p-3 bg-brand-pale text-brand-blue rounded-full group-hover:scale-110 transition-transform">
                   <div className="absolute inset-0 rounded-full bg-brand-blue/20 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite]"></div>
-                  <ClipboardList size={20} className="md:w-6 md:h-6 relative z-10" />
+                  <BarChart2 size={20} className="md:w-6 md:h-6 relative z-10" />
                 </div>
-                <span className="font-bold text-brand-navy text-[10px] md:text-xs">Evaluations</span>
+                <span className="font-bold text-brand-navy text-[10px] md:text-xs">Progress</span>
               </Link>
               <Link to="/app/capstones" className="card card-hover flex flex-col items-center justify-center gap-3 p-4 md:p-5 text-center group">
                 <div className="relative p-2 md:p-3 bg-brand-pale text-brand-blue rounded-full group-hover:scale-110 transition-transform">
