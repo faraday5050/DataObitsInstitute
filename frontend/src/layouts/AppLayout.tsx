@@ -19,7 +19,26 @@ export default function AppLayout() {
   const [showNotifDropdown, setShowNotifDropdown] = useState(false);
 
   useEffect(() => {
-    api.get('/auth/me/').then(res => setUser(res.data)).catch(() => navigate('/login'));
+    // Try cached profile first
+    const cached = sessionStorage.getItem('me_cache');
+    if (cached) {
+      try {
+        const { data, expires } = JSON.parse(cached);
+        if (Date.now() < expires) {
+          setUser(data);
+          return;
+        }
+      } catch {}
+    }
+    api.get('/auth/me/')
+      .then(res => {
+        setUser(res.data);
+        sessionStorage.setItem('me_cache', JSON.stringify({
+          data: res.data,
+          expires: Date.now() + 10 * 60 * 1000, // 10 minutes
+        }));
+      })
+      .catch(() => navigate('/login'));
   }, [navigate]);
 
   useEffect(() => {
@@ -59,6 +78,7 @@ export default function AppLayout() {
   const handleLogout = () => {
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
+    sessionStorage.removeItem('me_cache');
     navigate('/login');
   };
 
