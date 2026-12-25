@@ -199,9 +199,77 @@ class LessonSerializer(serializers.ModelSerializer):
                 
         return False
 
+class LessonListSerializer(serializers.ModelSerializer):
+    is_unlocked = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Lesson
+        fields = ['id', 'module', 'title', 'order', 'is_published', 'is_unlocked']
+
+    def get_is_unlocked(self, obj):
+        user = self.context.get('request').user
+        if not user.is_authenticated: return False
+
+        is_owner = user.role == 'owner'
+        if is_owner: return True
+        if user.role == 'instructor':
+            if 'courses.manage' in (user.permissions or []):
+                return True
+
+        previous_modules = Module.objects.filter(course=obj.module.course, order__lt=obj.module.order)
+        for pm in previous_modules:
+            total_lessons = Lesson.objects.filter(module=pm).count()
+            completed_lessons = LessonProgress.objects.filter(student=user, lesson__module=pm, status='completed').count()
+            if total_lessons > 0 and completed_lessons < total_lessons:
+                return False
+            prev_assessments = ModuleAssessment.objects.filter(module=pm)
+            for pa in prev_assessments:
+                passed = False
+                if pa.assessment_type == 'quiz':
+                    passed = AssessmentAttempt.objects.filter(student=user, assessment=pa, passed=True).exists()
+                else:
+                    sub = AssignmentSubmission.objects.filter(student=user, assessment=pa, status='graded').first()
+                    if sub and sub.score is not None and sub.score >= pa.passing_score:
+                        passed = True
+                if not passed:
+                    return False
+
+        enrollment = Enrollment.objects.filter(student=user, course=obj.module.course).first()
+        is_paid = enrollment.is_paid if enrollment else False
+        if is_paid: return True
+
+        if obj.module.order == 1:
+            module_lessons = list(Lesson.objects.filter(module=obj.module).order_by('order', 'id').values_list('id', flat=True))
+            try:
+                if module_lessons.index(obj.id) < 3:
+                    return True
+            except ValueError:
+                pass
+
+        return False
+
+
+class CourseListSerializer(serializers.ModelSerializer):
+    module_count = serializers.SerializerMethodField()
+    lesson_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Course
+        fields = [
+            'id', 'title', 'slug', 'description', 'image', 'price',
+            'is_published', 'coming_soon', 'order',
+            'module_count', 'lesson_count'
+        ]
+
+    def get_module_count(self, obj):
+        return obj.modules.count()
+
+    def get_lesson_count(self, obj):
+        return Lesson.objects.filter(module__course=obj).count()
+
 
 class ModuleSerializer(serializers.ModelSerializer):
-    lessons = LessonSerializer(many=True, read_only=True)
+    lessons = LessonListSerializer(many=True, read_only=True)
     assessments = serializers.SerializerMethodField() 
 
     class Meta:
