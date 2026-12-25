@@ -1,13 +1,12 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   GraduationCap, ArrowRight, Star, Users, BookOpen,
-  CheckCircle, Loader2, Lock, X, ShieldCheck, Quote,
+  CheckCircle, ShieldCheck, Quote,
   Target, Zap, Briefcase, Award, TrendingUp, Code2,
-  Database, PlayCircle, PauseCircle, Menu, Rocket, BarChart3, Cpu, Layers,
-  Brain, Network, Cloud, Shield, Server, Terminal, Flame
+  Database, PlayCircle, PauseCircle, Rocket, BarChart3, Cpu, Layers,
+  Brain, Network, Cloud, Shield, Flame
 } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
-import api from "../../lib/api";
 import PublicNavbar from "./PublicNavbar";
 
 /* ===================== REVEAL ===================== */
@@ -362,7 +361,7 @@ const TECH_ROWS: { dir: "normal" | "reverse"; speed: string; items: { name: stri
       { name: "Google", logo: <GoogleLogo /> },
       { name: "AWS", logo: <AWSText /> },
       { name: "PyTorch", logo: <PyTorchLogo /> },
-      { name: "IBM", logo: <IBMLogo />},
+      { name: "IBM", logo: <IBMLogo /> },
       { name: "Meta", logo: <MetaLogo /> },
     ],
   },
@@ -462,7 +461,6 @@ const ProblemStorySection = () => {
 
   return (
     <section className="relative bg-[#071735] overflow-hidden">
-      {/* Ambient glows */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-[10%] left-[10%] w-[30rem] h-[30rem] bg-brand-blue/20 rounded-full blur-3xl" />
         <div className="absolute top-[45%] right-[5%] w-[28rem] h-[28rem] bg-cyan-400/15 rounded-full blur-3xl" />
@@ -471,7 +469,6 @@ const ProblemStorySection = () => {
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 md:px-8 py-20 md:py-32">
 
-        {/* Prologue — Eyebrow + Headline */}
         <Reveal>
           <div className="max-w-3xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur border border-cyan-300/30 px-4 py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-[0.25em] text-cyan-300 mb-6">
@@ -485,7 +482,6 @@ const ProblemStorySection = () => {
           </div>
         </Reveal>
 
-        {/* CHAPTER 01 — 1 AM */}
         <div className="mt-20 md:mt-32 grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 items-center">
           <Reveal>
             <div>
@@ -515,7 +511,6 @@ const ProblemStorySection = () => {
           </Reveal>
         </div>
 
-        {/* CHAPTER 02 — Five patterns */}
         <div className="mt-20 md:mt-32">
           <Reveal>
             <div className="text-center mb-12 md:mb-16">
@@ -531,11 +526,10 @@ const ProblemStorySection = () => {
             </div>
           </Reveal>
 
-          {/* Horizontal scroll-snap on mobile, tilted row on desktop */}
           <div className="flex gap-4 md:gap-6 overflow-x-auto pb-4 snap-x snap-mandatory md:justify-center md:flex-wrap custom-scrollbar">
             {PAIN_CARDS.map((card, i) => (
               <Reveal key={card.number} delay={i * 100}>
-               <div
+                <div
                   className={`pain-card-tilt flex-shrink-0 w-[280px] md:w-[220px] lg:w-[230px] snap-center rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur p-5 hover:bg-white/[0.08] hover:border-cyan-400/40 transition-all duration-300 ${
                     i % 2 === 0 ? "md:rotate-[-1.5deg]" : "md:rotate-[1.5deg]"
                   }`}
@@ -554,7 +548,6 @@ const ProblemStorySection = () => {
           </div>
         </div>
 
-        {/* Full-width chapter divider image */}
         <Reveal>
           <div className="mt-20 md:mt-32 relative rounded-3xl overflow-hidden">
             <img
@@ -571,7 +564,6 @@ const ProblemStorySection = () => {
           </div>
         </Reveal>
 
-        {/* CHAPTER 03 — What nobody teaches */}
         <div className="mt-20 md:mt-32 grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 items-center">
           <Reveal delay={150} className="order-2 lg:order-1">
             <div className="relative">
@@ -610,7 +602,6 @@ const ProblemStorySection = () => {
           </Reveal>
         </div>
 
-        {/* CHAPTER 04 — We built the thing we couldn't find */}
         <div className="mt-20 md:mt-32">
           <Reveal>
             <div className="max-w-3xl mx-auto text-center">
@@ -655,7 +646,6 @@ const ProblemStorySection = () => {
           </Reveal>
         </div>
 
-        {/* CHAPTER 05 — The Standard / Promises */}
         <div className="mt-20 md:mt-32">
           <Reveal>
             <div className="text-center mb-12 md:mb-16">
@@ -691,7 +681,6 @@ const ProblemStorySection = () => {
           </div>
         </div>
 
-        {/* EPILOGUE */}
         <Reveal>
           <div ref={quoteRef} className="mt-20 md:mt-32 text-center max-w-4xl mx-auto">
             <Quote size={32} className="mx-auto text-cyan-400/60 mb-6" />
@@ -699,11 +688,7 @@ const ProblemStorySection = () => {
               "We don't just teach data. We engineer the thinking that makes data useful."
             </p>
             <Link
-              to="#how-it-works"
-              onClick={(e) => {
-                e.preventDefault();
-                document.querySelector("#how-it-works")?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
+              to="/how-it-works"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-blue text-white font-bold text-sm md:text-base shadow-[0_0_25px_rgba(48,72,245,0.5)] hover:bg-blue-600 hover:scale-105 transition-all"
             >
               See how we force competence <ArrowRight size={18} />
@@ -725,7 +710,6 @@ const IntroVideoSection = () => {
   const [playing, setPlaying] = useState(false);
   const hasVideo = Boolean(VIDEO_URL);
   const isEmbed = VIDEO_URL.includes("youtube") || VIDEO_URL.includes("vimeo");
-  const isDirectFile = hasVideo && !isEmbed;
 
   return (
     <section id="intro-video" className="relative py-16 md:py-24 scroll-mt-24 bg-gradient-to-b from-[#EEF3FF] via-white to-[#F7F9FD] overflow-hidden">
@@ -942,12 +926,7 @@ const WhyCard = ({ f }: { f: typeof WHY_CARDS[number] }) => (
 
 /* ===================== MAIN ===================== */
 export default function LandingPage() {
-  const navigate = useNavigate();
-  const [topCourses, setTopCourses] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenu, setMobileMenu] = useState(false);
 
   const scrollToSection = (hash: string) => {
     const el = document.querySelector(hash);
@@ -955,21 +934,7 @@ export default function LandingPage() {
     const navOffset = scrolled ? 72 : 84;
     const top = (el as HTMLElement).getBoundingClientRect().top + window.scrollY - navOffset;
     window.scrollTo({ top, behavior: "smooth" });
-    setMobileMenu(false);
   };
-
-  useEffect(() => {
-    api.get("/public-courses/")
-      .then(res => {
-        const data = res.data.results ? res.data.results : res.data;
-        setTopCourses(data);
-        setLoading(false);
-      })
-      .catch(err => {
-        console.error("Failed to load top courses:", err);
-        setLoading(false);
-      });
-  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -977,54 +942,8 @@ export default function LandingPage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const fallbackImages = [
-    "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800",
-    "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&q=80&w=800",
-    "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&q=80&w=800",
-  ];
-
-  const getImageUrl = (course: any, index: number) => {
-    if (course.image) {
-      if (course.image.startsWith("http")) return course.image;
-      const hostname = window.location.hostname;
-      const backendHost = hostname === "localhost" || hostname === "127.0.0.1"
-        ? "http://127.0.0.1:8000"
-        : `http://${hostname}:8000`;
-      return `${backendHost}${course.image.startsWith("/") ? "" : "/"}${course.image}`;
-    }
-    return fallbackImages[index % fallbackImages.length];
-  };
-
-  const handleCourseClick = (course: any) => {
-    const token = localStorage.getItem("access_token");
-    if (token) navigate(`/app/courses/${course.slug}`);
-    else setSelectedCourse(course);
-  };
-
   return (
     <div className="min-h-screen bg-[#F7F9FD] font-sans overflow-x-hidden">
-      {/* ============ AUTH UNLOCK MODAL ============ */}
-      {selectedCourse && (
-        <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
-            <button onClick={() => setSelectedCourse(null)} className="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors">
-              <X size={20} />
-            </button>
-            <div className="w-16 h-16 bg-blue-50 text-brand-blue rounded-full flex items-center justify-center mx-auto mb-4">
-              <Lock size={28} />
-            </div>
-            <h3 className="text-xl font-bold text-brand-navy text-center mb-2">Unlock This Course</h3>
-            <p className="text-sm text-brand-muted text-center mb-6">
-              To access <strong className="text-brand-navy">{selectedCourse.title}</strong>, please log in or create a free account.
-            </p>
-            <div className="flex flex-col gap-3">
-              <Link to="/login" className="btn-primary w-full py-3 rounded-xl text-center">Log In</Link>
-              <Link to="/register" className="btn-secondary w-full py-3 rounded-xl text-center">Create Free Account</Link>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* ============ STICKY NAV ============ */}
       <PublicNavbar variant="dark" />
 
@@ -1051,8 +970,8 @@ export default function LandingPage() {
                 Where Data Meets Possibility.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 mb-10">
-                <Link to="/register" className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white bg-brand-blue rounded-xl shadow-[0_0_25px_rgba(48,72,245,0.5)] hover:bg-blue-600 hover:scale-105 transition-all">
-                  Explore Courses <ArrowRight size={18} className="ml-2" />
+                <Link to="/programmes" className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white bg-brand-blue rounded-xl shadow-[0_0_25px_rgba(48,72,245,0.5)] hover:bg-blue-600 hover:scale-105 transition-all">
+                  Explore Programmes <ArrowRight size={18} className="ml-2" />
                 </Link>
                 <button onClick={() => scrollToSection("#intro-video")} className="inline-flex items-center justify-center px-6 py-3 text-sm md:text-base font-bold text-white border border-white/25 rounded-xl hover:bg-white/10 transition-all">
                   <PlayCircle size={18} className="mr-2" /> Watch Introduction
@@ -1110,7 +1029,6 @@ export default function LandingPage() {
           </div>
         </Reveal>
 
-        {/* DESKTOP: infinite horizontal marquee */}
         <div className="hidden md:block relative z-10 overflow-hidden">
           <div className="flex whitespace-nowrap gap-6">
             <div className="flex gap-6 shrink-0" style={{ animation: `marquee-normal 36s linear infinite` }}>
@@ -1130,7 +1048,6 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* MOBILE: Reveal (reliable, scrolls into view) */}
         <div className="md:hidden relative z-10 grid grid-cols-1 gap-6">
           {WHY_CARDS.map((f, i) => (
             <Reveal key={f.title} delay={i * 120}>
@@ -1160,21 +1077,21 @@ export default function LandingPage() {
                 desc: "Master Excel, SQL, Power BI and dashboarding to turn raw data into decisions.",
                 icon: <BarChart3 size={26} />,
                 img: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800",
-                to: "/app/courses",
+                to: "/programmes/data-analytics",
               },
               {
                 title: "Data Science",
                 desc: "Python, statistics, machine learning foundations and end-to-end data workflows.",
                 icon: <Database size={26} />,
                 img: "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&q=80&w=800",
-                to: "/app/courses",
+                to: "/programmes",
               },
               {
                 title: "Machine Learning",
                 desc: "Model building, evaluation, deployment and real-world ML project pipelines.",
                 icon: <Cpu size={26} />,
                 img: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&q=80&w=800",
-                to: "/app/courses",
+                to: "/programmes",
               },
             ].map((p, i) => (
               <Reveal key={p.title} delay={i * 150}>
@@ -1290,7 +1207,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ============ FEATURED PATHWAYS ============ */}
+      {/* ============ FEATURED PATHWAYS (STATIC — NO API) ============ */}
       <section id="courses" className="relative mx-auto max-w-7xl px-4 md:px-8 py-16 md:py-24 overflow-hidden scroll-mt-24">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-0 left-1/4 w-96 h-96 bg-brand-blue/10 rounded-full blur-3xl"></div>
@@ -1304,51 +1221,78 @@ export default function LandingPage() {
             </div>
             <h2 className="font-display text-3xl md:text-5xl font-bold text-brand-navy">Start Your Journey</h2>
             <p className="text-brand-muted mt-3 max-w-xl mx-auto">
-              Explore our most recently added industry-aligned courses. Click any course to begin.
+              Explore our learning pathways and discover the one that matches your career goal.
             </p>
           </div>
         </Reveal>
 
-        {loading ? (
-          <div className="flex justify-center items-center py-20">
-            <Loader2 className="animate-spin text-brand-blue" size={32} />
-          </div>
-        ) : (
-          <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-            {topCourses.map((course, idx) => (
-              <Reveal key={course.id} delay={idx * 150}>
-                <div
-                  onClick={() => handleCourseClick(course)}
-                  className="card group cursor-pointer hover:-translate-y-2 transition-all duration-300 border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.06)] hover:shadow-[0_20px_55px_rgba(48,72,245,0.18)] bg-white p-0 flex flex-col overflow-hidden h-full"
+        <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+          {[
+            {
+              title: "Data Analytics",
+              desc: "Master Excel, SQL, Power BI and dashboarding to turn raw data into real decisions.",
+              img: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800",
+              badge: "Available Now",
+              badgeClass: "bg-emerald-500 text-white",
+              to: "/programmes/data-analytics",
+            },
+            {
+              title: "Data Science",
+              desc: "Analytical reasoning, statistics, computing and mathematical methods to extract insight.",
+              img: "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&q=80&w=800",
+              badge: "In Development",
+              badgeClass: "bg-amber-500 text-white",
+              to: "/programmes",
+            },
+            {
+              title: "Machine Learning",
+              desc: "Pattern learning, classification, prediction and model evaluation on real datasets.",
+              img: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&q=80&w=800",
+              badge: "In Development",
+              badgeClass: "bg-amber-500 text-white",
+              to: "/programmes",
+            },
+          ].map((p, idx) => (
+            <Reveal key={p.title} delay={idx * 150}>
+              <Link
+                to={p.to}
+                className={`group block relative rounded-2xl overflow-hidden border border-brand-border shadow-card hover:shadow-[0_20px_55px_rgba(48,72,245,0.18)] hover:-translate-y-2 transition-all duration-500 h-[340px] ${
+                  idx % 2 === 0 ? "md:translate-y-0" : "md:translate-y-6"
+                }`}
+              >
+                <img
+                  src={p.img}
+                  alt={p.title}
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#071735] via-[#071735]/70 to-transparent"></div>
+
+                <span
+                  className={`absolute top-4 left-4 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full ${p.badgeClass}`}
                 >
-                  <div className="h-48 relative overflow-hidden bg-gray-200">
-                    <img src={getImageUrl(course, idx)} alt={course.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-brand-deepNavy/60 via-transparent to-transparent opacity-80"></div>
-                  </div>
-                  <div className="p-6 flex flex-col flex-1">
-                    <h3 className="text-xl font-bold text-brand-navy mb-3 line-clamp-2 group-hover:text-brand-blue transition-colors">{course.title}</h3>
-                    <p className="text-sm text-brand-text mb-6 leading-relaxed line-clamp-3 flex-1">
-                      {course.description || "Start this course to learn practical skills and master the concepts required for real-world application."}
-                    </p>
-                    <div className="flex flex-wrap gap-y-2 justify-between items-center text-xs font-medium text-brand-muted border-t border-brand-border/60 pt-4 mt-auto">
-                      <span className="flex items-center gap-1.5"><BookOpen size={14} /> {course.module_count || 0} Modules</span>
-                      <span className="flex items-center gap-1.5"><CheckCircle size={14} /> {course.lesson_count || 0} Lessons</span>
-                    </div>
-                  </div>
+                  {p.badge}
+                </span>
+
+                <div className="absolute inset-0 p-6 flex flex-col justify-end text-white">
+                  <h3 className="text-xl font-bold mb-1.5">{p.title}</h3>
+                  <p className="text-xs text-brand-pale leading-relaxed mb-3">{p.desc}</p>
+                  <span className="inline-flex items-center gap-1 text-cyan-300 text-xs font-bold">
+                    Explore Pathway <ArrowRight size={14} />
+                  </span>
                 </div>
-              </Reveal>
-            ))}
-            {topCourses.length === 0 && (
-              <div className="col-span-3 text-center py-12 text-brand-muted">
-                No courses available yet. Check back soon!
-              </div>
-            )}
-          </div>
-        )}
+              </Link>
+            </Reveal>
+          ))}
+        </div>
 
         <div className="relative z-10 flex justify-center mt-10 md:mt-14">
-          <Link to="/login" className="group inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.08)] hover:border-brand-blue/50 hover:shadow-[0_16px_45px_rgba(48,72,245,0.2)] hover:-translate-y-0.5 transition-all">
-            <span className="text-sm font-bold text-brand-navy group-hover:text-brand-blue transition-colors">View All Courses</span>
+          <Link
+            to="/programmes"
+            className="group inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white border border-brand-border shadow-[0_10px_35px_rgba(7,23,53,0.08)] hover:border-brand-blue/50 hover:shadow-[0_16px_45px_rgba(48,72,245,0.2)] hover:-translate-y-0.5 transition-all"
+          >
+            <span className="text-sm font-bold text-brand-navy group-hover:text-brand-blue transition-colors">
+              View All Programmes
+            </span>
             <span className="w-8 h-8 rounded-full bg-brand-pale text-brand-blue flex items-center justify-center group-hover:translate-x-1 transition-transform">
               <ArrowRight size={16} />
             </span>
@@ -1492,6 +1436,7 @@ export default function LandingPage() {
               <h3 className="text-white font-bold mb-4 uppercase tracking-wider text-sm">Company</h3>
               <ul className="space-y-3">
                 <li><Link to="/about" className="text-brand-pale hover:text-white transition-colors text-sm">About Us</Link></li>
+                <li><Link to="/programmes" className="text-brand-pale hover:text-white transition-colors text-sm">Programmes</Link></li>
                 <li><Link to="/contact" className="text-brand-pale hover:text-white transition-colors text-sm">Contact Support</Link></li>
                 <li><Link to="/faq" className="text-brand-pale hover:text-white transition-colors text-sm">FAQ</Link></li>
               </ul>
