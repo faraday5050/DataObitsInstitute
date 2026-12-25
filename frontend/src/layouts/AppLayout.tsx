@@ -98,7 +98,6 @@ export default function AppLayout() {
         { name: "Classroom", path: "/app/classroom", icon: <PlayCircle size={20} /> },
         { name: "Learning Sessions", path: "/app/learning-sessions", icon: <Calendar size={20} /> },
         { name: "Resource Library", path: "/app/library", icon: <FolderOpen size={20} /> },
-        { name: "Assessments", path: "/app/assessments", icon: <Library size={20} /> },
         { name: "Capstones", path: "/app/capstones", icon: <Award size={20} /> },
       ]
     },
