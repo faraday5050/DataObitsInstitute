@@ -1820,3 +1820,34 @@ def resume_course(request, course_id):
             return Response({"lesson_id": lid})
 
     return Response({"lesson_id": lessons[0], "all_complete": True})
+
+
+@api_view(["GET"])
+@permission_classes([permissions.IsAuthenticated])
+def lesson_context(request, lesson_id):
+    """Returns the lesson's course (with modules + lessons) plus prev/next lesson IDs.
+    Replaces the heavy /courses/ + /dashboard/ calls in LessonLayout."""
+    lesson = get_object_or_404(Lesson, id=lesson_id)
+    course = lesson.module.course
+
+    # Serialize the course with the full CourseSerializer
+    course_data = CourseSerializer(course, context={'request': request}).data
+
+    # Ordered list of lesson IDs in this course (for prev/next nav)
+    ordered = list(
+        Lesson.objects.filter(module__course=course)
+        .order_by('module__order', 'order', 'id')
+        .values_list('id', flat=True)
+    )
+    try:
+        idx = ordered.index(lesson.id)
+        prev_id = ordered[idx - 1] if idx > 0 else None
+        next_id = ordered[idx + 1] if idx < len(ordered) - 1 else None
+    except ValueError:
+        prev_id = next_id = None
+
+    return Response({
+        "course": course_data,
+        "prev_lesson_id": prev_id,
+        "next_lesson_id": next_id,
+    })
