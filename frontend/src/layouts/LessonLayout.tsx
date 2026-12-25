@@ -37,52 +37,46 @@ export default function LessonLayout() {
     window.dispatchEvent(new CustomEvent("lesson-theme-change", { detail: next }));
   };
 
-  useEffect(() => {
-    Promise.all([
-      api.get('/courses/'),
-      api.get('/completed-lessons/'),
-      api.get('/enrollments/'),
-      api.get('/dashboard/'),
-      api.get('/projects/'),
-      api.get('/student-progress/')
-    ]).then(([coursesRes, progressRes, enrollRes, dashRes, projRes, progRes]) => {
-      const data = coursesRes.data.results ? coursesRes.data.results : coursesRes.data;
-      let foundCourse = null;
-      
-      for (const c of data) {
-        for (const m of c.modules || []) {
-          if (m.lessons?.find((l: any) => l.id.toString() === lessonId)) {
-            foundCourse = c;
-            break;
-          }
-        }
+ useEffect(() => {
+  Promise.all([
+    api.get(`/lessons/${lessonId}/context/`),
+    api.get('/completed-lessons/'),
+    api.get('/enrollments/'),
+    api.get('/projects/'),
+    api.get('/student-progress/')
+  ]).then(([contextRes, progressRes, enrollRes, projRes, progRes]) => {
+    const foundCourse = contextRes.data.course;
+    setCourse(foundCourse);
+    setCompletedLessons(progressRes.data);
+
+    // Pass prev/next to LessonView via a quick event (see below)
+    window.dispatchEvent(new CustomEvent("lesson-nav", {
+      detail: {
+        prev: contextRes.data.prev_lesson_id,
+        next: contextRes.data.next_lesson_id,
       }
-      
-      setCourse(foundCourse);
-      setCompletedLessons(progressRes.data);
+    }));
 
-      const passedAssessments = (dashRes.data.completed_assessments || [])
-        .filter((a: any) => a.passed)
-        .map((a: any) => a.id);
-      setCompletedAssessments(passedAssessments);
+    if (foundCourse) {
+      const enrollments = enrollRes.data.results ? enrollRes.data.results : enrollRes.data;
+      const currentEnrollment = enrollments.find((e: any) => e.course_title === foundCourse.title);
+      if (currentEnrollment) setIsPaid(currentEnrollment.is_paid);
 
-      if (foundCourse) {
-        const enrollments = enrollRes.data.results ? enrollRes.data.results : enrollRes.data;
-        const currentEnrollment = enrollments.find((e: any) => e.course_title === foundCourse.title);
-        if (currentEnrollment) setIsPaid(currentEnrollment.is_paid);
-        
-        const projects = projRes.data.results ? projRes.data.results : projRes.data;
-        const myProject = projects.find((p: any) => p.course === foundCourse.id);
-        if (myProject) setCapstoneProject(myProject);
+      const projects = projRes.data.results ? projRes.data.results : projRes.data;
+      const myProject = projects.find((p: any) => p.course === foundCourse.id);
+      if (myProject) setCapstoneProject(myProject);
 
-        const progressList = progRes.data.results ? progRes.data.results : progRes.data;
-        const courseProgress = progressList.find((p: any) => p.id === foundCourse.id);
-        if (courseProgress) setIsCapstoneUnlocked(courseProgress.is_capstone_unlocked);
-      }
-      
-      setLoading(false);
-    });
-  }, [lessonId]);
+      const progressList = progRes.data.results ? progRes.data.results : progRes.data;
+      const courseProgress = progressList.find((p: any) => p.id === foundCourse.id);
+      if (courseProgress) setIsCapstoneUnlocked(courseProgress.is_capstone_unlocked);
+    }
+
+    setLoading(false);
+  }).catch(err => {
+    console.error("LessonLayout fetch error:", err);
+    setLoading(false);
+  });
+}, [lessonId]);
 
   useEffect(() => {
     if (window.innerWidth < 768) setIsSidebarOpen(false);
