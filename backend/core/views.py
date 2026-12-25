@@ -3,6 +3,7 @@ from rest_framework import viewsets, permissions, status, parsers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework import serializers
+from rest_framework.decorators import authentication_classes
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 import requests
@@ -1227,12 +1228,27 @@ def paystack_webhook(request):
     return HttpResponse(status=405)
 
 # --- PUBLIC LANDING PAGE COURSES ---
+from django.core.cache import cache
+
+# --- PUBLIC LANDING PAGE COURSES ---
 @api_view(["GET"])
+@authentication_classes([])          # <- prevents 401 from stale/invalid tokens
 @permission_classes([permissions.AllowAny])
 def public_courses(request):
+    cached = cache.get("public_courses_v1")
+    if cached is not None:
+        response = Response(cached)
+        response["Cache-Control"] = "public, max-age=600"
+        return response
+
     courses = Course.objects.filter(is_published=True).order_by('-id')[:3]
-    serializer = PublicCourseSerializer(courses, many=True)
-    return Response(serializer.data)
+    data = PublicCourseSerializer(courses, many=True).data
+
+    cache.set("public_courses_v1", data, timeout=600)  # 10 minutes
+
+    response = Response(data)
+    response["Cache-Control"] = "public, max-age=600"
+    return response
 
 # ========================================================
 # LESSON RESOURCE MANAGEMENT
