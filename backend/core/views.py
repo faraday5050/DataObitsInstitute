@@ -56,6 +56,8 @@ def health(request):
     return Response({"status": "ok"})
 
 class CourseViewSet(viewsets.ModelViewSet):
+    lookup_field = 'slug'
+    lookup_url_kwarg = 'slug'
     permission_classes = [IsAdminOrReadOnly]
 
     def get_serializer_class(self):
