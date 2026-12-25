@@ -30,6 +30,16 @@ export default function LessonLayout() {
     return () => window.removeEventListener("lesson-theme-change", onThemeChange);
   }, []);
 
+  /* Listen for lessons completed inside LessonView → tick appears immediately */
+  useEffect(() => {
+    const onDone = (e: Event) => {
+      const id = (e as CustomEvent).detail.lessonId;
+      setCompletedLessons(prev => prev.includes(id) ? prev : [...prev, id]);
+    };
+    window.addEventListener("lesson-completed", onDone);
+    return () => window.removeEventListener("lesson-completed", onDone);
+  }, []);
+
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
@@ -37,46 +47,46 @@ export default function LessonLayout() {
     window.dispatchEvent(new CustomEvent("lesson-theme-change", { detail: next }));
   };
 
- useEffect(() => {
-  Promise.all([
-    api.get(`/lessons/${lessonId}/context/`),
-    api.get('/completed-lessons/'),
-    api.get('/enrollments/'),
-    api.get('/projects/'),
-    api.get('/student-progress/')
-  ]).then(([contextRes, progressRes, enrollRes, projRes, progRes]) => {
-    const foundCourse = contextRes.data.course;
-    setCourse(foundCourse);
-    setCompletedLessons(progressRes.data);
+  useEffect(() => {
+    Promise.all([
+      api.get(`/lessons/${lessonId}/context/`),
+      api.get('/completed-lessons/'),
+      api.get('/enrollments/'),
+      api.get('/projects/'),
+      api.get('/student-progress/')
+    ]).then(([contextRes, progressRes, enrollRes, projRes, progRes]) => {
+      const foundCourse = contextRes.data.course;
+      setCourse(foundCourse);
+      setCompletedLessons(progressRes.data);
 
-    // Pass prev/next to LessonView via a quick event (see below)
-    window.dispatchEvent(new CustomEvent("lesson-nav", {
-      detail: {
-        prev: contextRes.data.prev_lesson_id,
-        next: contextRes.data.next_lesson_id,
+      // Pass prev/next to LessonView
+      window.dispatchEvent(new CustomEvent("lesson-nav", {
+        detail: {
+          prev: contextRes.data.prev_lesson_id,
+          next: contextRes.data.next_lesson_id,
+        }
+      }));
+
+      if (foundCourse) {
+        const enrollments = enrollRes.data.results ? enrollRes.data.results : enrollRes.data;
+        const currentEnrollment = enrollments.find((e: any) => e.course_title === foundCourse.title);
+        if (currentEnrollment) setIsPaid(currentEnrollment.is_paid);
+
+        const projects = projRes.data.results ? projRes.data.results : projRes.data;
+        const myProject = projects.find((p: any) => p.course === foundCourse.id);
+        if (myProject) setCapstoneProject(myProject);
+
+        const progressList = progRes.data.results ? progRes.data.results : progRes.data;
+        const courseProgress = progressList.find((p: any) => p.id === foundCourse.id);
+        if (courseProgress) setIsCapstoneUnlocked(courseProgress.is_capstone_unlocked);
       }
-    }));
 
-    if (foundCourse) {
-      const enrollments = enrollRes.data.results ? enrollRes.data.results : enrollRes.data;
-      const currentEnrollment = enrollments.find((e: any) => e.course_title === foundCourse.title);
-      if (currentEnrollment) setIsPaid(currentEnrollment.is_paid);
-
-      const projects = projRes.data.results ? projRes.data.results : projRes.data;
-      const myProject = projects.find((p: any) => p.course === foundCourse.id);
-      if (myProject) setCapstoneProject(myProject);
-
-      const progressList = progRes.data.results ? progRes.data.results : progRes.data;
-      const courseProgress = progressList.find((p: any) => p.id === foundCourse.id);
-      if (courseProgress) setIsCapstoneUnlocked(courseProgress.is_capstone_unlocked);
-    }
-
-    setLoading(false);
-  }).catch(err => {
-    console.error("LessonLayout fetch error:", err);
-    setLoading(false);
-  });
-}, [lessonId]);
+      setLoading(false);
+    }).catch(err => {
+      console.error("LessonLayout fetch error:", err);
+      setLoading(false);
+    });
+  }, [lessonId]);
 
   useEffect(() => {
     if (window.innerWidth < 768) setIsSidebarOpen(false);
@@ -89,8 +99,7 @@ export default function LessonLayout() {
 
   return (
     <div className={`flex h-screen overflow-hidden relative transition-colors duration-300 ${isDark ? "bg-[#0B1B33]" : "bg-white"}`}>
-      
-      {/* Scoped scrollbar CSS — only affects .lesson-scrollbar elements */}
+
       <style>{`
         .lesson-scrollbar {
           scrollbar-width: thin;
@@ -127,7 +136,7 @@ export default function LessonLayout() {
         ${isDark ? "bg-[#0A1729] border-[#1A2E4F]" : "bg-brand-navy border-brand-navy"}
         ${isSidebarOpen ? 'translate-x-0 md:w-80 md:opacity-100' : '-translate-x-full md:w-0 md:opacity-0 md:overflow-hidden md:border-none'}
       `}>
-        
+
         <div className={`p-5 border-b sticky top-0 z-10 flex-shrink-0 w-80 ${isDark ? "border-white/10 bg-[#0F2038]" : "border-white/10 bg-brand-deepNavy"}`}>
           <div className="flex justify-between items-start mb-3">
             <Link to={`/app/courses/${course.slug}`} className="text-brand-pale text-[11px] font-bold uppercase tracking-wider hover:text-white flex items-center gap-2 transition-colors">
@@ -138,11 +147,10 @@ export default function LessonLayout() {
             </button>
           </div>
           <h2 className="font-bold text-white text-lg leading-tight flex items-center gap-2 pr-4">
-            <BookOpen size={18} className="text-brand-blue flex-shrink-0"/> {course.title}
+            <BookOpen size={18} className="text-brand-blue flex-shrink-0" /> {course.title}
           </h2>
         </div>
 
-        {/* Sidebar scroller — lesson-scrollbar class applies the theme-aware scrollbar */}
         <div className="p-4 space-y-6 overflow-y-auto lesson-scrollbar flex-1 w-80">
           {course.modules?.map((module: any, moduleIndex: number) => (
             <div key={module.id}>
@@ -150,12 +158,12 @@ export default function LessonLayout() {
                 Module {moduleIndex + 1}: {module.title}
               </h3>
               <div className="space-y-1">
-                
+
                 {module.lessons?.map((lesson: any) => {
                   const isActive = lesson.id.toString() === lessonId;
                   const isCompleted = completedLessons.includes(lesson.id);
                   const isLessonUnlocked = lesson.is_unlocked;
-                  
+
                   return (
                     <Link
                       key={lesson.id}
@@ -168,9 +176,9 @@ export default function LessonLayout() {
                         }
                       }}
                       className={`flex items-center gap-3 py-2.5 px-3 rounded-lg text-xs font-medium transition-all ${
-                        isActive 
-                          ? 'bg-brand-blue text-white shadow-md' 
-                          : isLessonUnlocked 
+                        isActive
+                          ? 'bg-brand-blue text-white shadow-md'
+                          : isLessonUnlocked
                             ? 'text-brand-pale hover:bg-white/10 hover:text-white cursor-pointer'
                             : 'text-gray-500 cursor-not-allowed opacity-60'
                       }`}
@@ -248,8 +256,8 @@ export default function LessonLayout() {
                   }
                 }}
                 className={`flex items-center gap-3 py-3 px-3 rounded-lg text-xs font-bold transition-all ${
-                  isCapstoneUnlocked 
-                    ? 'bg-gradient-to-r from-brand-blue to-purple-600 text-white shadow-lg hover:shadow-xl hover:scale-[1.02]' 
+                  isCapstoneUnlocked
+                    ? 'bg-gradient-to-r from-brand-blue to-purple-600 text-white shadow-lg hover:shadow-xl hover:scale-[1.02]'
                     : 'bg-white/5 text-gray-400 cursor-not-allowed'
                 }`}
               >
@@ -294,9 +302,8 @@ export default function LessonLayout() {
           </div>
         </header>
 
-        {/* Main content scroller — same lesson-scrollbar class for consistent look */}
         <div className="flex-1 overflow-y-auto lesson-scrollbar">
-          <Outlet /> 
+          <Outlet />
         </div>
       </main>
     </div>
