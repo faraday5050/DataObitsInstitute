@@ -59,18 +59,24 @@ export default function CourseView() {
       setCompletedLessons(progressRes.data);
 
       const enrollments = enrollRes.data.results ? enrollRes.data.results : enrollRes.data;
-      const currentEnrollment = enrollments.find((e: any) => e.course_title === found.title);
+      const currentEnrollment = Array.isArray(enrollments)
+        ? enrollments.find((e: any) => e.course_title === found.title)
+        : null;
       if (currentEnrollment) {
         setIsEnrolled(true);
         setIsPaid(currentEnrollment.is_paid);
       }
 
       const projects = projectsRes.data.results ? projectsRes.data.results : projectsRes.data;
-      const myProject = projects.find((p: any) => p.course === found.id);
+      const myProject = Array.isArray(projects)
+        ? projects.find((p: any) => p.course === found.id)
+        : null;
       if (myProject) setCapstoneProject(myProject);
 
       const progressList = progRes.data.results ? progRes.data.results : progRes.data;
-      const courseProgress = progressList.find((p: any) => p.id === found.id);
+      const courseProgress = Array.isArray(progressList)
+        ? progressList.find((p: any) => p.id === found.id)
+        : null;
       if (courseProgress) {
         setIsCapstoneUnlocked(courseProgress.is_capstone_unlocked);
       }
@@ -81,7 +87,6 @@ export default function CourseView() {
       setLoading(false);
     });
   };
-
   useEffect(() => {
     fetchCourseData();
   }, [slug]);
