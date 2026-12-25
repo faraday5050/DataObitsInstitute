@@ -167,6 +167,7 @@ def complete_lesson(request, lesson_id):
         print(f"ACTIVITY EVENT ERROR (complete_lesson): {e}")
         
     invalidate_dashboard_cache(request.user.id)
+    cache.delete(f"student_progress_v1_{request.user.id}")
     return Response({"message": "Lesson completed and logged."})
 
 # --- Messaging ---
@@ -556,6 +557,7 @@ def submit_assessment(request, assessment_id):
             target_id=assessment.id
         )
     invalidate_dashboard_cache(request.user.id)
+    cache.delete(f"student_progress_v1_{request.user.id}")
     return Response({
         "score": percentage, 
         "passed": passed, 
@@ -746,6 +748,7 @@ def verify_payment(request):
         print(f"PAYMENT NOTIFICATION ERROR: {e}")
 
     invalidate_dashboard_cache(request.user.id)
+    cache.delete(f"student_progress_v1_{request.user.id}")
     return Response({"message": "Payment verified. Access granted."})
 
 
@@ -968,9 +971,17 @@ def get_user_attempts(request, assessment_id):
 @api_view(["GET"])
 @permission_classes([permissions.IsAuthenticated])
 def get_student_progress(request):
+    cache_key = f"student_progress_v1_{request.user.id}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return Response(cached)
+
     enrolled_courses = Course.objects.filter(enrollments__student=request.user)
     serializer = CourseProgressSerializer(enrolled_courses, many=True, context={'request': request})
-    return Response(serializer.data)
+    data = serializer.data
+
+    cache.set(cache_key, data, timeout=180)  # 3 minutes
+    return Response(data)
 
 # ========================================================
 # CAPSTONE SUBMISSIONS
@@ -1021,7 +1032,7 @@ class CapstoneSubmissionViewSet(viewsets.ModelViewSet):
             message=f"You submitted {len(files)} files for '{project.title}'.",
             target_url=f"/app/capstone/{project.id}", # <-- CHANGED TO project.id
         )
-
+        cache.delete(f"student_progress_v1_{request.user.id}")
         return Response(CapstoneSubmissionSerializer(submission, context={'request': request}).data, status=201)
 
     @action(detail=True, methods=['patch'])
@@ -1084,6 +1095,7 @@ class CapstoneSubmissionViewSet(viewsets.ModelViewSet):
                         print(f"INSTANT CERT FAILED: {e}")
                         Certificate.objects.filter(certificate_id=cert_id).delete()
 
+        cache.delete(f"student_progress_v1_{submission.student.id}")
         return Response(CapstoneSubmissionSerializer(submission, context={'request': request}).data)
 
     @action(detail=True, methods=['post'], url_path='force-issue-certificate')
@@ -1381,6 +1393,7 @@ class AssignmentSubmissionViewSet(viewsets.ModelViewSet):
             target_url="/app/assessments",
         )
 
+        cache.delete(f"student_progress_v1_{submission.student.id}")
         return Response(AssignmentSubmissionSerializer(submission, context={'request': request}).data, status=201)
 
     def partial_update(self, request, *args, **kwargs):
@@ -1409,7 +1422,7 @@ class AssignmentSubmissionViewSet(viewsets.ModelViewSet):
             message=f"Your '{submission.assessment.title}' has been graded. Score: {submission.score}",
             target_url="/app/assessments",
         )
-
+        cache.delete(f"student_progress_v1_{submission.student.id}")
         return Response(AssignmentSubmissionSerializer(submission, context={'request': request}).data)
 
 
