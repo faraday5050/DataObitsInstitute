@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import api from "../../lib/api";
 import PaystackPop from '@paystack/inline-js';
-import { ChevronRight, PlayCircle, BookOpen, AlertCircle, Lock, CheckCircle, Award, ClipboardList, Flame, ShieldCheck, X, CreditCard, Trophy, Clock } from "lucide-react";
+import {
+  ChevronRight, PlayCircle, BookOpen, AlertCircle, Lock,
+  CheckCircle, ClipboardList, Flame, X, CreditCard, Trophy, Clock
+} from "lucide-react";
 
-// --- SKELETON COMPONENTS ---
 const SkeletonModule = () => (
   <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm animate-pulse">
     <div className="w-full flex items-center justify-between p-5 bg-white">
@@ -26,15 +28,14 @@ const SkeletonModule = () => (
 export default function CourseView() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  
+
   const [course, setCourse] = useState<any>(null);
   const [completedLessons, setCompletedLessons] = useState<number[]>([]);
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
   const [loading, setLoading] = useState(true);
   const [expandedModule, setExpandedModule] = useState<number | null>(null);
-  
+
   const [showPayModal, setShowPayModal] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -43,24 +44,22 @@ export default function CourseView() {
 
   const fetchCourseData = () => {
     Promise.all([
-      api.get('/courses/'),
+      api.get(`/courses/${slug}/`),
       api.get('/completed-lessons/'),
       api.get('/enrollments/'),
-      api.get('/projects/'),          
-      api.get('/student-progress/')   
-    ]).then(async ([coursesRes, progressRes, enrollRes, projectsRes, progRes]) => {
-      const data = coursesRes.data.results ? coursesRes.data.results : coursesRes.data;
-      const found = data.find((c: any) => c.slug === slug);
-      
+      api.get('/projects/'),
+      api.get('/student-progress/')
+    ]).then(([courseRes, progressRes, enrollRes, projectsRes, progRes]) => {
+      const found = courseRes.data;
+
       if (found && found.modules && found.modules.length > 0 && expandedModule === null) {
-         setExpandedModule(found.modules[0].id);
+        setExpandedModule(found.modules[0].id);
       }
       setCourse(found);
       setCompletedLessons(progressRes.data);
 
       const enrollments = enrollRes.data.results ? enrollRes.data.results : enrollRes.data;
       const currentEnrollment = enrollments.find((e: any) => e.course_title === found.title);
-      
       if (currentEnrollment) {
         setIsEnrolled(true);
         setIsPaid(currentEnrollment.is_paid);
@@ -75,7 +74,10 @@ export default function CourseView() {
       if (courseProgress) {
         setIsCapstoneUnlocked(courseProgress.is_capstone_unlocked);
       }
-      
+
+      setLoading(false);
+    }).catch(err => {
+      console.error("CourseView fetch error:", err);
       setLoading(false);
     });
   };
@@ -87,22 +89,19 @@ export default function CourseView() {
   const handlePayClick = async () => {
     setIsProcessing(true);
     try {
-      const res = await api.post('/payments/initialize/', { 
-        course_id: course.id
-      });
-      
+      const res = await api.post('/payments/initialize/', { course_id: course.id });
       if (res.data.access_code) {
         const paystack = new PaystackPop();
         paystack.newTransaction({
           key: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || "pk_test_your_public_key_here",
           email: res.data.email || "student@example.com",
-          amount: Number(course.price) * 100, 
+          amount: Number(course.price) * 100,
           accessCode: res.data.access_code,
           onSuccess: async (transaction: any) => {
             try {
-              await api.post('/payments/verify/', { 
+              await api.post('/payments/verify/', {
                 reference: transaction.reference,
-                course_id: course.id 
+                course_id: course.id
               });
               alert("Payment Successful! Course unlocked.");
               setShowPayModal(false);
@@ -128,7 +127,6 @@ export default function CourseView() {
     }
   };
 
-  // --- SKELETON LOADING STATE ---
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto pb-12 relative">
@@ -141,7 +139,6 @@ export default function CourseView() {
             <div className="w-32 h-12 bg-gray-300 rounded-xl"></div>
           </div>
         </div>
-
         <div className="mb-12">
           <div className="flex justify-between items-end mb-6 animate-pulse">
             <div className="flex items-center gap-3">
@@ -153,7 +150,6 @@ export default function CourseView() {
             </div>
             <div className="h-10 bg-gray-200 rounded w-32"></div>
           </div>
-          
           <div className="space-y-4">
             {[...Array(4)].map((_, i) => (
               <SkeletonModule key={i} />
@@ -164,9 +160,8 @@ export default function CourseView() {
     );
   }
 
-  if (!course) return <div className="p-8 text-center text-red-500 flex justify-center gap-2"><AlertCircle/> Course not found.</div>;
+  if (!course) return <div className="p-8 text-center text-red-500 flex justify-center gap-2"><AlertCircle /> Course not found.</div>;
 
-  // --- COMING SOON GUARD ---
   if (course.coming_soon) {
     return (
       <div className="max-w-3xl mx-auto pb-12">
@@ -189,25 +184,13 @@ export default function CourseView() {
               {course.description || "This course is currently being built. We'll let you know the moment it goes live."}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Link
-                to="/app/courses"
-                className="btn-primary py-3 px-6 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2"
-              >
-                Browse Available Courses <ArrowRight size={16} />
+              <Link to="/app/courses" className="btn-primary py-3 px-6 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2">
+                Browse Available Courses
               </Link>
-              <Link
-                to="/app/dashboard"
-                className="btn-secondary py-3 px-6 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2"
-              >
+              <Link to="/app/dashboard" className="btn-secondary py-3 px-6 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2">
                 Back to Dashboard
               </Link>
             </div>
-            <p className="text-brand-pale/60 text-xs mt-8">
-              Want to be notified when this course launches? Reach us at{" "}
-              <a href={`mailto:dataobitsinstitute@gmail.com?subject=Notify me: ${course.slug}`} className="text-cyan-300 hover:underline">
-                dataobitsinstitute@gmail.com
-              </a>
-            </p>
           </div>
         </div>
       </div>
@@ -216,12 +199,11 @@ export default function CourseView() {
 
   return (
     <div className="max-w-5xl mx-auto pb-12 relative">
-      
+
       {showPayModal && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative animate-[slideUp_0.3s_ease-out]">
-            <button onClick={() => setShowPayModal(false)} className="absolute top-4 right-4 text-gray-400 hover:text-red-500"><X size={20}/></button>
-            
+            <button onClick={() => setShowPayModal(false)} className="absolute top-4 right-4 text-gray-400 hover:text-red-500"><X size={20} /></button>
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-blue-50 text-brand-blue rounded-full flex items-center justify-center mx-auto mb-3">
                 <Lock size={32} />
@@ -229,18 +211,16 @@ export default function CourseView() {
               <h3 className="text-xl font-bold text-brand-navy">Unlock Full Course</h3>
               <p className="text-sm text-brand-muted mt-1">Get unlimited access to all modules, assessments, and your capstone.</p>
             </div>
-            
             <div className="bg-gray-50 p-4 rounded-xl mb-6 flex justify-between items-center">
               <span className="text-sm font-bold text-brand-navy">Total Price</span>
               <span className="text-2xl font-black text-brand-blue">₦{Number(course.price || 0).toLocaleString()}</span>
             </div>
-
-            <button 
-              onClick={handlePayClick} 
-              disabled={isProcessing} 
+            <button
+              onClick={handlePayClick}
+              disabled={isProcessing}
               className="w-full btn-primary py-3 rounded-xl flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
             >
-              <CreditCard size={18}/> {isProcessing ? "Processing..." : "Pay with Paystack"}
+              <CreditCard size={18} /> {isProcessing ? "Processing..." : "Pay with Paystack"}
             </button>
           </div>
         </div>
@@ -249,7 +229,11 @@ export default function CourseView() {
       <div className="mb-10 bg-brand-navy rounded-3xl relative overflow-hidden shadow-xl min-h-[300px] flex items-center">
         {course.image && (
           <div className="absolute inset-0 w-full h-full">
-            <img src={course.image.startsWith('http') ? course.image : `http://127.0.0.1:8000${course.image}`} alt={course.title} className="absolute right-0 top-0 w-3/4 md:w-2/3 h-full object-cover" />
+            <img
+              src={course.image.startsWith('http') ? course.image : `http://127.0.0.1:8000${course.image}`}
+              alt={course.title}
+              className="absolute right-0 top-0 w-3/4 md:w-2/3 h-full object-cover"
+            />
           </div>
         )}
         <div className={`absolute inset-0 z-0 ${course.image ? 'bg-gradient-to-r from-brand-navy via-brand-navy/90 to-transparent' : 'bg-brand-navy'}`}></div>
@@ -259,11 +243,11 @@ export default function CourseView() {
           </Link>
           <h1 className="text-3xl md:text-5xl font-bold mb-4 text-white leading-tight drop-shadow-lg">{course.title}</h1>
           <p className="text-brand-pale text-sm md:text-base max-w-lg leading-relaxed mb-6">{course.description}</p>
-          
+
           <div className="flex items-center gap-3">
             <span className={`px-4 py-2 rounded-xl font-black text-lg shadow-lg border backdrop-blur-md ${
-              course.price > 0 
-                ? 'bg-green-500/20 text-green-300 border-green-400/30' 
+              course.price > 0
+                ? 'bg-green-500/20 text-green-300 border-green-400/30'
                 : 'bg-blue-500/20 text-blue-300 border-blue-400/30'
             }`}>
               {course.price > 0 ? `₦${Number(course.price).toLocaleString()}` : 'Free Course'}
@@ -280,40 +264,38 @@ export default function CourseView() {
       <div className="mb-12">
         <div className="flex justify-between items-end mb-6">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-50 text-brand-blue rounded-lg"><BookOpen size={20}/></div>
+            <div className="p-2 bg-blue-50 text-brand-blue rounded-lg"><BookOpen size={20} /></div>
             <div>
               <h2 className="text-2xl font-bold text-brand-navy leading-none">Course Curriculum</h2>
               <p className="text-xs text-brand-muted mt-1">First 3 lessons are free to try.</p>
             </div>
           </div>
-          
           {!isPaid && (
-             <button onClick={() => setShowPayModal(true)} className="btn-primary py-2 px-5 text-sm shadow-md flex items-center gap-2">
-               <Lock size={16}/> Unlock Course
-             </button>
+            <button onClick={() => setShowPayModal(true)} className="btn-primary py-2 px-5 text-sm shadow-md flex items-center gap-2">
+              <Lock size={16} /> Unlock Course
+            </button>
           )}
         </div>
-        
+
         <div className="space-y-4">
           {course.modules?.map((module: any, index: number) => {
             const isExpanded = expandedModule === module.id;
-            
             const firstLessonUnlocked = module.lessons?.[0]?.is_unlocked || false;
             const isSequentialLocked = isPaid && !firstLessonUnlocked;
             const isModuleLocked = !isPaid && index > 0;
 
             return (
               <div key={module.id} className={`bg-white rounded-2xl border overflow-hidden shadow-sm ${isSequentialLocked || isModuleLocked ? 'border-gray-200 opacity-75' : 'border-gray-200'}`}>
-                <button 
-                  onClick={() => setExpandedModule(isExpanded ? null : module.id)} 
+                <button
+                  onClick={() => setExpandedModule(isExpanded ? null : module.id)}
                   className={`w-full flex items-center justify-between p-5 text-left transition-colors ${isExpanded ? 'bg-blue-50/50 border-b border-gray-200' : 'bg-white hover:bg-gray-50'}`}
                 >
                   <div className="flex items-center gap-4">
                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm ${
-                      isSequentialLocked || isModuleLocked ? 'bg-gray-100 text-gray-400' : 
+                      isSequentialLocked || isModuleLocked ? 'bg-gray-100 text-gray-400' :
                       isExpanded ? 'bg-brand-blue text-white shadow-md' : 'bg-gray-100 text-brand-navy'
                     }`}>
-                      {isSequentialLocked || isModuleLocked ? <Lock size={16}/> : String(index + 1).padStart(2, '0')}
+                      {isSequentialLocked || isModuleLocked ? <Lock size={16} /> : String(index + 1).padStart(2, '0')}
                     </div>
                     <div>
                       <h3 className={`font-bold text-lg leading-tight ${isSequentialLocked || isModuleLocked ? 'text-gray-500' : 'text-brand-navy'}`}>{module.title}</h3>
@@ -334,18 +316,18 @@ export default function CourseView() {
                       const isLessonUnlocked = lesson.is_unlocked;
 
                       return (
-                        <div 
-                          key={lesson.id} 
+                        <div
+                          key={lesson.id}
                           className={`flex items-center gap-4 p-4 pl-6 md:pl-8 transition-colors ${isLessonUnlocked ? 'hover:bg-gray-50 cursor-pointer group' : 'opacity-60 cursor-not-allowed bg-gray-50/50'}`}
                           onClick={() => {
-                             if (isLessonUnlocked) navigate(`/app/lessons/${lesson.id}`);
-                             else if (!isPaid) setShowPayModal(true); 
-                             else alert("Complete previous module to unlock this lesson."); 
+                            if (isLessonUnlocked) navigate(`/app/lessons/${lesson.id}`);
+                            else if (!isPaid) setShowPayModal(true);
+                            else alert("Complete previous module to unlock this lesson.");
                           }}
                         >
                           <div className={`p-2 rounded-full flex-shrink-0 ${
-                            isCompleted ? 'bg-brand-blue/10 text-brand-blue' : 
-                            isLessonUnlocked ? 'bg-gray-100 text-brand-muted group-hover:bg-brand-blue group-hover:text-white' : 
+                            isCompleted ? 'bg-brand-blue/10 text-brand-blue' :
+                            isLessonUnlocked ? 'bg-gray-100 text-brand-muted group-hover:bg-brand-blue group-hover:text-white' :
                             'bg-gray-200 text-gray-400'
                           }`}>
                             {isCompleted ? <CheckCircle size={16} /> : isLessonUnlocked ? <PlayCircle size={16} /> : <Lock size={16} />}
@@ -360,11 +342,11 @@ export default function CourseView() {
                     })}
 
                     {module.assessments && module.assessments.length > 0 && module.assessments.map((assessment: any) => (
-                      <div 
+                      <div
                         key={assessment.id}
                         className={`flex items-center gap-4 p-4 pl-6 md:pl-8 border-t border-gray-200 ${
-                          assessment.is_unlocked 
-                            ? 'bg-green-50/30 hover:bg-green-50 cursor-pointer' 
+                          assessment.is_unlocked
+                            ? 'bg-green-50/30 hover:bg-green-50 cursor-pointer'
                             : 'bg-gray-50/50 opacity-75 cursor-not-allowed'
                         }`}
                         onClick={() => {
@@ -401,14 +383,11 @@ export default function CourseView() {
             );
           })}
 
-          {/* CAPSTONE SECTION */}
           {capstoneProject && isPaid && (
-            <div 
-              className={`bg-white rounded-2xl border overflow-hidden shadow-sm mt-6 transition-all ${
-                isCapstoneUnlocked ? 'border-brand-blue border-2 shadow-lg' : 'border-gray-200 opacity-75'
-              }`}
-            >
-              <div 
+            <div className={`bg-white rounded-2xl border overflow-hidden shadow-sm mt-6 transition-all ${
+              isCapstoneUnlocked ? 'border-brand-blue border-2 shadow-lg' : 'border-gray-200 opacity-75'
+            }`}>
+              <div
                 className={`w-full flex items-center justify-between p-5 text-left ${
                   isCapstoneUnlocked ? 'bg-gradient-to-r from-brand-navy to-[#1a2e5e] cursor-pointer hover:shadow-xl' : 'bg-gray-50'
                 }`}
@@ -441,9 +420,7 @@ export default function CourseView() {
                     </div>
                   </div>
                 </div>
-                {isCapstoneUnlocked && (
-                  <ChevronRight size={24} className="text-white" />
-                )}
+                {isCapstoneUnlocked && <ChevronRight size={24} className="text-white" />}
               </div>
             </div>
           )}
