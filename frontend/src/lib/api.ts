@@ -12,6 +12,7 @@ const PUBLIC_ENDPOINTS = [
   '/auth/password/reset-request/',
   '/auth/password/reset-confirm/',
   '/auth/verify-email/',
+  '/public-courses/',
 ];
 
 api.interceptors.request.use((config) => {
