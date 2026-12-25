@@ -31,6 +31,7 @@ export default function AppLayout() {
 
   useEffect(() => {
     if (!user) return;
+  
     const fetchNotifs = () => {
       api.get('/auth/notifications/?limit=10')
         .then(res => {
@@ -39,9 +40,20 @@ export default function AppLayout() {
         })
         .catch(() => {});
     };
+  
     fetchNotifs();
-    const interval = setInterval(fetchNotifs, 30000);
-    return () => clearInterval(interval);
+  
+    // Refresh every 5 minutes instead of 30 seconds
+    const interval = setInterval(fetchNotifs, 300000);
+  
+    // Also refresh when the user returns to the tab
+    const onFocus = () => fetchNotifs();
+    window.addEventListener('focus', onFocus);
+  
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+    };
   }, [user]);
 
   const handleLogout = () => {
