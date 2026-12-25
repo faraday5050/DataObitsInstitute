@@ -53,15 +53,15 @@ export default function Classroom() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  useEffect(() => {
+  const fetchCourseData = () => {
     Promise.all([
-      api.get('/enrollments/'), // Fetch enrollments first
-      api.get('/courses/'),
-      api.get('/student-progress/')
-    ]).then(([enrollRes, coursesRes, progressRes]) => {
-      const enrollments = enrollRes.data.results ? enrollRes.data.results : enrollRes.data;
-      const coursesData = coursesRes.data.results ? coursesRes.data.results : coursesRes.data;
-      const progressData = progressRes.data;
+      api.get(`/courses/${slug}/`),
+      api.get('/completed-lessons/'),
+      api.get('/enrollments/'),
+      api.get('/projects/'),          
+      api.get('/student-progress/')   
+    ]).then(async ([courseRes, progressRes, enrollRes, projectsRes, progRes]) => {
+      const found = courseRes.data;
 
       // Extract enrolled course IDs from the nested data
       const enrolledCourseIds = enrollments.map((e: any) => e.course_id);
@@ -70,23 +70,12 @@ export default function Classroom() {
       const enrolledCourses = coursesData.filter((c: any) => enrolledCourseIds.includes(c.id));
 
       const mergedCourses = enrolledCourses.map((course: any) => {
-        const actualTotalModules = Array.isArray(course.modules) ? course.modules.length : 0;
-        
-        let actualTotalLessons = 0;
-        if (Array.isArray(course.modules)) {
-          course.modules.forEach((m: any) => {
-            if (Array.isArray(m.lessons)) {
-              actualTotalLessons += m.lessons.length;
-            }
-          });
-        }
-
         const prog = progressData.find((p: any) => p.id === course.id);
-
+      
         return {
           ...course,
-          total_modules: actualTotalModules,
-          total_lessons: actualTotalLessons,
+          total_modules: course.module_count || 0,
+          total_lessons: course.lesson_count || 0,
           progress: prog ? prog.progress_percentage : 0,
           completed_lessons: prog ? prog.completed_lessons : 0,
         };
