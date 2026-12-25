@@ -139,7 +139,7 @@ export default function App() {
           <Route path="notifications" element={<Notifications />} />
 
           {/* Assessment Routes */}
-          <Route path="assessments" element={<Assessments />} />
+          <Route path="assessments" element={<Navigate to="/app/classroom" replace />} />
           <Route path="assessments/:assessmentId" element={<AssessmentView />} />
 
           {/* Capstone Routes */}
