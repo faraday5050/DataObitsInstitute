@@ -1790,3 +1790,31 @@ class StudentManagementViewSet(viewsets.ViewSet):
             }
 
         return Response(course_data)
+
+
+@api_view(["GET"])
+@permission_classes([permissions.IsAuthenticated])
+def resume_course(request, course_id):
+    """Returns the next uncompleted lesson ID for the student in a course."""
+    enrollment = Enrollment.objects.filter(student=request.user, course_id=course_id).first()
+    if not enrollment or not enrollment.is_paid:
+        return Response({"error": "Not enrolled or unpaid"}, status=403)
+
+    lessons = list(
+        Lesson.objects.filter(module__course_id=course_id)
+        .order_by('module__order', 'order', 'id')
+        .values_list('id', flat=True)
+    )
+    if not lessons:
+        return Response({"error": "No lessons in course"}, status=404)
+
+    completed_ids = set(
+        LessonProgress.objects.filter(student=request.user, status='completed')
+        .values_list('lesson_id', flat=True)
+    )
+
+    for lid in lessons:
+        if lid not in completed_ids:
+            return Response({"lesson_id": lid})
+
+    return Response({"lesson_id": lessons[0], "all_complete": True})
