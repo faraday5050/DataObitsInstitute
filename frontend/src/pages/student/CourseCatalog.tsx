@@ -386,10 +386,10 @@ export default function CourseCatalog() {
                     </p>
 
                     <div className="flex items-center gap-4 text-xs font-medium text-brand-muted mb-4 border-b border-gray-100 pb-3">
-                      <span className="flex items-center gap-1.5"><BookOpen size={14}/> {course.modules?.length || 0} Modules</span>
+                      <span className="flex items-center gap-1.5"><BookOpen size={14}/> {course.module_count || 0} Modules</span>
                       <span className="flex items-center gap-1.5">
                         <Layers size={14}/>
-                        {course.modules?.reduce((sum: number, m: any) => sum + (m.lessons?.length || 0), 0) || 0} Lessons
+                        {course.lesson_count || 0} Lessons
                       </span>
                     </div>
 
