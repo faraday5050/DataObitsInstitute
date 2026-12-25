@@ -17,3 +17,8 @@ def create_notification(user, notification_type, title, message, target_url=""):
     except Exception as e:
         print(f"NOTIFICATION ERROR: {e}")
         return None
+
+from django.core.cache import cache
+
+def invalidate_dashboard_cache(user_id):
+    cache.delete(f"student_dashboard_v1_{user_id}")
