@@ -1,4 +1,4 @@
-from .utils import create_notification
+from .utils import create_notification, invalidate_dashboard_cache
 from rest_framework import viewsets, permissions, status, parsers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
@@ -127,7 +127,8 @@ def complete_lesson(request, lesson_id):
         )
     except Exception as e:
         print(f"ACTIVITY EVENT ERROR (complete_lesson): {e}")
-
+        
+    invalidate_dashboard_cache(request.user.id)
     return Response({"message": "Lesson completed and logged."})
 
 # --- Messaging ---
@@ -233,8 +234,16 @@ def admin_messages(request):
 @api_view(["GET"])
 @permission_classes([permissions.IsAuthenticated])
 def student_dashboard_data(request):
+    cache_key = f"student_dashboard_v1_{request.user.id}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return Response(cached)
+
     serializer = StudentDashboardSerializer(request.user)
-    return Response(serializer.data)
+    data = serializer.data
+
+    cache.set(cache_key, data, timeout=180)  # 3 minutes
+    return Response(data)
 
 @api_view(["GET"])
 @permission_classes([permissions.IsAuthenticated])
@@ -508,7 +517,7 @@ def submit_assessment(request, assessment_id):
             target_type="assessment", 
             target_id=assessment.id
         )
-
+    invalidate_dashboard_cache(request.user.id)
     return Response({
         "score": percentage, 
         "passed": passed, 
@@ -589,7 +598,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 from .models import Course, Enrollment
-from .utils import create_notification
+from .utils import create_notification, invalidate_dashboard_cache
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
@@ -698,6 +707,7 @@ def verify_payment(request):
     except Exception as e:
         print(f"PAYMENT NOTIFICATION ERROR: {e}")
 
+    invalidate_dashboard_cache(request.user.id)
     return Response({"message": "Payment verified. Access granted."})
 
 
