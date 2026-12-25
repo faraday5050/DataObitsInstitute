@@ -48,7 +48,6 @@ export default function LessonLayout() {
   };
 
   useEffect(() => {
-      useEffect(() => {
     Promise.all([
       api.get(`/lessons/${lessonId}/context/`),
       api.get('/completed-lessons/'),
