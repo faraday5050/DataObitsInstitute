@@ -48,16 +48,19 @@ export default function LessonLayout() {
   };
 
   useEffect(() => {
+      useEffect(() => {
     Promise.all([
       api.get(`/lessons/${lessonId}/context/`),
       api.get('/completed-lessons/'),
       api.get('/enrollments/'),
       api.get('/projects/'),
-      api.get('/student-progress/')
-    ]).then(([contextRes, progressRes, enrollRes, projRes, progRes]) => {
+      api.get('/student-progress/'),
+      api.get('/passed-assessments/')
+    ]).then(([contextRes, progressRes, enrollRes, projRes, progRes, assessRes]) => {
       const foundCourse = contextRes.data.course;
       setCourse(foundCourse);
       setCompletedLessons(progressRes.data);
+      setCompletedAssessments(assessRes.data.passed_assessment_ids || []);
 
       // Pass prev/next to LessonView
       window.dispatchEvent(new CustomEvent("lesson-nav", {
@@ -87,7 +90,7 @@ export default function LessonLayout() {
       setLoading(false);
     });
   }, [lessonId]);
-
+    
   useEffect(() => {
     if (window.innerWidth < 768) setIsSidebarOpen(false);
   }, [lessonId]);
