@@ -13,7 +13,7 @@ marked.use(markedKatex({
 
 const renderContent = (content: string) => {
   if (!content) return "";
-  
+
   const normalized = content
     .replace(/\\\\\[/g, "$$")
     .replace(/\\\\\]/g, "$$")
@@ -32,7 +32,7 @@ const renderContent = (content: string) => {
 const getYouTubeEmbedUrl = (url: string) => {
   if (!url) return "";
   let videoId = "";
-  
+
   if (url.includes("youtu.be/")) {
     videoId = url.split("youtu.be/")[1].split(/[?&]/)[0];
   } else if (url.includes("youtube.com/watch")) {
@@ -75,14 +75,23 @@ export default function LessonView() {
     return () => window.removeEventListener("lesson-theme-change", onThemeChange);
   }, []);
 
+  /* Listen for prev/next IDs dispatched by LessonLayout (from /lessons/:id/context/) */
+  useEffect(() => {
+    const onNav = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      setPrevLessonId(detail.prev);
+      setNextLessonId(detail.next);
+    };
+    window.addEventListener("lesson-nav", onNav);
+    return () => window.removeEventListener("lesson-nav", onNav);
+  }, []);
+
   /* ---- RESET SCROLL TO TOP EVERY TIME THE LESSON CHANGES ---- */
   useEffect(() => {
-    // Reset the nearest scrollable ancestor (AppLayout's content container)
     const scrollContainer = document.querySelector("main > div.flex-1.overflow-y-auto");
     if (scrollContainer) {
       (scrollContainer as HTMLElement).scrollTop = 0;
     }
-    // Also reset the window (defensive — some layouts scroll window)
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
   }, [lessonId]);
 
@@ -91,8 +100,6 @@ export default function LessonView() {
       .then(res => {
         setLesson(res.data);
         setCompleted(res.data.is_completed);
-        /* Reset scroll again after the new lesson data arrives
-           (browser scroll-anchoring can re-offset after content swap). */
         const scrollContainer = document.querySelector("main > div.flex-1.overflow-y-auto");
         if (scrollContainer) {
           (scrollContainer as HTMLElement).scrollTop = 0;
@@ -110,32 +117,6 @@ export default function LessonView() {
         setResources(data);
       })
       .catch(err => console.error("Failed to load resources", err));
-
-    api.get('/courses/').then(res => {
-      const courses = res.data.results ? res.data.results : res.data;
-      let foundPrev = null;
-      let foundNext = null;
-
-      courses.forEach((course: any) => {
-        course.modules?.forEach((mod: any) => {
-          const lessons = mod.lessons || [];
-          const currentIndex = lessons.findIndex((l: any) => l.id.toString() === lessonId);
-          
-          if (currentIndex !== -1) {
-            if (currentIndex > 0) {
-              foundPrev = lessons[currentIndex - 1].id;
-            }
-            if (currentIndex < lessons.length - 1) {
-              foundNext = lessons[currentIndex + 1].id;
-            }
-          }
-        });
-      });
-
-      setPrevLessonId(foundPrev);
-      setNextLessonId(foundNext);
-    }).catch(err => console.error("Failed to find adjacent lessons", err));
-
   }, [lessonId]);
 
   const handleComplete = async () => {
@@ -143,6 +124,10 @@ export default function LessonView() {
     try {
       await api.post(`/complete-lesson/${lessonId}/`);
       setCompleted(true);
+      // Tell the sidebar to mark this lesson as completed immediately
+      window.dispatchEvent(new CustomEvent("lesson-completed", {
+        detail: { lessonId: Number(lessonId) }
+      }));
     } catch (err) {
       alert("Failed to complete lesson.");
     } finally {
@@ -187,7 +172,7 @@ export default function LessonView() {
 
   return (
     <div className={`max-w-4xl mx-auto pb-12 px-4 md:px-0 transition-colors duration-300 ${isDark ? "text-[#E2E8F0]" : ""}`}>
-      
+
       {/* Page Header */}
       <div className={`mb-6 md:mb-8 border-b pb-4 md:pb-6 mt-4 md:mt-0 ${borderClass}`}>
         <h1 className={`text-2xl md:text-3xl font-bold mb-1 md:mb-2 ${headingClass}`}>{lesson.title}</h1>
@@ -235,7 +220,7 @@ export default function LessonView() {
               {block.type === 'sql_lab' && (
                 <div className={`shadow-lg rounded-xl overflow-hidden border ${isDark ? "border-[#243B63] ring-1 ring-white/10" : "border-gray-800"}`}>
                   <div className="bg-brand-deepNavy text-white p-3 md:p-4 flex justify-between items-center">
-                    <span className="font-mono text-[10px] md:text-xs flex items-center gap-2"><Terminal size={14}/> Practice Environment</span>
+                    <span className="font-mono text-[10px] md:text-xs flex items-center gap-2"><Terminal size={14} /> Practice Environment</span>
                     <button className="btn-primary py-1 px-3 md:py-1.5 md:px-4 text-[10px] md:text-xs shadow-md">Run Query</button>
                   </div>
                   <textarea className="w-full h-40 md:h-48 bg-[#1e1e1e] text-green-400 font-mono text-xs md:text-sm p-4 md:p-5 focus:outline-none resize-none" defaultValue="SELECT * FROM transactions WHERE status = 'failed';" spellCheck={false} />
@@ -260,7 +245,7 @@ export default function LessonView() {
         </div>
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-6">
           <div className="hidden md:flex p-4 bg-white/10 rounded-full border border-white/20 backdrop-blur-sm flex-shrink-0">
-             <ShieldCheck size={32} className="text-cyan-400" />
+            <ShieldCheck size={32} className="text-cyan-400" />
           </div>
           <div>
             <h3 className="text-white font-bold text-base md:text-lg mb-1 flex items-center gap-2">
@@ -276,29 +261,29 @@ export default function LessonView() {
 
       {/* COMPLETE BUTTON & NAVIGATION */}
       <div className={`border-t pt-6 flex flex-col-reverse sm:flex-row justify-between items-center gap-4 mt-6 md:mt-8 ${borderClass}`}>
-        
-        <button 
-          onClick={() => prevLessonId ? navigate(`/app/lessons/${prevLessonId}`) : navigate(-1)} 
+
+        <button
+          onClick={() => prevLessonId ? navigate(`/app/lessons/${prevLessonId}`) : navigate(-1)}
           disabled={!prevLessonId}
           className={`w-full sm:w-auto btn-secondary text-sm py-2.5 ${!prevLessonId ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
           Previous Lesson
         </button>
-        
+
         <div className="flex items-center gap-4 w-full sm:w-auto">
           {completed ? (
-             <span className={`flex-1 sm:flex-none justify-center flex items-center gap-2 font-bold px-5 py-2.5 rounded-lg border shadow-sm ${isDark ? "text-green-300 bg-green-500/10 border-green-500/30" : "text-green-600 bg-green-50 border-green-200"}`}>
-               <CheckCircle size={18}/> Lesson Completed
-             </span>
+            <span className={`flex-1 sm:flex-none justify-center flex items-center gap-2 font-bold px-5 py-2.5 rounded-lg border shadow-sm ${isDark ? "text-green-300 bg-green-500/10 border-green-500/30" : "text-green-600 bg-green-50 border-green-200"}`}>
+              <CheckCircle size={18} /> Lesson Completed
+            </span>
           ) : (
-             <button onClick={handleComplete} disabled={saving} className="flex-1 sm:flex-none btn-primary flex justify-center items-center gap-2 shadow-lg shadow-brand-blue/30 px-6 py-2.5">
-               <CheckCircle size={18} /> {saving ? "Saving..." : "Mark as Complete"}
-             </button>
+            <button onClick={handleComplete} disabled={saving} className="flex-1 sm:flex-none btn-primary flex justify-center items-center gap-2 shadow-lg shadow-brand-blue/30 px-6 py-2.5">
+              <CheckCircle size={18} /> {saving ? "Saving..." : "Mark as Complete"}
+            </button>
           )}
 
           {nextLessonId && (
-            <button 
-              onClick={() => navigate(`/app/lessons/${nextLessonId}`)} 
+            <button
+              onClick={() => navigate(`/app/lessons/${nextLessonId}`)}
               className="flex-1 sm:flex-none btn-secondary flex justify-center items-center gap-2 text-sm py-2.5"
             >
               Next Lesson <ArrowRight size={16} />
