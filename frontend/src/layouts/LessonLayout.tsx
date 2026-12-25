@@ -47,7 +47,7 @@ export default function LessonLayout() {
     window.dispatchEvent(new CustomEvent("lesson-theme-change", { detail: next }));
   };
 
-  useEffect(() => {
+   useEffect(() => {
     Promise.all([
       api.get(`/lessons/${lessonId}/context/`),
       api.get('/completed-lessons/'),
