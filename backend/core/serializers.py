@@ -367,13 +367,9 @@ class StudentDashboardSerializer(serializers.ModelSerializer):
     recent_activity = serializers.SerializerMethodField()
     completed_lessons_count = serializers.SerializerMethodField()
     overall_progress = serializers.SerializerMethodField()
-    pending_assessments = serializers.SerializerMethodField()
-    completed_assessments = serializers.SerializerMethodField()
-    capstone_count = serializers.SerializerMethodField()     # <-- ADD
-    assessment_count = serializers.SerializerMethodField()   # <-- ADD
-    certificate_count = serializers.SerializerMethodField() # <-- ADD THIS
-
-
+    capstone_count = serializers.SerializerMethodField()
+    assessment_count = serializers.SerializerMethodField()
+    certificate_count = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -381,22 +377,41 @@ class StudentDashboardSerializer(serializers.ModelSerializer):
             'username', 'full_name', 'email', 'is_verified',
             'enrolled_courses', 'recent_activity',
             'completed_lessons_count', 'overall_progress',
-            'pending_assessments', 'completed_assessments',
             'capstone_count', 'assessment_count',
             'certificate_count'
         ]
 
     def get_enrolled_courses(self, obj):
-        enrollments = Enrollment.objects.filter(student=obj)
+        from django.db.models import Count, Q
+
+        enrollments = (
+            Enrollment.objects.filter(student=obj)
+            .select_related('course')
+            .annotate(
+                total_lessons=Count(
+                    'course__modules__lessons',
+                    distinct=True
+                ),
+                completed_lessons=Count(
+                    'course__modules__lessons__progress',
+                    filter=Q(course__modules__lessons__progress__student=obj,
+                             course__modules__lessons__progress__status='completed'),
+                    distinct=True
+                ),
+            )
+        )
+
         course_data = []
         for e in enrollments:
             course = e.course
-            total_lessons = Lesson.objects.filter(module__course=course).count()
-            completed_lessons = LessonProgress.objects.filter(student=obj, lesson__module__course=course, status='completed').count()
-            progress_pct = round((completed_lessons / total_lessons) * 100) if total_lessons > 0 else 0
-            
+            total = e.total_lessons or 0
+            done = e.completed_lessons or 0
+            pct = round((done / total) * 100) if total > 0 else 0
             course_data.append({
-                "id": course.id, "title": course.title, "slug": course.slug, "progress": progress_pct
+                "id": course.id,
+                "title": course.title,
+                "slug": course.slug,
+                "progress": pct,
             })
         return course_data
 
@@ -408,91 +423,61 @@ class StudentDashboardSerializer(serializers.ModelSerializer):
         return LessonProgress.objects.filter(student=obj, status='completed').count()
 
     def get_overall_progress(self, obj):
-        enrolled_courses = Enrollment.objects.filter(student=obj).values_list('course', flat=True)
-        
-        total_lessons = Lesson.objects.filter(module__course__in=enrolled_courses).count()
-        total_assessments = ModuleAssessment.objects.filter(module__course__in=enrolled_courses).count()
-        
-        completed_lessons = LessonProgress.objects.filter(student=obj, status='completed', lesson__module__course__in=enrolled_courses).count()
-        
-        # Count passed quizzes
-        passed_quizzes = AssessmentAttempt.objects.filter(student=obj, passed=True, assessment__module__course__in=enrolled_courses).values('assessment').distinct().count()
-        
-        # Count passed practicals
+        from django.db.models import Count, Q
+
+        enrolled_courses = list(
+            Enrollment.objects.filter(student=obj).values_list('course_id', flat=True)
+        )
+        if not enrolled_courses:
+            return 0
+
+        total_lessons = Lesson.objects.filter(module__course_id__in=enrolled_courses).count()
+        total_assessments = ModuleAssessment.objects.filter(module__course_id__in=enrolled_courses).count()
+
+        completed_lessons = LessonProgress.objects.filter(
+            student=obj,
+            status='completed',
+            lesson__module__course_id__in=enrolled_courses,
+        ).count()
+
+        passed_quizzes = AssessmentAttempt.objects.filter(
+            student=obj,
+            passed=True,
+            assessment__module__course_id__in=enrolled_courses,
+        ).values('assessment_id').distinct().count()
+
+        # Practicals passed in one query
         passed_practicals = 0
-        practicals = AssignmentSubmission.objects.filter(student=obj, assessment__module__course__in=enrolled_courses, status='graded').select_related('assessment')
+        practicals = (
+            AssignmentSubmission.objects
+            .filter(
+                student=obj,
+                status='graded',
+                assessment__module__course_id__in=enrolled_courses,
+            )
+            .select_related('assessment')
+        )
         for sub in practicals:
             if sub.score is not None and sub.score >= sub.assessment.passing_score:
                 passed_practicals += 1
 
         total_items = total_lessons + total_assessments
         completed_items = completed_lessons + passed_quizzes + passed_practicals
-        
-        if total_items == 0: return 0
+        if total_items == 0:
+            return 0
         return round((completed_items / total_items) * 100)
 
-    def get_pending_assessments(self, obj):
-        enrolled_courses = Enrollment.objects.filter(student=obj).values_list('course', flat=True)
-        assessments = ModuleAssessment.objects.filter(module__course__in=enrolled_courses)
-        
-        pending = []
-        for a in assessments:
-            attempted = False
-            if a.assessment_type == 'quiz':
-                attempted = AssessmentAttempt.objects.filter(student=obj, assessment=a).exists()
-            else:
-                attempted = AssignmentSubmission.objects.filter(student=obj, assessment=a).exists()
-                
-            if not attempted:
-                pending.append({"id": a.id, "title": a.title, "module_id": a.module.id})
-        return pending
-
-    def get_completed_assessments(self, obj):
-        enrolled_courses = Enrollment.objects.filter(student=obj).values_list('course', flat=True)
-        assessments = ModuleAssessment.objects.filter(module__course__in=enrolled_courses)
-        
-        completed = []
-        for a in assessments:
-            if a.assessment_type == 'practical':
-                # Check AssignmentSubmission
-                sub = AssignmentSubmission.objects.filter(student=obj, assessment=a, status='graded').first()
-                if sub:
-                    completed.append({
-                        "id": a.id, 
-                        "title": a.title, 
-                        "module_id": a.module.id,
-                        "score": sub.score, 
-                        "passed": sub.score >= a.passing_score if sub.score is not None else False
-                    })
-            else:
-                # Check AssessmentAttempt (Quiz)
-                attempts = AssessmentAttempt.objects.filter(student=obj, assessment=a).order_by('-score')
-                if attempts.exists():
-                    best_attempt = attempts.first()
-                    completed.append({
-                        "id": a.id, 
-                        "title": a.title, 
-                        "module_id": a.module.id,
-                        "score": best_attempt.score,
-                        "passed": best_attempt.passed
-                    })
-        return completed
-
-
     def get_certificate_count(self, obj):
-        from .models import Certificate
         return Certificate.objects.filter(student=obj).count()
-    
+
     def get_capstone_count(self, obj):
-        from .models import CapstoneSubmission
         return CapstoneSubmission.objects.filter(student=obj).count()
 
     def get_assessment_count(self, obj):
-        # Counts Practical Submissions + Quiz Attempts
-        from .models import AssignmentSubmission, AssessmentAttempt
-        practicals = AssignmentSubmission.objects.filter(student=obj).values('assessment').distinct().count()
-        quizzes = AssessmentAttempt.objects.filter(student=obj).values('assessment').distinct().count()
+        practicals = AssignmentSubmission.objects.filter(student=obj).values('assessment_id').distinct().count()
+        quizzes = AssessmentAttempt.objects.filter(student=obj).values('assessment_id').distinct().count()
         return practicals + quizzes
+
 
 class CourseProgressSerializer(serializers.ModelSerializer):
     total_lessons = serializers.SerializerMethodField()
