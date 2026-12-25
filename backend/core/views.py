@@ -7,6 +7,7 @@ from rest_framework.decorators import authentication_classes
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 import requests
+from django.core.cache import cache
 from django.conf import settings
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -67,6 +68,43 @@ class CourseViewSet(viewsets.ModelViewSet):
         if user.is_authenticated and (user.role in ['owner', 'instructor'] or user.is_staff):
             return Course.objects.all().order_by('order')
         return Course.objects.filter(is_published=True).order_by('order')
+
+    def list(self, request, *args, **kwargs):
+        is_admin = (
+            request.user.is_authenticated and
+            (request.user.role in ['owner', 'instructor'] or request.user.is_staff)
+        )
+        if is_admin:
+            queryset = self.filter_queryset(self.get_queryset())
+            data = self.get_serializer(queryset, many=True).data
+            return Response(data)
+
+        cache_key = "course_list_v1"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            resp = Response(cached)
+            resp["Cache-Control"] = "private, max-age=300"
+            return resp
+
+        queryset = self.filter_queryset(self.get_queryset())
+        data = self.get_serializer(queryset, many=True).data
+        cache.set(cache_key, data, timeout=300)
+
+        resp = Response(data)
+        resp["Cache-Control"] = "private, max-age=300"
+        return resp
+
+    def perform_create(self, serializer):
+        serializer.save()
+        cache.delete("course_list_v1")
+
+    def perform_update(self, serializer):
+        serializer.save()
+        cache.delete("course_list_v1")
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        cache.delete("course_list_v1")
         
 class ModuleViewSet(viewsets.ModelViewSet):
     queryset = Module.objects.all()
