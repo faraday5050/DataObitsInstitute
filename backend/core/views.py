@@ -30,10 +30,10 @@ from .models import (
 
 # --- SERIALIZERS (Only import once) ---
 from .serializers import (
-    CourseSerializer, ModuleSerializer, LessonSerializer, 
-    MessageSerializer, ActivityEventSerializer, EnrollmentSerializer, 
+    CourseSerializer, CourseListSerializer, ModuleSerializer, LessonSerializer,
+    MessageSerializer, ActivityEventSerializer, EnrollmentSerializer,
     UserAdminSerializer, StudentDashboardSerializer, NotificationSerializer,
-    AdminQuestionSerializer, StudentQuestionSerializer, 
+    AdminQuestionSerializer, StudentQuestionSerializer,
     AdminAssessmentSerializer, StudentAssessmentSerializer,
     CourseProgressSerializer,
     ProjectSerializer, CapstoneSubmissionSerializer, PublicCourseSerializer
@@ -55,17 +55,17 @@ def health(request):
     return Response({"status": "ok"})
 
 class CourseViewSet(viewsets.ModelViewSet):
-    serializer_class = CourseSerializer
     permission_classes = [IsAdminOrReadOnly]
+
+    def get_serializer_class(self):
+        if self.action == 'list':
+            return CourseListSerializer
+        return CourseSerializer
 
     def get_queryset(self):
         user = self.request.user
-
-        # Admins (Owner/Instructor) see EVERYTHING (Drafts + Published)
         if user.is_authenticated and (user.role in ['owner', 'instructor'] or user.is_staff):
             return Course.objects.all().order_by('order')
-
-        # Students (and guests) only see PUBLISHED courses
         return Course.objects.filter(is_published=True).order_by('order')
         
 class ModuleViewSet(viewsets.ModelViewSet):
