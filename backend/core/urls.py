@@ -37,6 +37,7 @@ urlpatterns = [
     path("submit-assessment/<int:assessment_id>/", views.submit_assessment, name="submit-assessment"),
     path("lessons/<int:lesson_id>/progress/", views.get_lesson_with_progress, name="lesson-progress"),
     path("completed-lessons/", views.get_completed_lessons, name="completed-lessons"),
+    path("resume/<int:course_id>/", views.resume_course, name="resume-course"),
     path("assessments/module/<int:module_id>/", views.get_or_create_assessment, name="get-assessment"),
     path("assessments/module/<int:module_id>/create/", views.create_assessment_for_module, name="create-assessment"),
     path("user-attempts/<int:assessment_id>/", views.get_user_attempts, name="user-attempts"),
