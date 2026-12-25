@@ -631,6 +631,32 @@ def get_completed_lessons(request):
     return Response(list(completed))
 
 
+@api_view(["GET"])
+@permission_classes([permissions.IsAuthenticated])
+def get_passed_assessments(request):
+    """Returns IDs of assessments the current user has passed."""
+    passed_quiz_ids = list(
+        AssessmentAttempt.objects
+        .filter(student=request.user, passed=True)
+        .values_list('assessment_id', flat=True)
+        .distinct()
+    )
+
+    passed_practical_ids = []
+    practicals = (
+        AssignmentSubmission.objects
+        .filter(student=request.user, status='graded')
+        .select_related('assessment')
+    )
+    for sub in practicals:
+        if sub.score is not None and sub.score >= sub.assessment.passing_score:
+            passed_practical_ids.append(sub.assessment_id)
+
+    return Response({
+        "passed_assessment_ids": list(set(passed_quiz_ids + passed_practical_ids))
+    })
+
+
 import requests
 import time
 import uuid
