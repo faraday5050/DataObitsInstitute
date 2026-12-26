@@ -13,8 +13,9 @@ export default function AdminStudents() {
     api.get('/auth/admin/students/').then(res => setStudents(res.data));
   }, []);
 
-  const filteredStudents = students.filter(s => 
-    s.username.toLowerCase().includes(search.toLowerCase()) || 
+  const filteredStudents = students.filter(s =>
+    (s.full_name || "").toLowerCase().includes(search.toLowerCase()) ||
+    s.username.toLowerCase().includes(search.toLowerCase()) ||
     s.email.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -56,10 +57,10 @@ export default function AdminStudents() {
           <h3 className="font-bold text-brand-navy">All Students</h3>
           <div className="relative">
             <Search className="absolute left-3 top-2.5 text-brand-muted" size={16} />
-            <input 
-              type="text" 
-              placeholder="Search students..." 
-              className="input-field pl-9 w-64" 
+            <input
+              type="text"
+              placeholder="Search students..."
+              className="input-field pl-9 w-64"
               value={search}
               onChange={e => setSearch(e.target.value)}
             />
@@ -68,7 +69,8 @@ export default function AdminStudents() {
         <table className="w-full text-left text-sm whitespace-nowrap">
           <thead className="bg-gray-50 text-brand-navy border-b border-brand-border">
             <tr>
-              <th className="p-4 font-semibold">Name</th>
+              <th className="p-4 font-semibold">Full Name</th>
+              <th className="p-4 font-semibold">Username</th>
               <th className="p-4 font-semibold">Email</th>
               <th className="p-4 font-semibold">Registered</th>
               <th className="p-4 font-semibold text-center">Enrolments</th>
@@ -80,7 +82,8 @@ export default function AdminStudents() {
           <tbody className="divide-y divide-brand-border">
             {filteredStudents.map((s: any) => (
               <tr key={s.id} className="hover:bg-brand-pale/50 transition-colors">
-                <td className="p-4 font-medium text-brand-navy">{s.username}</td>
+                <td className="p-4 font-medium text-brand-navy">{s.full_name || "—"}</td>
+                <td className="p-4 text-brand-navy">{s.username}</td>
                 <td className="p-4 text-brand-muted">{s.email}</td>
                 <td className="p-4 text-brand-muted">{new Date(s.date_joined).toLocaleDateString()}</td>
                 <td className="p-4 text-center font-medium">{s.enrolled_count}</td>
@@ -98,7 +101,7 @@ export default function AdminStudents() {
               </tr>
             ))}
             {filteredStudents.length === 0 && (
-              <tr><td colSpan={7} className="p-8 text-center text-brand-muted">No students found matching your search.</td></tr>
+              <tr><td colSpan={8} className="p-8 text-center text-brand-muted">No students found matching your search.</td></tr>
             )}
           </tbody>
         </table>
