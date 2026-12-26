@@ -78,7 +78,9 @@ class CourseViewSet(viewsets.ModelViewSet):
         )
         if is_admin:
             queryset = self.filter_queryset(self.get_queryset())
-            data = self.get_serializer(queryset, many=True).data
+            # Admin needs full modules + lessons to build curricula;
+            # CourseSerializer uses slim LessonListSerializer so payload is small
+            data = CourseSerializer(queryset, many=True, context={'request': request}).data
             return Response(data)
 
         cache_key = "course_list_v1"
