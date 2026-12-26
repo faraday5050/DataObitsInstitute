@@ -537,23 +537,6 @@ def submit_assessment(request, assessment_id):
     attempt.save()
 
     if passed:
-        create_notification(
-            user=request.user,
-            notification_type="assessment_passed",
-            title=f"Assessment passed! 🎯",
-            message=f"You scored {percentage}% on '{assessment.title}' in {assessment.module.course.title}.",
-            target_url=f"/app/assessments/{assessment.module.id}",
-        )
-    else:
-        create_notification(
-            user=request.user,
-            notification_type="assessment_failed",
-            title=f"Assessment attempt: {percentage}%",
-            message=f"You scored {percentage}% on '{assessment.title}'. Try again to pass!",
-            target_url=f"/app/assessments/{assessment.module.id}",
-        )
-
-    if passed:
         ActivityEvent.objects.create(
             user=request.user, 
             event_type=f"Passed Assessment: {assessment.title}", 
@@ -1056,13 +1039,7 @@ class CapstoneSubmissionViewSet(viewsets.ModelViewSet):
         for f in files:
             SubmissionFile.objects.create(submission=submission, file=f)
 
-        create_notification(
-            user=request.user,
-            notification_type="capstone_submitted",
-            title="Capstone submitted",
-            message=f"You submitted {len(files)} files for '{project.title}'.",
-            target_url=f"/app/capstone/{project.id}", # <-- CHANGED TO project.id
-        )
+      
         cache.delete(f"student_progress_v1_{request.user.id}")
         return Response(CapstoneSubmissionSerializer(submission, context={'request': request}).data, status=201)
 
@@ -1082,13 +1059,7 @@ class CapstoneSubmissionViewSet(viewsets.ModelViewSet):
         submission.graded_at = timezone.now()
         submission.save()
 
-        create_notification(
-            user=submission.student,
-            notification_type="capstone_graded",
-            title="Capstone graded! 🏆",
-            message=f"Your '{submission.project.title}' submission has been graded. Score: {submission.score}",
-            target_url=f"/app/capstone/{submission.project.id}", # <-- CHANGED TO project.id
-        )
+        
 
         # --- INSTANT CERTIFICATE GENERATION ---
         if submission.score is not None and submission.score >= 70:
@@ -1415,14 +1386,6 @@ class AssignmentSubmissionViewSet(viewsets.ModelViewSet):
             score=None,
             feedback=""
         )
-        
-        create_notification(
-            user=request.user,
-            notification_type="capstone_submitted",
-            title="Assignment Submitted",
-            message=f"Your submission for '{assessment.title}' is awaiting review.",
-            target_url="/app/assessments",
-        )
 
         cache.delete(f"student_progress_v1_{submission.student.id}")
         return Response(AssignmentSubmissionSerializer(submission, context={'request': request}).data, status=201)
@@ -1445,14 +1408,7 @@ class AssignmentSubmissionViewSet(viewsets.ModelViewSet):
             submission.graded_at = timezone.now()
 
         submission.save()
-
-        create_notification(
-            user=submission.student,
-            notification_type="capstone_graded",
-            title="Assignment Graded 🎯",
-            message=f"Your '{submission.assessment.title}' has been graded. Score: {submission.score}",
-            target_url="/app/assessments",
-        )
+        
         cache.delete(f"student_progress_v1_{submission.student.id}")
         return Response(AssignmentSubmissionSerializer(submission, context={'request': request}).data)
 
