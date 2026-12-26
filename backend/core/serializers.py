@@ -393,10 +393,14 @@ class CourseSerializer(serializers.ModelSerializer):
 class UserAdminSerializer(serializers.ModelSerializer):
     enrolled_count = serializers.IntegerField(read_only=True)
     completed_lessons = serializers.IntegerField(read_only=True)
-    
+
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'date_joined', 'is_active', 'role', 'enrolled_count', 'completed_lessons']
+        fields = [
+            'id', 'username', 'full_name', 'email',
+            'date_joined', 'is_active', 'role',
+            'enrolled_count', 'completed_lessons'
+        ]
 
 class EnrollmentSerializer(serializers.ModelSerializer):
     course_title = serializers.ReadOnlyField(source='course.title')
