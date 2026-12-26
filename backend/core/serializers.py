@@ -370,9 +370,22 @@ class ModuleSerializer(serializers.ModelSerializer):
     
 class CourseSerializer(serializers.ModelSerializer):
     modules = ModuleSerializer(many=True, read_only=True)
+    module_count = serializers.SerializerMethodField()
+    lesson_count = serializers.SerializerMethodField()
+
     class Meta:
         model = Course
-        fields = ['id', 'title', 'slug', 'description', 'image', 'price', 'is_published', 'coming_soon', 'order', 'modules']
+        fields = [
+            'id', 'title', 'slug', 'description', 'image', 'price',
+            'is_published', 'coming_soon', 'order',
+            'modules', 'module_count', 'lesson_count'
+        ]
+
+    def get_module_count(self, obj):
+        return obj.modules.count()
+
+    def get_lesson_count(self, obj):
+        return Lesson.objects.filter(module__course=obj).count()
 
 # ========================================================
 # 3. USERS & ENROLLMENTS
