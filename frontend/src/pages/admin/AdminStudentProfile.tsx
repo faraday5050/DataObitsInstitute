@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import api from "../../lib/api";
-import { 
-  ArrowLeft, Mail, Calendar, BookOpen, Activity, 
-  CheckCircle, AlertCircle, Lock, Trash2, ShieldOff, ShieldCheck 
+import {
+  ArrowLeft, Mail, Calendar, BookOpen, Activity,
+  CheckCircle, AlertCircle, Lock, Trash2, ShieldOff, ShieldCheck
 } from "lucide-react";
 
 export default function AdminStudentProfile() {
@@ -33,12 +33,12 @@ export default function AdminStudentProfile() {
     // FORCE both to proper types — the source of the bug
     const numericId = Number(enrollmentId);
     const isCurrentlyPaid = currentStatus === true || currentStatus === "true";
-    
+
     console.log("=== FREEZE CLICKED ===");
     console.log("Enrollment ID (raw):", enrollmentId, "→ numeric:", numericId);
     console.log("Current Status (raw):", currentStatus, "→ boolean:", isCurrentlyPaid);
     console.log("Sending payload:", { is_paid: !isCurrentlyPaid });
-    
+
     if (isNaN(numericId)) {
       alert("Error: Enrollment ID is invalid. Refresh the page and try again.");
       return;
@@ -46,7 +46,7 @@ export default function AdminStudentProfile() {
 
     const action = isCurrentlyPaid ? "FREEZE (lock out)" : "GRANT (unlock)";
     if (!window.confirm(`Are you sure you want to ${action}? All progress will be preserved.`)) return;
-    
+
     try {
       const res = await api.patch(`/enrollments/${numericId}/`, { is_paid: !isCurrentlyPaid });
       console.log("=== PATCH SUCCESS ===", res.data);
@@ -61,7 +61,7 @@ export default function AdminStudentProfile() {
   // REMOVE - Deletes the enrollment entirely
   const handleRevoke = async (enrollmentId: any) => {
     if (!window.confirm("⚠️ DANGER: This will DELETE the enrollment record entirely. The student will lose ALL progress and must re-enroll from scratch. Use Freeze instead for payment glitches. Proceed?")) return;
-    
+
     try {
       await api.delete(`/enrollments/${Number(enrollmentId)}/`);
       alert("Enrollment revoked.");
@@ -92,11 +92,20 @@ export default function AdminStudentProfile() {
       {/* Header */}
       <div className="card flex flex-col md:flex-row justify-between items-start md:items-center mb-6 bg-brand-navy text-white gap-4">
         <div>
-          <h1 className="text-2xl font-bold mb-1">{data.student.username}</h1>
-          <p className="flex items-center gap-2 text-sm text-brand-pale"><Mail size={14}/> {data.student.email}</p>
+          <h1 className="text-2xl font-bold mb-1 text-white">
+            {data.student.full_name || data.student.username}
+          </h1>
+          <p className="flex items-center gap-2 text-sm text-brand-pale">
+            <span className="font-mono">@{data.student.username}</span>
+          </p>
+          <p className="flex items-center gap-2 text-sm text-brand-pale mt-1">
+            <Mail size={14}/> {data.student.email}
+          </p>
         </div>
         <div className="md:text-right">
-          <p className="text-sm text-brand-pale flex items-center gap-2 md:justify-end"><Calendar size={14}/> Joined {new Date(data.student.date_joined).toLocaleDateString()}</p>
+          <p className="text-sm text-brand-pale flex items-center gap-2 md:justify-end">
+            <Calendar size={14}/> Joined {new Date(data.student.date_joined).toLocaleDateString()}
+          </p>
           <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-bold ${data.student.is_active ? 'bg-green-500' : 'bg-red-500'}`}>
             {data.student.is_active ? "Active Account" : "Inactive"}
           </span>
@@ -104,24 +113,24 @@ export default function AdminStudentProfile() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+
         <div className="lg:col-span-2 space-y-6">
-          
+
           {/* Enrollments & Access Control */}
           <div className="card">
             <h3 className="text-lg font-bold text-brand-navy mb-1 flex items-center gap-2">
               <BookOpen size={18}/> Enrolled Courses
             </h3>
             <p className="text-xs text-brand-muted mb-4">
-              <strong className="text-green-600">Freeze</strong> = temporarily revoke access (keeps progress). 
+              <strong className="text-green-600">Freeze</strong> = temporarily revoke access (keeps progress).
               <strong className="text-red-600 ml-2">Revoke</strong> = permanently delete enrollment.
             </p>
-            
+
             <div className="space-y-3">
               {data.enrollments?.map((enr: any) => {
                 // STRICT BOOLEAN — handles undefined, null, "true", 1, etc.
                 const isPaid = enr.is_paid === true || enr.is_paid === "true" || enr.is_paid === 1;
-                
+
                 return (
                   <Link to={`/app/faraday-secure-domain/students/${id}/course/${enr.course_id}`} key={enr.id} className="border border-brand-border p-4 rounded-xl hover:border-brand-blue transition-colors block">
                     <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-4">
@@ -132,11 +141,11 @@ export default function AdminStudentProfile() {
 
                       <div className="flex flex-col sm:flex-row gap-2">
                         {/* FREEZE / GRANT BUTTON */}
-                        <button 
-                          onClick={() => handleFreezeToggle(enr.id, isPaid)}
+                        <button
+                          onClick={(e) => { e.preventDefault(); handleFreezeToggle(enr.id, isPaid); }}
                           className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
-                            isPaid 
-                              ? 'bg-green-100 text-green-700 border border-green-300 hover:bg-green-200' 
+                            isPaid
+                              ? 'bg-green-100 text-green-700 border border-green-300 hover:bg-green-200'
                               : 'bg-red-100 text-red-700 border border-red-300 hover:bg-red-200'
                           }`}
                           title={isPaid ? "Freeze access (toggle off)" : "Grant access (toggle on)"}
@@ -146,8 +155,8 @@ export default function AdminStudentProfile() {
                         </button>
 
                         {/* REVOKE BUTTON (destructive) */}
-                        <button 
-                          onClick={() => handleRevoke(enr.id)}
+                        <button
+                          onClick={(e) => { e.preventDefault(); handleRevoke(enr.id); }}
                           className="px-3 py-2 rounded-lg text-xs font-bold border border-gray-300 bg-white text-gray-500 hover:bg-red-50 hover:text-red-600 hover:border-red-300 transition-colors flex items-center justify-center gap-1.5"
                           title="Delete enrollment permanently"
                         >
@@ -159,8 +168,8 @@ export default function AdminStudentProfile() {
                     {/* Status Badge */}
                     <div className="mt-3 pt-3 border-t border-gray-100 flex items-center gap-2">
                       <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded ${
-                        isPaid 
-                          ? 'bg-green-50 text-green-700' 
+                        isPaid
+                          ? 'bg-green-50 text-green-700'
                           : 'bg-red-50 text-red-700'
                       }`}>
                         {isPaid ? "✅ Access: PAID" : "🔒 Access: FROZEN"}
