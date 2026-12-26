@@ -931,6 +931,7 @@ class StudentManagementViewSet(viewsets.ViewSet):
             "student": {
                 "id": student.id,
                 "username": student.username,
+                "full_name": student.full_name,
                 "email": student.email,
                 "date_joined": student.date_joined,
                 "is_active": student.is_active,
